@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás 0.1.23</title>
+<title>Plánovač trás 0.1.24</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.23</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.24</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -323,7 +323,9 @@ async function runOCR(){
     window.__ocrPage=i+1;
     status.textContent='Rozpoznávam celú stranu '+(i+1)+'/'+files.length+'…';
     const img=await loadOCRImage(files[i]);
-    const result=await worker.recognize(img);
+    status.textContent='Pripravujem fotografiu '+(i+1)+'/'+files.length+' (orez a zvýraznenie textu)…';
+    const prepared=preprocessOCRImage(img);
+    const result=await worker.recognize(prepared);
     const lines=(result.data.lines||[]).map(l=>({text:String(l.text||'').replace(/\s+/g,' ').trim(),y:l.bbox?l.bbox.y0:0})).filter(l=>l.text).sort((a,b)=>a.y-b.y);
     all.push('### STRANA '+(i+1)+' ###\n'+lines.map(l=>l.text).join('\n'));
    }
@@ -389,38 +391,101 @@ function loadOCRImage(file){
   }
  });
 }
+function preprocessOCRImage(source){
+ const sw=source.naturalWidth||source.width,sh=source.naturalHeight||source.height;
+ if(!sw||!sh)throw new Error('Fotografia nemá platné rozmery');
+ const base=document.createElement('canvas');base.width=sw;base.height=sh;
+ const bctx=base.getContext('2d',{willReadFrequently:true});bctx.drawImage(source,0,0,sw,sh);
+ const pixels=bctx.getImageData(0,0,sw,sh).data;
+ // Detect the bright display area in a photo of the scanner/tablet.
+ // Use row/column occupancy so dark surroundings are cropped away without
+ // relying on fixed device dimensions.
+ const rowHits=new Uint32Array(sh),colHits=new Uint32Array(sw);
+ const x0=Math.floor(sw*.04),x1=Math.ceil(sw*.96),y0=Math.floor(sh*.02),y1=Math.ceil(sh*.98);
+ const step=Math.max(2,Math.floor(Math.min(sw,sh)/700));
+ for(let y=y0;y<y1;y+=step){
+  for(let x=x0;x<x1;x+=step){
+   const k=(y*sw+x)*4,r=pixels[k],g=pixels[k+1],b=pixels[k+2];
+   const lum=.299*r+.587*g+.114*b;
+   if(lum>62){
+    rowHits[y]+=step;
+    colHits[x]+=step;
+   }
+  }
+ }
+ let top=-1,bottom=-1,left=-1,right=-1;
+ const rowNeed=(x1-x0)*.17,colNeed=(y1-y0)*.20;
+ for(let y=y0;y<y1;y++)if(rowHits[y]>=rowNeed){if(top<0)top=y;bottom=y}
+ for(let x=x0;x<x1;x++)if(colHits[x]>=colNeed){if(left<0)left=x;right=x}
+ // Only crop when a clearly dominant display-like rectangle was detected.
+ if(left>=0&&top>=0&&(right-left)>sw*.24&&(bottom-top)>sh*.42){
+  const padX=Math.round((right-left)*.025),padY=Math.round((bottom-top)*.012);
+  left=Math.max(0,left-padX);right=Math.min(sw,right+padX);
+  top=Math.max(0,top-padY);bottom=Math.min(sh,bottom+padY);
+ }else{left=0;top=0;right=sw-1;bottom=sh-1}
+ const cw=right-left+1,ch=bottom-top+1;
+ const scale=Math.min(1.8,2200/Math.max(cw,ch));
+ const out=document.createElement('canvas');
+ out.width=Math.max(1,Math.round(cw*scale));out.height=Math.max(1,Math.round(ch*scale));
+ const ctx=out.getContext('2d',{willReadFrequently:true});
+ ctx.drawImage(base,left,top,cw,ch,0,0,out.width,out.height);
+ const image=ctx.getImageData(0,0,out.width,out.height),d=image.data;
+ // Grayscale + moderate contrast; preserve antialiasing rather than hard
+ // thresholding, which can destroy small characters and diacritics.
+ for(let i=0;i<d.length;i+=4){
+  const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+  const v=Math.max(0,Math.min(255,(gray-128)*1.32+128));
+  d[i]=d[i+1]=d[i+2]=v;
+ }
+ ctx.putImageData(image,0,0);
+ return out;
+}
 function splitToptransBlocks(img){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,scale=Math.min(1,900/w),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale)),c=document.createElement('canvas');c.width=cw;c.height=ch;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,cw,ch);const data=ctx.getImageData(0,0,cw,ch).data;let lines=[];for(let y=Math.floor(ch*.08);y<Math.floor(ch*.94);y++){let dark=0;for(let x=Math.floor(cw*.08);x<Math.floor(cw*.92);x++){let k=(y*cw+x)*4,lum=(data[k]*.299+data[k+1]*.587+data[k+2]*.114);if(lum<105)dark++}if(dark/(cw*.84)>.58)lines.push(y)}let runs=[];for(let y of lines){let last=runs[runs.length-1];if(last&&y-last[1]<=3)last[1]=y;else runs.push([y,y])}let cuts=runs.filter(r=>r[1]-r[0]<=5).map(r=>Math.round((r[0]+r[1])/2)/scale);let bounds=[Math.round(h*.08),...cuts.filter(y=>y>h*.1&&y<h*.93),Math.round(h*.94)];bounds=bounds.filter((v,i)=>!i||v-bounds[i-1]>h*.035);let out=[];for(let i=0;i<bounds.length-1;i++){let top=Math.max(0,bounds[i]-8),bottom=Math.min(h,bounds[i+1]+8);if(bottom-top<h*.055)continue;let crop=document.createElement('canvas');crop.width=w;crop.height=bottom-top;crop.getContext('2d').drawImage(img,0,top,w,bottom-top,0,0,w,bottom-top);out.push(crop)}return out.length>=2?out:[img]}
 function useToptransOCR(){const recognized=document.getElementById('ocrText').value;const rows=parseToptransOCR(recognized);reviewRows(rows)}
 function parseToptransOCR(raw){
  const lines=String(raw||'').split(/\r?\n/).map(x=>x.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
- const rows=[],seen=new Set();let block=[];
- const isEnd=(s)=>/po[cč]et\s*pl/i.test(s)&&/dobierk/i.test(s);
- const codFrom=(s)=>{const m=/dobierk(?:y|a)?\s*[:：]?\s*(áno|ano|nie|yes|no)/i.exec(s);if(!m)return null;return /^(?:áno|ano|yes)$/i.test(m[1])};
- const isUiNoise=(s)=>/^(?:strana\s+\d+|toptrans|sk[eé]novat|uzavrie[tť]|vytvoren[aá]|zoradi[tť]\s+pod[lľ]a|rs\d+|po[cč]et\s*pl|dobierky?)/i.test(s);
- const finish=(b)=>{
+ const rows=[],seen=new Set();let block=[],pendingPL=false;
+ const hasPL=s=>/po[cč]et\s*pl/i.test(s);
+ const hasCOD=s=>/dobierk/i.test(s);
+ const isEnd=s=>hasPL(s)&&hasCOD(s);
+ const codFrom=s=>{const m=/dobierk(?:y|a)?\s*[:：]?\s*(áno|ano|nie|yes|no)/i.exec(s);if(!m)return null;return /^(?:áno|ano|yes)$/i.test(m[1])};
+ const isUiNoise=s=>/^(?:strana\s+\d+|toptrans|sk[eé]novat|uzavrie[tť]|vytvoren[aá]|zoradi[tť]\s+pod[lľ]a|rs\d+|na\s+ceste|po[cč]et\s*pl|dobierky?)/i.test(s);
+ const isBlankContact=s=>/^[,.;:\s\-–—]+$/.test(s);
+ const looksAddress=s=>/(?:doln[yý]\s*k[uú]b[ií]n|turany|veli[cč]n[aá]|va[nň]ovsk[aá]|aleja|slobody|ul(?:ica)?\.?\s|n[aá]m(?:estie)?\.?\s|cesta|are[aá]l|pd\s|priemyseln|obec|[0-9]{1,5}(?:\/[0-9]+)?\b)/i.test(s);
+ const finish=(b,splitEndLine='')=>{
   if(!b.length)return;
-  // A stop is complete only when the PL + COD end marker was found.
-  const endIndex=b.findIndex(isEnd);if(endIndex<0)return;
-  const data=b.slice(0,endIndex).filter(x=>!isUiNoise(x));
-  if(data.length<3)return; // name + contact row + at least one address row
-  const name=data[0];
-  // TOPTRANS always has a contact row; comma-only means no contact.
-  const contactLine=data[1];
-  const addressParts=data.slice(2).filter(x=>!/^[,.;:\s]+$/.test(x));
-  if(!name||!addressParts.length)return;
+  const endIndex=b.findIndex(isEnd);
+  if(endIndex<0&&!splitEndLine)return;
+  const endLine=endIndex>=0?b[endIndex]:splitEndLine;
+  const data=b.slice(0,endIndex>=0?endIndex:b.length).filter(x=>!isUiNoise(x)&&!hasPL(x)&&!hasCOD(x)&&!/^###/.test(x));
+  if(data.length<2)return;
+  const name=data[0].replace(/^[«‹<]+/,'').trim();
+  if(!name||name.length<2)return;
+  let addrStart=-1;
+  for(let j=1;j<data.length;j++){if(looksAddress(data[j])){addrStart=j;break}}
+  if(addrStart<0)addrStart=Math.max(1,data.length-1);
+  let contactParts=data.slice(1,addrStart).filter(x=>!isBlankContact(x));
+  let addressParts=data.slice(addrStart).filter(x=>!isBlankContact(x));
+  // Keep only the trailing one or two address lines if OCR picked up a stray
+  // UI/contact fragment between the address and the PL/COD marker.
+  if(addressParts.length>2)addressParts=addressParts.slice(-2);
   const address=addressParts.join(' ').replace(/\s+/g,' ').trim();
   if(!address)return;
-  const cod=codFrom(b[endIndex]);
+  const contact=contactParts.join(' ').replace(/\s+/g,' ').trim();
+  const cod=codFrom(endLine);
   const key=(name+'|'+address).toLocaleLowerCase('sk').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
   if(seen.has(key))return;seen.add(key);
-  rows.push({id:uid(),name,address,packages:'',hasCod:cod,type:'dorucenie',done:false,retry:false,contact:/^[,.;:\s]+$/.test(contactLine)?'':contactLine});
+  rows.push({id:uid(),name,address,packages:'',hasCod:cod,type:'dorucenie',done:false,retry:false,contact});
  };
- for(const line of lines){
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
   if(/^###\s*STRANA/i.test(line))continue;
   block.push(line);
-  if(isEnd(line)){finish(block);block=[]}
+  if(isEnd(line)){finish(block);block=[];pendingPL=false;continue}
+  if(hasPL(line)&&!hasCOD(line)){pendingPL=true;continue}
+  if(pendingPL&&hasCOD(line)){finish(block,line);block=[];pendingPL=false}
  }
- // Any remaining block is deliberately not imported: it may be the clipped fifth stop.
+ // A trailing unfinished block (e.g. the clipped bottom stop) is not imported.
  return rows;
 }
 
