@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.26</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.27</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -203,7 +203,7 @@ function closeModal(id){document.getElementById(id).classList.remove('open')}
 function openModal(id){document.getElementById(id).classList.add('open')}
 function toggleTheme(){state.theme=state.theme==='dark'?'light':'dark';applyTheme();persist()}
 function applyTheme(){document.documentElement.dataset.theme=state.theme;document.getElementById('themeBtn').textContent=state.theme==='dark'?'☀️':'🌙'}
-function cleanAddress(a){return String(a||'').trim().replace(/\s+/g,' ')}
+function cleanAddress(a){return String(a||'').trim().replace(/\s+/g,' ').replace(/[~〜～]+\s*$/g,'').trim()}
 function mapsUrl(index){const s=state.stops[index];let address=cleanAddress(s.address);const parts=address.split(',').map(x=>x.trim()).filter(Boolean);if(parts.length>1&&parts[1].toLocaleLowerCase('sk').startsWith(parts[0].toLocaleLowerCase('sk')+' ')){address=parts.slice(1).join(', ')}const destination=[address,'Slovensko'].filter(Boolean).join(', ');const dest=encodeURIComponent(destination);return 'https://www.google.com/maps/dir/?api=1&destination='+dest+'&travelmode=driving'}
 function handleNativeDrag(grip,card,index){grip.addEventListener('dragstart',e=>{dragIndex=index;card.classList.add('dragging');e.dataTransfer.effectAllowed='move'});grip.addEventListener('dragend',()=>{dragIndex=null;card.classList.remove('dragging')})}
 function render(){
