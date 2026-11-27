@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás 0.1.22</title>
+<title>Plánovač trás 0.1.23</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.22</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.23</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -242,7 +242,7 @@ function saveStop(){const name=document.getElementById('stopName').value.trim(),
  else{const s={id:uid(),name,address,packages,hasCod:selectedCod,type:selectedKind,done:false,retry:false};const pos=document.getElementById('stopPosition').value;if(pos==='start')state.stops.unshift(s);else if(pos.startsWith('after:')){const idx=state.stops.findIndex(x=>x.id===pos.slice(6));state.stops.splice(idx+1,0,s)}else state.stops.push(s)}
  persist();render();closeModal('stopModal');toast(editingId?'Zmeny uložené':'Zastávka pridaná')}
 function deleteStop(){if(!editingId||!confirm('Naozaj zmazať zastávku?'))return;state.stops=state.stops.filter(s=>s.id!==editingId);persist();render();closeModal('stopModal');toast('Zastávka zmazaná');editingId=null}
-function openImport(){document.getElementById('importText').value='';document.getElementById('ocrText').value='';document.getElementById('photoInput').value='';showImportTab('text');setImportMode('replace');openModal('importModal')}
+function openImport(){document.getElementById('importText').value='';document.getElementById('ocrText').value='';document.getElementById('photoInput').value='';selectedPhotoFiles=[];document.getElementById('photoFilesLabel').textContent='Zatiaľ nie sú nahraté žiadne fotografie.';showImportTab('text');setImportMode('replace');openModal('importModal')}
 function showImportTab(t){document.getElementById('importTextPane').classList.toggle('hidden',t!=='text');document.getElementById('importPhotoPane').classList.toggle('hidden',t!=='photo');document.getElementById('tabText').classList.toggle('active',t==='text');document.getElementById('tabPhoto').classList.toggle('active',t==='photo')}
 function setImportMode(m){importMode=m;document.getElementById('modeReplace').classList.toggle('active',m==='replace');document.getElementById('modeAppend').classList.toggle('active',m==='append')}
 function parseImport(raw){const rows=[];raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach((line,ix)=>{
@@ -285,15 +285,19 @@ async function loadTesseract(){
  }
  throw new Error('OCR knižnica sa nedá načítať z dostupných zdrojov. '+(lastError?lastError.message:''));
 }
+// Keep the original File objects from Android's picker. Copying them through
+// DataTransfer/input.files can break access to provider-backed file bytes on
+// some Android browsers, even though name/type/size remain visible.
+let selectedPhotoFiles=[];
 function setPhotoFiles(source){
- const input=document.getElementById('photoInput'),picked=Array.from(source.files||[]);
+ const picked=Array.from(source.files||[]);
  if(!picked.length)return;
- try{const dt=new DataTransfer();picked.forEach(f=>dt.items.add(f));input.files=dt.files;}catch(e){console.warn(e)}
+ selectedPhotoFiles=picked;
  document.getElementById('photoFilesLabel').textContent=picked.length+' fotografi'+(picked.length===1?'a':'e')+' nahraté: '+picked.map(f=>f.name).join(', ');
  document.getElementById('ocrStatus').textContent='';
 }
 async function runOCR(){
- const input=document.getElementById('photoInput'),files=Array.from(input.files||[]);
+ const files=selectedPhotoFiles.slice();
  if(!files.length){alert('Najprv odfoť alebo vyber fotografie skenera.');return}
  const status=document.getElementById('ocrStatus');
  status.textContent='Načítavam OCR knižnicu a jazykové súbory…';
