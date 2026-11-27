@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás 0.1.19</title>
+<title>Plánovač trás 0.1.20</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.19</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.20</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -299,18 +299,19 @@ async function runOCR(){
  status.textContent='Načítavam OCR knižnicu a jazykové súbory…';
  try{
   const T=await loadTesseract();
-  // Use Tesseract.js v5 default asset paths (jsDelivr) instead of
-  // forcing a single SIMD core file and a separate language-data host.
-  // Explicitly pinning one core file can fail on devices without SIMD
-  // and may prevent the worker from loading correctly.
+  // Pin all Tesseract.js v5 asset paths explicitly. Keep corePath as a
+  // DIRECTORY so the library can select the correct WASM build for device.
   const worker=await T.createWorker('slk+eng',1,{
+   workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/worker.min.js',
+   corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0',
+   langPath:'https://tessdata.projectnaptha.com/4.0.0',
    logger:m=>{
     if(m.status){
-     const page=window.__ocrPage||1;
      status.textContent='OCR: '+m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'');
     }
    },
-   cacheMethod:'write'
+   cacheMethod:'refresh',
+   workerBlobURL:false
   });
   let all=[];
   try{
