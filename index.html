@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás 0.1.24</title>
+<title>Plánovač trás 0.1.25</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.24</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.25</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -444,48 +444,75 @@ function splitToptransBlocks(img){const w=img.naturalWidth||img.width,h=img.natu
 function useToptransOCR(){const recognized=document.getElementById('ocrText').value;const rows=parseToptransOCR(recognized);reviewRows(rows)}
 function parseToptransOCR(raw){
  const lines=String(raw||'').split(/\r?\n/).map(x=>x.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
- const rows=[],seen=new Set();let block=[],pendingPL=false;
+ const rows=[],seen=new Set();
  const hasPL=s=>/po[cč]et\s*pl/i.test(s);
  const hasCOD=s=>/dobierk/i.test(s);
  const isEnd=s=>hasPL(s)&&hasCOD(s);
- const codFrom=s=>{const m=/dobierk(?:y|a)?\s*[:：]?\s*(áno|ano|nie|yes|no)/i.exec(s);if(!m)return null;return /^(?:áno|ano|yes)$/i.test(m[1])};
- const isUiNoise=s=>/^(?:strana\s+\d+|toptrans|sk[eé]novat|uzavrie[tť]|vytvoren[aá]|zoradi[tť]\s+pod[lľ]a|rs\d+|na\s+ceste|po[cč]et\s*pl|dobierky?)/i.test(s);
+ const codFrom=s=>{
+  const m=/dobierk(?:y|a)?\s*[:：]?\s*(áno|ano|nie|yes|no)\b/i.exec(s);
+  if(!m)return null;
+  return /^(?:áno|ano|yes)$/i.test(m[1]);
+ };
  const isBlankContact=s=>/^[,.;:\s\-–—]+$/.test(s);
+ const isHeader=s=>/^(?:###\s*STRANA|strana\s+\d+|toptrans\b|sk[eé]novat\b|uzavrie[tť]\b|vytvoren[aá]\b|zoradi[tť]\s+pod[lľ]a\b|rs\d+\b|na\s+ceste\b|po[cč]et\s*pl\b|dobierky?\b|\/\d+\/\d+|[\d:]+\s+\d{1,2}\.\d{1,2}\.\d{4})/i.test(s);
+ const isMeta=s=>/^(?:po[cč]et\s*pl|dobierk|[\d]+\s*\/\s*[\d]+\s*\/\s*[\d]+|sk[eé]novat|uzavrie[tť])/i.test(s);
  const looksAddress=s=>/(?:doln[yý]\s*k[uú]b[ií]n|turany|veli[cč]n[aá]|va[nň]ovsk[aá]|aleja|slobody|ul(?:ica)?\.?\s|n[aá]m(?:estie)?\.?\s|cesta|are[aá]l|pd\s|priemyseln|obec|[0-9]{1,5}(?:\/[0-9]+)?\b)/i.test(s);
- const finish=(b,splitEndLine='')=>{
-  if(!b.length)return;
-  const endIndex=b.findIndex(isEnd);
-  if(endIndex<0&&!splitEndLine)return;
-  const endLine=endIndex>=0?b[endIndex]:splitEndLine;
-  const data=b.slice(0,endIndex>=0?endIndex:b.length).filter(x=>!isUiNoise(x)&&!hasPL(x)&&!hasCOD(x)&&!/^###/.test(x));
-  if(data.length<2)return;
-  const name=data[0].replace(/^[«‹<]+/,'').trim();
-  if(!name||name.length<2)return;
-  let addrStart=-1;
-  for(let j=1;j<data.length;j++){if(looksAddress(data[j])){addrStart=j;break}}
-  if(addrStart<0)addrStart=Math.max(1,data.length-1);
-  let contactParts=data.slice(1,addrStart).filter(x=>!isBlankContact(x));
-  let addressParts=data.slice(addrStart).filter(x=>!isBlankContact(x));
-  // Keep only the trailing one or two address lines if OCR picked up a stray
-  // UI/contact fragment between the address and the PL/COD marker.
-  if(addressParts.length>2)addressParts=addressParts.slice(-2);
-  const address=addressParts.join(' ').replace(/\s+/g,' ').trim();
-  if(!address)return;
-  const contact=contactParts.join(' ').replace(/\s+/g,' ').trim();
+ const plausibleName=s=>{
+  if(!s||s.length<3||isHeader(s)||isMeta(s)||isBlankContact(s)||looksAddress(s))return false;
+  if(/^(?:holub|miroslav|kontakt|dobierky|počet|pocet)\b/i.test(s))return false;
+  return /[a-zá-ž]/i.test(s);
+ };
+ // A segment is considered only after a real PL+COD end marker. Never
+ // start a record at arbitrary OCR text and never use a fallback address.
+ let segment=[];
+ const commit=(segment,endLine)=>{
   const cod=codFrom(endLine);
+  if(cod===null)return; // COD must be explicitly Yes/No.
+  const clean=segment.filter(s=>!isHeader(s)&&!isMeta(s)&&!/^###/.test(s));
+  const addressIndexes=[];
+  for(let i=0;i<clean.length;i++)if(looksAddress(clean[i]))addressIndexes.push(i);
+  if(!addressIndexes.length)return; // no verified address => do not import
+  // Choose the first plausible address after a plausible customer name.
+  let chosen=-1,nameIndex=-1;
+  for(const ai of addressIndexes){
+   for(let ni=0;ni<ai;ni++){
+    if(plausibleName(clean[ni])){nameIndex=ni;chosen=ai;break}
+   }
+   if(chosen>=0)break;
+  }
+  if(chosen<0||nameIndex<0)return;
+  const name=clean[nameIndex].replace(/^[«‹<]+/,'').replace(/[»›>]+$/,'').trim();
+  // Address may occupy one or two consecutive lines. Do not swallow later
+  // customer/contact lines; only retain address-like lines next to the match.
+  let addressParts=[clean[chosen]];
+  for(let j=chosen+1;j<Math.min(clean.length,chosen+3);j++){
+   if(looksAddress(clean[j]))addressParts.push(clean[j]);
+   else if(isBlankContact(clean[j]))continue;
+   else break;
+  }
+  const address=addressParts.join(' ').replace(/\s+/g,' ').trim();
+  if(!name||!address)return;
+  const contactParts=clean.slice(nameIndex+1,chosen).filter(s=>!isBlankContact(s)&&!isHeader(s)&&!isMeta(s));
+  const contact=contactParts.join(' ').replace(/\s+/g,' ').trim();
   const key=(name+'|'+address).toLocaleLowerCase('sk').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
-  if(seen.has(key))return;seen.add(key);
+  if(seen.has(key))return;
+  seen.add(key);
   rows.push({id:uid(),name,address,packages:'',hasCod:cod,type:'dorucenie',done:false,retry:false,contact});
  };
  for(let i=0;i<lines.length;i++){
   const line=lines[i];
-  if(/^###\s*STRANA/i.test(line))continue;
-  block.push(line);
-  if(isEnd(line)){finish(block);block=[];pendingPL=false;continue}
-  if(hasPL(line)&&!hasCOD(line)){pendingPL=true;continue}
-  if(pendingPL&&hasCOD(line)){finish(block,line);block=[];pendingPL=false}
+  if(isEnd(line)){commit(segment,line);segment=[];continue}
+  // If PL and COD are split across OCR lines, combine only those two
+  // terminal lines. The record is still committed only after both exist.
+  if(hasPL(line)){
+   const next=lines[i+1]||'';
+   if(hasCOD(next)){
+    commit(segment,line+' '+next);segment=[];i++;continue;
+   }
+  }
+  segment.push(line);
  }
- // A trailing unfinished block (e.g. the clipped bottom stop) is not imported.
+ // Any remaining segment is incomplete and deliberately discarded.
  return rows;
 }
 
