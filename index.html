@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.29</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.30</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -501,7 +501,7 @@ function parseToptransOCR(raw){
  const isNoise=s=>/^(?:###\s*STRANA|strana\b|zoradi[tť]\s+pod[lľ]a|na\s+cest[eé]|sk[eé]novat|uzavrie[tť]|vytvoren[aá]|rs\d+|[\d:]+\s+\d{1,2}\.\d{1,2}\.\d{4}|\/\s*\d+\s*\/\s*\d+)/i.test(s)
   || /^(?:[A-Z0-9]{1,3}\s+){2,}[A-Z0-9]{1,3}$/i.test(s)
   || /^[^a-zá-ž]*$/i.test(s);
- const isAddress=s=>/(?:doln[yý]\s*k[uú]b[ií]n|turany|veli[cč]n[aá]|va[nň]ovsk[aá]|aleja|slobody|ul(?:ica)?\.?\s|n[aá]m(?:estie)?\.?\s|cesta|are[aá]l|pd\s|priemyseln|obec|oravsk[aá]\s+poruba|p[aá]rnica|z[aá]zriv[aá]|v[yý]sn[yý]\s*k[uú]b[ií]n|[0-9]{1,5}(?:\/[0-9]+)?\b)/i.test(s);
+ const isAddress=s=>!startRe.test(s)&&/(?:doln[yý]\s*k[uú]b[ií]n|turany|veli[cč]n[aá]|va[nň]ovsk[aá]|aleja|slobody|ul(?:ica)?\.?\s|n[aá]m(?:estie)?\.?\s|cesta|are[aá]l|pd\s|priemyseln|obec|oravsk[aá]\s+poruba|p[aá]rnica|z[aá]zriv[aá]|v[yý]sn[yý]\s*k[uú]b[ií]n|(?:^|[\s,])[0-9]{1,5}(?:\/[0-9]+)?\b)/i.test(s);
  const startRe=/^(.*?)\s+\d+\s*\/\s*\d+\s*\/\s*\d+\s*$/;
  const starts=[];
  const usedIndexes=new Set();
@@ -575,24 +575,41 @@ function parseToptransOCR(raw){
     if(nearby){codLine=nearby;codAt=block.indexOf(nearby,j);break;}
    }
   }
-  if(codAt<0)continue;
-  const cod=codValue(codLine);if(cod===null)continue;
+  if(codAt<0&&!cur.strong)continue;
+  const cod=codAt<0?false:codValue(codLine);
+  if(cod===null&&!cur.strong)continue;
   let addressParts=[content[addrIdx]];
   for(let k=addrIdx+1;k<content.length&&addressParts.length<3;k++){
+   // Once the address already contains a numeric house/building number,
+   // do not absorb following OCR noise that happens to contain digits.
+   if(/[0-9]{1,5}(?:\/[0-9]+)?/.test(addressParts[addressParts.length-1]))break;
    if(isAddress(content[k]))addressParts.push(content[k]);
    else if(addressParts.length&&/[0-9]/.test(addressParts[addressParts.length-1]))break;
   }
   const address=cleanAddress(cleanOCRLine(addressParts.join(' ')));
   if(!address)continue;
   const beforeAddress=content.slice(0,addrIdx);
-  const contactLine=beforeAddress.find(s=>!isAddress(s)&&/[a-zá-ž]{3,}/i.test(s)&&s.length<70);
+  const isLowerNameContinuation=s=>!!s&&s===s.toLocaleLowerCase('sk')&&!s.includes(',')&&!isPL(s)&&!isCOD(s)&&!isAddress(s)&&s.length<65;
+  let name=cleanOCRLine(cur.name.replace(/\s+\d+\s*\/\s*\d+\s*\/\s*\d+\s*$/,'').replace(/\s+/g,' ').trim());
+  if(cur.strong){
+   let continuationCount=0;
+   for(const s of block){
+    if(continuationCount>=2)break;
+    if(s===cur.name)continue;
+    if(isNoise(s)||isBlank(s)||isPL(s)||isCOD(s)||isAddress(s))break;
+    if(isLowerNameContinuation(s)){
+     name=cleanOCRLine(name+' '+s);
+     continuationCount++;
+    }else break;
+   }
+  }
+  const contactLine=beforeAddress.find(s=>!isAddress(s)&&!isLowerNameContinuation(s)&&/[a-zá-ž]{3,}/i.test(s)&&s.length<70);
   const contact=contactLine||'';
-  const name=cleanOCRLine(cur.name.replace(/\s+/g,' ').trim());
   if(!name||isAddress(name))continue;
   const key=(name+'|'+address).toLocaleLowerCase('sk').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
   if(seen.has(key))continue;seen.add(key);
   const packageLine=block.find(isPL)||'';
-  rows.push({id:uid(),name,address,packages:plValue(packageLine),hasCod:cod,type:'dorucenie',done:false,retry:false,contact});
+  rows.push({id:uid(),name,address,packages:plValue(packageLine),hasCod:!!cod,type:'dorucenie',done:false,retry:false,contact});
  }
  return rows;
 }
