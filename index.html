@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.30</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.31</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -140,7 +140,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
    <input type="file" id="photoInput" accept="image/*" multiple style="display:none">
   </div>
   <div class="field"><label class="label">Nahraté fotografie</label><div id="photoFilesLabel" class="note">Zatiaľ nie sú nahraté žiadne fotografie.</div></div>
-  <p class="note">Fotografie sa pridávajú postupne — ďalšie fotenie nevymaže predchádzajúce. OCR odstraňuje bežné odpadové symboly, číta názov, adresu a riadok Počet PL / Dobierky. Neúplný záznam sa neimportuje. Výsledok vždy skontroluj.</p>
+  <p class="note">Fotografie sa pridávajú postupne — každá fotografia je samostatný OCR vstup a údaje sa medzi fotkami nespájajú. Importujú sa len zastávky s kompletným názvom a adresou na tej istej fotke. OCR číta aj Počet PL / Dobierky; výsledok vždy skontroluj.</p>
   <button class="submit" onclick="runOCR()">🔎 Načítať zastávky</button>
   <div id="ocrStatus" class="note"></div>
   <div class="field"><label class="label">Rozpoznaný text – môžeš ho opraviť</label><textarea class="control" id="ocrText" placeholder="Tu sa zobrazí rozpoznaný text..."></textarea></div>
@@ -490,6 +490,26 @@ function preprocessOCRImage(source){
 function splitToptransBlocks(img){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,scale=Math.min(1,900/w),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale)),c=document.createElement('canvas');c.width=cw;c.height=ch;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,cw,ch);const data=ctx.getImageData(0,0,cw,ch).data;let lines=[];for(let y=Math.floor(ch*.08);y<Math.floor(ch*.94);y++){let dark=0;for(let x=Math.floor(cw*.08);x<Math.floor(cw*.92);x++){let k=(y*cw+x)*4,lum=(data[k]*.299+data[k+1]*.587+data[k+2]*.114);if(lum<105)dark++}if(dark/(cw*.84)>.58)lines.push(y)}let runs=[];for(let y of lines){let last=runs[runs.length-1];if(last&&y-last[1]<=3)last[1]=y;else runs.push([y,y])}let cuts=runs.filter(r=>r[1]-r[0]<=5).map(r=>Math.round((r[0]+r[1])/2)/scale);let bounds=[Math.round(h*.08),...cuts.filter(y=>y>h*.1&&y<h*.93),Math.round(h*.94)];bounds=bounds.filter((v,i)=>!i||v-bounds[i-1]>h*.035);let out=[];for(let i=0;i<bounds.length-1;i++){let top=Math.max(0,bounds[i]-8),bottom=Math.min(h,bounds[i+1]+8);if(bottom-top<h*.055)continue;let crop=document.createElement('canvas');crop.width=w;crop.height=bottom-top;crop.getContext('2d').drawImage(img,0,top,w,bottom-top,0,0,w,bottom-top);out.push(crop)}return out.length>=2?out:[img]}
 function useToptransOCR(){const recognized=document.getElementById('ocrText').value;const rows=parseToptransOCR(recognized);reviewRows(rows)}
 function parseToptransOCR(raw){
+ const source=String(raw||'');
+ // Each selected photo is an independent OCR input. A customer heading at the
+ // bottom of one photo must never borrow an address from the next photo.
+ const pageMarker=/^###\s*STRANA\s+\d+\s*###\s*$/im;
+ if(pageMarker.test(source)){
+  const chunks=source.split(/(?=^###\s*STRANA\s+\d+\s*###\s*$)/im);
+  const combined=[],seen=new Set();
+  for(const chunk of chunks){
+   if(!/^###\s*STRANA\s+\d+\s*###/im.test(chunk))continue;
+   const pageRows=parseToptransOCRPage(chunk.replace(/^###\s*STRANA\s+\d+\s*###\s*/im,''));
+   for(const row of pageRows){
+    const key=(row.name+'|'+row.address).toLocaleLowerCase('sk').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+    if(!seen.has(key)){seen.add(key);combined.push(row);}
+   }
+  }
+  return combined;
+ }
+ return parseToptransOCRPage(source);
+}
+function parseToptransOCRPage(raw){
  const lines=String(raw||'').split(/\r?\n/).map(s=>cleanOCRLine(s.replace(/[|]/g,' '))).filter(Boolean);
  const rows=[],seen=new Set();
  const isPL=s=>/po[cč]et\s*pl\s*[:：]?\s*\d*/i.test(s);
@@ -498,7 +518,9 @@ function parseToptransOCR(raw){
  const codValue=s=>{const m=/dobierk(?:y|a)?\s*[:：]?\s*(áno|ano|nie|yes|no)\b/i.exec(s);return m?(/^(?:áno|ano|yes)$/i.test(m[1])):null};
  const isEnd=s=>isPL(s)&&isCOD(s);
  const isBlank=s=>/^[,.;:\s\-–—]+$/.test(s);
- const isNoise=s=>/^(?:###\s*STRANA|strana\b|zoradi[tť]\s+pod[lľ]a|na\s+cest[eé]|sk[eé]novat|uzavrie[tť]|vytvoren[aá]|rs\d+|[\d:]+\s+\d{1,2}\.\d{1,2}\.\d{4}|\/\s*\d+\s*\/\s*\d+)/i.test(s)
+ const isNoise=s=>/^(?:###\s*STRANA|strana\b|zoradi[tť]\s+pod[lľ]a|na\s+cest[eé]|sk[eé]novat|uzavrie[tť]|vytvoren[aá]|rs\d+|\d+\s+rs\d+|[\d:]+\s+\d{1,2}\.\d{1,2}\.\d{4}|\/\s*\d+\s*\/\s*\d+\s*\/\s*\d+)/i.test(s)
+  || /rs\d{6,}/i.test(s)
+  || (/\b\d{1,2}\.\d{1,2}\.\d{4}\b/.test(s)&&/(?:vytvoren|created|rs\d+)/i.test(s))
   || /^(?:[A-Z0-9]{1,3}\s+){2,}[A-Z0-9]{1,3}$/i.test(s)
   || /^[^a-zá-ž]*$/i.test(s);
  const isAddress=s=>!startRe.test(s)&&/(?:doln[yý]\s*k[uú]b[ií]n|turany|veli[cč]n[aá]|va[nň]ovsk[aá]|aleja|slobody|ul(?:ica)?\.?\s|n[aá]m(?:estie)?\.?\s|cesta|are[aá]l|pd\s|priemyseln|obec|oravsk[aá]\s+poruba|p[aá]rnica|z[aá]zriv[aá]|v[yý]sn[yý]\s*k[uú]b[ií]n|(?:^|[\s,])[0-9]{1,5}(?:\/[0-9]+)?\b)/i.test(s);
