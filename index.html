@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás 0.1.28</title>
+<title>Plánovač trás 0.1.32</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -37,7 +37,7 @@ button,input,textarea,select{font:inherit}
 .badge-zvoz{background:#fee2e2;color:#991b1b}.badge-retry{background:#fee2e2;color:#b91c1c}.badge-pkg{background:#80808020;color:var(--text);border:1px solid var(--border)}.badge-cod{background:#f59e0b;color:#111;font-size:10px}
 .actions{display:flex;gap:4px;flex-shrink:0}
 .btn-action{height:54px;padding:0 13px;border:0;border-radius:8px;font-size:17px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.btn-maps{background:var(--primary);color:#fff;height:54px;padding:0 15px;font-size:17px;min-width:76px}.btn-done{background:var(--success);color:#fff;min-width:48px;font-size:21px}.btn-end{background:#80808020;color:var(--text);border:1px solid var(--border);min-width:48px;font-size:23px}
+.btn-maps{background:var(--primary);color:#fff;height:54px;padding:0 12px;font-size:15px;min-width:68px}.btn-maps-name{background:#0f766e;color:#fff;height:54px;padding:0 10px;font-size:14px;min-width:68px}.btn-maps-name:active{filter:brightness(.92)}.btn-done{background:var(--success);color:#fff;min-width:48px;font-size:21px}.btn-end{background:#80808020;color:var(--text);border:1px solid var(--border);min-width:48px;font-size:23px}
 .done .btn-maps,.done .btn-end,.done .badge-cod{display:none}.done .stop-name,.done .stop-address{text-decoration:line-through}
 .fab{position:fixed;bottom:13px;left:12px;right:12px;max-width:520px;margin:auto;z-index:40;background:var(--primary);color:white;border:0;border-radius:11px;padding:13px;font-weight:850;box-shadow:0 5px 16px #2563eb55}
 .empty{text-align:center;padding:42px 18px;color:var(--muted);line-height:1.6}
@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.31</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.32</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -205,6 +205,7 @@ function toggleTheme(){state.theme=state.theme==='dark'?'light':'dark';applyThem
 function applyTheme(){document.documentElement.dataset.theme=state.theme;document.getElementById('themeBtn').textContent=state.theme==='dark'?'☀️':'🌙'}
 function cleanAddress(a){return String(a||'').trim().replace(/\s+/g,' ').replace(/[~〜～]+\s*$/g,'').trim()}
 function mapsUrl(index){const s=state.stops[index];let address=cleanAddress(s.address);const parts=address.split(',').map(x=>x.trim()).filter(Boolean);if(parts.length>1&&parts[1].toLocaleLowerCase('sk').startsWith(parts[0].toLocaleLowerCase('sk')+' ')){address=parts.slice(1).join(', ')}const destination=[address,'Slovensko'].filter(Boolean).join(', ');const dest=encodeURIComponent(destination);return 'https://www.google.com/maps/dir/?api=1&destination='+dest+'&travelmode=driving'}
+function mapsNameUrl(index){const s=state.stops[index];const name=String(s.name||'').trim();const address=cleanAddress(s.address);const destination=[name,address,'Slovensko'].filter(Boolean).join(', ');return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving'}
 function handleNativeDrag(grip,card,index){grip.addEventListener('dragstart',e=>{dragIndex=index;card.classList.add('dragging');e.dataTransfer.effectAllowed='move'});grip.addEventListener('dragend',()=>{dragIndex=null;card.classList.remove('dragging')})}
 function render(){
  const root=document.getElementById('routeList');root.innerHTML='';
@@ -213,7 +214,7 @@ function render(){
   const card=document.createElement('article');card.className='stop-card'+(s.hasCod?' has-cod':'')+(s.type==='zvoz'?' is-zvoz':'')+(s.done?' done':'');card.dataset.index=i;card.draggable=false;
   card.innerHTML=`<div class="drag-col"><span class="drag-grip" draggable="true" aria-label="Uchopiť a presunúť zastávku" title="Uchopiť a presunúť">☰</span><span class="stop-num">${i+1}.</span></div>
    <div class="info-col" onclick="editStop('${s.id}')"><div class="top-row">${s.type==='zvoz'?'<span class="badge badge-zvoz">ZVOZ</span>':''}${s.retry?'<span class="badge badge-retry">OPAK.</span>':''}<span class="stop-name">${esc(s.name)}</span>${s.packages?'<span class="badge badge-pkg">'+esc(s.packages)+'</span>':''}${s.hasCod?'<span class="badge badge-cod">DOBIERKA</span>':''}</div><div class="bottom-row"><span class="stop-address">${esc(s.address)}</span></div></div>
-   <div class="actions"><button class="btn-action btn-end" title="Presunúť na koniec" onclick="moveToEnd(${i})">⤵</button><button class="btn-action btn-done" title="Vybavené / vrátiť" onclick="toggleDone('${s.id}')">${s.done?'↩':'✓'}</button><a class="btn-action btn-maps" href="${mapsUrl(i)}" target="_blank" rel="noopener">Mapa</a></div>`;
+   <div class="actions"><button class="btn-action btn-end" title="Presunúť na koniec" onclick="moveToEnd(${i})">⤵</button><button class="btn-action btn-done" title="Vybavené / vrátiť" onclick="toggleDone('${s.id}')">${s.done?'↩':'✓'}</button><a class="btn-action btn-maps" href="${mapsUrl(i)}" target="_blank" rel="noopener" title="Navigovať podľa adresy">Adresa</a><a class="btn-action btn-maps-name" href="${mapsNameUrl(i)}" target="_blank" rel="noopener" title="Vyhľadať názov zastávky aj adresu">Názov</a></div>`;
   handleNativeDrag(card.querySelector('.drag-grip'),card,i);
   
   card.addEventListener('dragover',e=>e.preventDefault());
