@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.28</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.29</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -260,7 +260,7 @@ function parseImport(raw){const rows=[];raw.split(/\r?\n/).map(x=>x.trim()).filt
  });return rows}
 function prepareImport(){const rows=parseImport(document.getElementById('importText').value);reviewRows(rows)}
 function useOCRText(){const recognized=document.getElementById('ocrText').value;closeModal('importModal');reviewRows(parseImport(recognized))}
-function reviewRows(rows){if(!rows.length){alert('Nepodarilo sa rozpoznať zastávky. Skús upraviť text alebo použi formát: Názov | Adresa | Dobierka | Balíky.');return}pendingImport=rows;renderReview();closeModal('importModal');openModal('reviewModal')}
+function reviewRows(rows){if(!rows.length){alert('Nepodarilo sa rozpoznať zastávky. Skús upraviť text alebo použi formát: Názov | Adresa | Dobierka | Balíky.');return}pendingImport=rows;document.querySelector('#reviewModal .modal-title').textContent='Kontrola importu — '+rows.length+' zastávok';renderReview();closeModal('importModal');openModal('reviewModal')}
 function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const row=document.createElement('div');row.className='list-row';row.innerHTML=`<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}"></div><div class="grid2" style="margin-top:6px"><input class="control" aria-label="Počet balíkov" placeholder="Balíky" value="${esc(s.packages)}" data-field="packages" data-i="${i}"><select class="control" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Dobierka <select class="control" style="padding:5px 7px;width:auto" data-field="codState" data-i="${i}"><option value="unknown" ${s.hasCod===null?'selected':''}>Overiť</option><option value="yes" ${s.hasCod===true?'selected':''}>Áno</option><option value="no" ${s.hasCod===false?'selected':''}>Nie</option></select></label><button class="tab" onclick="removeReview(${i})">Odstrániť</button></div>`;root.appendChild(row)})}
 function removeReview(i){pendingImport.splice(i,1);renderReview()}
 function confirmImport(){document.querySelectorAll('#reviewList [data-field]').forEach(el=>{const s=pendingImport[Number(el.dataset.i)];if(!s)return;if(el.dataset.field==='codState')s.hasCod=el.value==='yes'?true:el.value==='no'?false:null;else s[el.dataset.field]=el.value.trim()});pendingImport=pendingImport.filter(s=>s.name&&s.address);if(!pendingImport.length){alert('Nie je čo vložiť.');return}if(importMode==='replace')state.stops=pendingImport;else state.stops.push(...pendingImport);persist();render();closeModal('reviewModal');toast('Vložených '+pendingImport.length+' zastávok');pendingImport=[]}
@@ -492,7 +492,8 @@ function useToptransOCR(){const recognized=document.getElementById('ocrText').va
 function parseToptransOCR(raw){
  const lines=String(raw||'').split(/\r?\n/).map(s=>cleanOCRLine(s.replace(/[|]/g,' '))).filter(Boolean);
  const rows=[],seen=new Set();
- const isPL=s=>/po[cč]et\s*pl\s*[:：]?\s*\d+/i.test(s);
+ const isPL=s=>/po[cč]et\s*pl\s*[:：]?\s*\d*/i.test(s);
+ const plValue=s=>{const m=/po[cč]et\s*pl\s*[:：]?\s*(\d+)/i.exec(s);return m?m[1]:'1'};
  const isCOD=s=>/dobierk(?:y|a)?\s*[:：]?\s*(?:áno|ano|nie|yes|no)\b/i.test(s);
  const codValue=s=>{const m=/dobierk(?:y|a)?\s*[:：]?\s*(áno|ano|nie|yes|no)\b/i.exec(s);return m?(/^(?:áno|ano|yes)$/i.test(m[1])):null};
  const isEnd=s=>isPL(s)&&isCOD(s);
@@ -500,51 +501,98 @@ function parseToptransOCR(raw){
  const isNoise=s=>/^(?:###\s*STRANA|strana\b|zoradi[tť]\s+pod[lľ]a|na\s+cest[eé]|sk[eé]novat|uzavrie[tť]|vytvoren[aá]|rs\d+|[\d:]+\s+\d{1,2}\.\d{1,2}\.\d{4}|\/\s*\d+\s*\/\s*\d+)/i.test(s)
   || /^(?:[A-Z0-9]{1,3}\s+){2,}[A-Z0-9]{1,3}$/i.test(s)
   || /^[^a-zá-ž]*$/i.test(s);
- const isAddress=s=>/(?:doln[yý]\s*k[uú]b[ií]n|turany|veli[cč]n[aá]|va[nň]ovsk[aá]|aleja|slobody|ul(?:ica)?\.?\s|n[aá]m(?:estie)?\.?\s|cesta|are[aá]l|pd\s|priemyseln|obec|[0-9]{1,5}(?:\/[0-9]+)?\b)/i.test(s);
- // Scanner customer rows carry the parcel summary x/y/z beside the customer name.
- // This is the ONLY start condition: global screen/header OCR cannot become a stop.
+ const isAddress=s=>/(?:doln[yý]\s*k[uú]b[ií]n|turany|veli[cč]n[aá]|va[nň]ovsk[aá]|aleja|slobody|ul(?:ica)?\.?\s|n[aá]m(?:estie)?\.?\s|cesta|are[aá]l|pd\s|priemyseln|obec|oravsk[aá]\s+poruba|p[aá]rnica|z[aá]zriv[aá]|v[yý]sn[yý]\s*k[uú]b[ií]n|[0-9]{1,5}(?:\/[0-9]+)?\b)/i.test(s);
  const startRe=/^(.*?)\s+\d+\s*\/\s*\d+\s*\/\s*\d+\s*$/;
  const starts=[];
+ const usedIndexes=new Set();
+ // Strong starts: customer row with the scanner's parcel summary x/y/z.
  for(let i=0;i<lines.length;i++){
   const m=startRe.exec(lines[i]);
-  if(m){
-   const candidate=cleanOCRLine(m[1].replace(/^[«‹<c]+/i,'').replace(/[»›>]+$/,'').trim());
-   if(candidate.length>=3&&!isNoise(candidate)&&!isAddress(candidate)&&!/^(?:zoradiť|počet|dobierky|na ceste)/i.test(candidate)){
-    starts.push({index:i,name:candidate});
-   }
+  if(!m)continue;
+  const candidate=cleanOCRLine(m[1].replace(/^[«‹<c]+/i,'').replace(/[»›>]+$/,'').trim());
+  if(candidate.length>=3&&!isNoise(candidate)&&!isAddress(candidate)&&!/^(?:zoradiť|počet|dobierky|na ceste)/i.test(candidate)){
+   starts.push({index:i,name:candidate,strong:true});usedIndexes.add(i);
   }
  }
- for(let si=0;si<starts.length;si++){
-  const cur=starts[si],next=starts[si+1];
+ // Fallback starts: OCR sometimes drops the x/y/z summary entirely. Accept a
+ // plausible customer/name line only if a following address and COD marker are
+ // present before the next known strong start. This keeps headers/contacts out.
+ const nameLike=s=>{
+  if(!s||s.length<3||s.length>90||isNoise(s)||isBlank(s)||isAddress(s)||isPL(s)||isCOD(s))return false;
+  if(/^(?:po[cč]et|dobierk|zoradi[tť]|sk[eé]novat|uzavrie[tť]|strana|rs\d+)/i.test(s))return false;
+  if(/[,;:]\s*$/.test(s))return false;
+  if(!/[A-Za-zÀ-ž]{2}/u.test(s))return false;
+  // Avoid common contact/address fragments; customer names commonly have at
+  // least two words or a company suffix, while single fragments are weak.
+  return /\s/.test(s)||/(?:s\.?r\.?o\.?|a\.?s\.?|spol\.?)/i.test(s);
+ };
+ for(let i=0;i<lines.length;i++){
+  if(usedIndexes.has(i))continue;
+  const candidate=cleanOCRLine(lines[i]);
+  if(!nameLike(candidate))continue;
+  const nextStrong=starts.filter(x=>x.index>i).reduce((m,x)=>Math.min(m,x.index),lines.length);
+  let addressAt=-1,codAt=-1;
+  for(let j=i+1;j<Math.min(nextStrong,i+7);j++){
+   if(addressAt<0&&isAddress(lines[j]))addressAt=j;
+   if(isCOD(lines[j]))codAt=j;
+   if(addressAt>=0&&codAt>=0)break;
+  }
+  if(addressAt>=0&&codAt>addressAt){
+   // A customer line is normally immediately before contact/address. Avoid
+   // promoting a contact line if an earlier plausible name exists nearby.
+   let earlierName=false;
+   for(let k=Math.max(0,i-3);k<i;k++){
+    if(usedIndexes.has(k)||!nameLike(lines[k]))continue;
+    if(lines.slice(k+1,i).some(x=>isAddress(x)||isCOD(x)))continue;
+    earlierName=true;break;
+   }
+   if(!earlierName){starts.push({index:i,name:candidate,strong:false});usedIndexes.add(i);}
+  }
+ }
+ starts.sort((a,b)=>a.index-b.index);
+ // If OCR generated a weak start inside a strong customer's block, discard it.
+ const filteredStarts=starts.filter((st,idx)=>{
+  if(st.strong)return true;
+  const prev=starts.slice(0,idx).reverse().find(x=>x.strong);
+  if(!prev)return true;
+  const between=lines.slice(prev.index+1,st.index);
+  return between.some(x=>isCOD(x)||isPL(x));
+ });
+ for(let si=0;si<filteredStarts.length;si++){
+  const cur=filteredStarts[si],next=filteredStarts[si+1];
   const stop=next?next.index:lines.length;
   const block=lines.slice(cur.index+1,stop);
-  // Only accept a complete, explicit PL+COD terminal line inside this customer's
-  // block. A separate PL/COD pair is allowed if adjacent and both labels exist.
-  let endLine='',endAt=-1;
-  for(let j=0;j<block.length;j++){
-   if(isEnd(block[j])){endLine=block[j];endAt=j;break}
-   if(isPL(block[j])&&j+1<block.length&&isCOD(block[j+1])){
-    endLine=block[j]+' '+block[j+1];endAt=j+1;break;
-   }
-  }
-  if(endAt<0)continue; // incomplete customer, e.g. clipped bottom entry
-  const cod=codValue(endLine);if(cod===null)continue;
-  const content=block.slice(0,endAt).filter(s=>(!isNoise(s)||/^\d{1,5}(?:\/\d+)?$/.test(s))&&!isBlank(s)&&!isPL(s)&&!isCOD(s));
+  // Find the address first, then accept a COD marker even if OCR lost the
+  // package count or split the PL and COD labels into separate lines.
+  const content=block.filter(s=>!isNoise(s)&&!isBlank(s)&&!isPL(s)&&!isCOD(s));
   const addrIdx=content.findIndex(isAddress);
   if(addrIdx<0)continue;
+  let codLine='',codAt=-1;
+  for(let j=0;j<block.length;j++){
+   if(isCOD(block[j])){codLine=block[j];codAt=j;break;}
+   if(/dobierk/i.test(block[j])){
+    const nearby=block.slice(j,j+3).find(isCOD);
+    if(nearby){codLine=nearby;codAt=block.indexOf(nearby,j);break;}
+   }
+  }
+  if(codAt<0)continue;
+  const cod=codValue(codLine);if(cod===null)continue;
   let addressParts=[content[addrIdx]];
-  // Add at most one following line when it also looks like an address continuation.
-  if(addrIdx+1<content.length&&isAddress(content[addrIdx+1]))addressParts.push(content[addrIdx+1]);
+  for(let k=addrIdx+1;k<content.length&&addressParts.length<3;k++){
+   if(isAddress(content[k]))addressParts.push(content[k]);
+   else if(addressParts.length&&/[0-9]/.test(addressParts[addressParts.length-1]))break;
+  }
   const address=cleanAddress(cleanOCRLine(addressParts.join(' ')));
   if(!address)continue;
-  // Optional contact is the first clean non-address line between name and address.
   const beforeAddress=content.slice(0,addrIdx);
   const contactLine=beforeAddress.find(s=>!isAddress(s)&&/[a-zá-ž]{3,}/i.test(s)&&s.length<70);
   const contact=contactLine||'';
   const name=cleanOCRLine(cur.name.replace(/\s+/g,' ').trim());
+  if(!name||isAddress(name))continue;
   const key=(name+'|'+address).toLocaleLowerCase('sk').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
   if(seen.has(key))continue;seen.add(key);
-  rows.push({id:uid(),name,address,packages:'',hasCod:cod,type:'dorucenie',done:false,retry:false,contact});
+  const packageLine=block.find(isPL)||'';
+  rows.push({id:uid(),name,address,packages:plValue(packageLine),hasCod:cod,type:'dorucenie',done:false,retry:false,contact});
  }
  return rows;
 }
