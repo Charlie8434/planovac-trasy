@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás 0.1.32</title>
+<title>Plánovač trás 0.1.33</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -77,6 +77,14 @@ textarea.control{min-height:130px;resize:vertical}
 
 .toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);z-index:200;background:#0f172a;color:#fff;padding:9px 15px;border-radius:20px;font-size:12px;font-weight:750;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
 .toast.show{opacity:1}
+/* v0.1.33 live camera */
+#liveCamera{display:none;background:#020617;border-radius:12px;overflow:hidden;margin:8px 0 12px;color:white}
+#liveCamera.open{display:block}
+#cameraVideo{display:block;width:100%;max-height:58vh;object-fit:contain;background:#000;touch-action:manipulation}
+.camera-controls{display:flex;gap:8px;padding:10px;justify-content:center;flex-wrap:wrap}
+.camera-controls button{border:0;border-radius:9px;padding:12px 16px;font-weight:800;background:#334155;color:#fff;min-height:46px}
+.camera-controls .capture{background:#16a34a;font-size:17px}
+.camera-hint{font-size:12px;color:#cbd5e1;text-align:center;padding:0 10px 10px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .tab{padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text);font-size:12px;font-weight:750}
 .tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
@@ -89,7 +97,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.32</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.33</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -134,7 +142,12 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  </section>
  <section id="importPhotoPane" class="hidden">
   <div class="field"><label class="label">Vyber spôsob pridania fotografie</label>
-   <div class="choice"><button type="button" onclick="document.getElementById('galleryInput').click()">🖼️ Pridať foto z galérie</button><button type="button" onclick="document.getElementById('cameraInput').click()">📷 Odfoťiť / ďalšia foto</button><button type="button" onclick="clearPhotoFiles()">🗑️ Vymazať fotky</button></div>
+   <div class="choice"><button type="button" onclick="document.getElementById('galleryInput').click()">🖼️ Pridať foto z galérie</button><button type="button" onclick="startLiveCamera()">📷 Fotoaparát v aplikácii</button><button type="button" onclick="document.getElementById('cameraInput').click()">📸 Otvoriť systémový fotoaparát</button><button type="button" onclick="clearPhotoFiles()">🗑️ Vymazať fotky</button></div>
+   <div id="liveCamera">
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <div class="camera-controls"><button type="button" onclick="switchLiveCamera()">🔄 Otočiť kameru</button><button type="button" class="capture" onclick="captureLivePhoto()">● Odfotiť</button><button type="button" onclick="stopLiveCamera()">Zavrieť</button></div>
+    <div class="camera-hint" id="cameraHint">Automatické zaostrovanie, ak ho zariadenie podporuje. Ťukni na text pre pokus o zaostrenie.</div>
+   </div>
    <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" onchange="setPhotoFiles(this)">
    <input type="file" id="cameraInput" accept="image/*" capture="environment" multiple style="display:none" onchange="setPhotoFiles(this)">
    <input type="file" id="photoInput" accept="image/*" multiple style="display:none">
@@ -199,7 +212,7 @@ function load(){
 }
 function daysAgo(key){const a=new Date(key+'T12:00:00'),b=new Date(todayKey()+'T12:00:00');return Math.floor((b-a)/86400000)}
 function archiveDay(){if(state.stops.length){state.history=state.history.filter(h=>h.date!==state.date);state.history.unshift({date:state.date,origin:state.origin,stops:JSON.parse(JSON.stringify(state.stops))});state.history=state.history.filter(h=>daysAgo(h.date)<=7).slice(0,7)}}
-function closeModal(id){document.getElementById(id).classList.remove('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='importModal')stopLiveCamera()}
 function openModal(id){document.getElementById(id).classList.add('open')}
 function toggleTheme(){state.theme=state.theme==='dark'?'light':'dark';applyTheme();persist()}
 function applyTheme(){document.documentElement.dataset.theme=state.theme;document.getElementById('themeBtn').textContent=state.theme==='dark'?'☀️':'🌙'}
@@ -290,6 +303,32 @@ async function loadTesseract(){
 // providers may expose a File object whose bytes become unavailable after
 // the picker closes; the data URL is stable for the whole OCR session.
 let selectedPhotoFiles=[];
+// v0.1.33: camera preview inside app. Use native camera stream at its full
+// available resolution and request continuous autofocus where supported.
+let liveCameraStream=null,liveCameraFacing='environment';
+async function startLiveCamera(){
+ const box=document.getElementById('liveCamera'),video=document.getElementById('cameraVideo'),hint=document.getElementById('cameraHint');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){hint.textContent='Tento prehliadač nepodporuje kameru priamo v aplikácii. Použi systémový fotoaparát.';box.classList.add('open');return}
+ stopLiveCamera(false);box.classList.add('open');hint.textContent='Spúšťam kameru a automatické zaostrovanie…';
+ try{
+  liveCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:liveCameraFacing},width:{ideal:2560},height:{ideal:1920}}});
+  video.srcObject=liveCameraStream;await video.play();
+  const track=liveCameraStream.getVideoTracks()[0];
+  try{await track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){console.log('Continuous autofocus constraint not supported',e)}
+  const caps=track.getCapabilities?track.getCapabilities():{};
+  const fm=caps.focusMode||[];
+  hint.textContent=(fm.includes('continuous')?'Automatické priebežné zaostrovanie zapnuté. ':'Kamera používa svoje predvolené zaostrovanie. ')+'Ťukni na text pre pokus o zaostrenie, potom odfoť.';
+ }catch(e){console.error('Camera start error',e);hint.textContent='Kameru sa nepodarilo spustiť: '+(e.message||e)+'. Skontroluj povolenie kamery a použi systémový fotoaparát.';}
+}
+async function switchLiveCamera(){liveCameraFacing=liveCameraFacing==='environment'?'user':'environment';await startLiveCamera()}
+function stopLiveCamera(hide=true){if(liveCameraStream){liveCameraStream.getTracks().forEach(t=>t.stop());liveCameraStream=null}const v=document.getElementById('cameraVideo');if(v)v.srcObject=null;if(hide)document.getElementById('liveCamera').classList.remove('open')}
+async function tryFocusLiveCamera(){if(!liveCameraStream)return;const track=liveCameraStream.getVideoTracks()[0];try{await track.applyConstraints({advanced:[{focusMode:'single-shot'}]});setTimeout(()=>{if(liveCameraStream)track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})},650)}catch(e){/* tap-to-focus is device-specific */}}
+function captureLivePhoto(){
+ const video=document.getElementById('cameraVideo');if(!liveCameraStream||!video.videoWidth||!video.videoHeight){toast('Kamera ešte nie je pripravená');return}
+ const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(video,0,0,canvas.width,canvas.height);
+ const dataUrl=canvas.toDataURL('image/jpeg',0.96);selectedPhotoFiles.push({name:'kamera-'+(selectedPhotoFiles.length+1)+'.jpg',dataUrl});renderPhotoFilesLabel();document.getElementById('ocrStatus').textContent='Odfotená fotografia '+selectedPhotoFiles.length+' — môžeš odfotiť ďalšiu alebo spustiť OCR.';toast('Fotografia pridaná');
+}
+document.addEventListener('DOMContentLoaded',()=>{const v=document.getElementById('cameraVideo');if(v)v.addEventListener('click',tryFocusLiveCamera)});
 async function setPhotoFiles(source){
  const picked=Array.from(source.files||[]);
  // Allow selecting the same file again, and make the picker reusable.
