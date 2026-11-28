@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás 0.1.26</title>
+<title>Plánovač trás 0.1.28</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -89,7 +89,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.27</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v0.1.28</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -134,13 +134,13 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  </section>
  <section id="importPhotoPane" class="hidden">
   <div class="field"><label class="label">Vyber spôsob pridania fotografie</label>
-   <div class="choice"><button type="button" onclick="document.getElementById('galleryInput').click()">🖼️ Vybrať foto z galérie</button><button type="button" onclick="document.getElementById('cameraInput').click()">📷 Otvoriť fotoaparát</button></div>
+   <div class="choice"><button type="button" onclick="document.getElementById('galleryInput').click()">🖼️ Pridať foto z galérie</button><button type="button" onclick="document.getElementById('cameraInput').click()">📷 Odfoťiť / ďalšia foto</button><button type="button" onclick="clearPhotoFiles()">🗑️ Vymazať fotky</button></div>
    <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" onchange="setPhotoFiles(this)">
    <input type="file" id="cameraInput" accept="image/*" capture="environment" multiple style="display:none" onchange="setPhotoFiles(this)">
    <input type="file" id="photoInput" accept="image/*" multiple style="display:none">
   </div>
   <div class="field"><label class="label">Nahraté fotografie</label><div id="photoFilesLabel" class="note">Zatiaľ nie sú nahraté žiadne fotografie.</div></div>
-  <p class="note">OCR číta celú stranu podľa riadkov. Zastávka sa ukončí až pri riadku Počet PL + Dobierky; čiarka v riadku kontaktu znamená prázdny kontakt. Neúplný spodný záznam sa neimportuje. Výsledok vždy skontroluj.</p>
+  <p class="note">Fotografie sa pridávajú postupne — ďalšie fotenie nevymaže predchádzajúce. OCR odstraňuje bežné odpadové symboly, číta názov, adresu a riadok Počet PL / Dobierky. Neúplný záznam sa neimportuje. Výsledok vždy skontroluj.</p>
   <button class="submit" onclick="runOCR()">🔎 Načítať zastávky</button>
   <div id="ocrStatus" class="note"></div>
   <div class="field"><label class="label">Rozpoznaný text – môžeš ho opraviť</label><textarea class="control" id="ocrText" placeholder="Tu sa zobrazí rozpoznaný text..."></textarea></div>
@@ -242,7 +242,7 @@ function saveStop(){const name=document.getElementById('stopName').value.trim(),
  else{const s={id:uid(),name,address,packages,hasCod:selectedCod,type:selectedKind,done:false,retry:false};const pos=document.getElementById('stopPosition').value;if(pos==='start')state.stops.unshift(s);else if(pos.startsWith('after:')){const idx=state.stops.findIndex(x=>x.id===pos.slice(6));state.stops.splice(idx+1,0,s)}else state.stops.push(s)}
  persist();render();closeModal('stopModal');toast(editingId?'Zmeny uložené':'Zastávka pridaná')}
 function deleteStop(){if(!editingId||!confirm('Naozaj zmazať zastávku?'))return;state.stops=state.stops.filter(s=>s.id!==editingId);persist();render();closeModal('stopModal');toast('Zastávka zmazaná');editingId=null}
-function openImport(){document.getElementById('importText').value='';document.getElementById('ocrText').value='';document.getElementById('photoInput').value='';selectedPhotoFiles=[];document.getElementById('photoFilesLabel').textContent='Zatiaľ nie sú nahraté žiadne fotografie.';showImportTab('text');setImportMode('replace');openModal('importModal')}
+function openImport(){document.getElementById('importText').value='';document.getElementById('ocrText').value='';['photoInput','galleryInput','cameraInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});selectedPhotoFiles=[];renderPhotoFilesLabel();document.getElementById('ocrStatus').textContent='';showImportTab('text');setImportMode('replace');openModal('importModal')}
 function showImportTab(t){document.getElementById('importTextPane').classList.toggle('hidden',t!=='text');document.getElementById('importPhotoPane').classList.toggle('hidden',t!=='photo');document.getElementById('tabText').classList.toggle('active',t==='text');document.getElementById('tabPhoto').classList.toggle('active',t==='photo')}
 function setImportMode(m){importMode=m;document.getElementById('modeReplace').classList.toggle('active',m==='replace');document.getElementById('modeAppend').classList.toggle('active',m==='append')}
 function parseImport(raw){const rows=[];raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach((line,ix)=>{
@@ -285,16 +285,56 @@ async function loadTesseract(){
  }
  throw new Error('OCR knižnica sa nedá načítať z dostupných zdrojov. '+(lastError?lastError.message:''));
 }
-// Keep the original File objects from Android's picker. Copying them through
-// DataTransfer/input.files can break access to provider-backed file bytes on
-// some Android browsers, even though name/type/size remain visible.
+// Store selected photos as data URLs immediately. Android gallery/camera
+// providers may expose a File object whose bytes become unavailable after
+// the picker closes; the data URL is stable for the whole OCR session.
 let selectedPhotoFiles=[];
-function setPhotoFiles(source){
+async function setPhotoFiles(source){
  const picked=Array.from(source.files||[]);
+ // Allow selecting the same file again, and make the picker reusable.
+ source.value='';
  if(!picked.length)return;
- selectedPhotoFiles=picked;
- document.getElementById('photoFilesLabel').textContent=picked.length+' fotografi'+(picked.length===1?'a':'e')+' nahraté: '+picked.map(f=>f.name).join(', ');
- document.getElementById('ocrStatus').textContent='';
+ const status=document.getElementById('ocrStatus');
+ status.textContent='Pripájam '+picked.length+' fotografií…';
+ const converted=[];
+ for(const file of picked){
+  try{
+   const dataUrl=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result||''));
+    reader.onerror=()=>reject(new Error('Nepodarilo sa načítať súbor '+(file.name||'')));
+    reader.readAsDataURL(file);
+   });
+   if(dataUrl.startsWith('data:image/'))converted.push({name:file.name||('foto-'+(selectedPhotoFiles.length+converted.length+1)),dataUrl});
+  }catch(e){console.warn('Foto sa nepodarilo pridať:',e)}
+ }
+ if(converted.length)selectedPhotoFiles=selectedPhotoFiles.concat(converted);
+ renderPhotoFilesLabel();
+ status.textContent=converted.length?'Pridaných '+converted.length+' fotografií. Môžeš odfotiť alebo vybrať ďalšie.':'Fotografie sa nepodarilo načítať. Skús ich uložiť do zariadenia a vybrať znova.';
+}
+function renderPhotoFilesLabel(){
+ const label=document.getElementById('photoFilesLabel');
+ if(!label)return;
+ if(!selectedPhotoFiles.length){label.textContent='Zatiaľ nie sú nahraté žiadne fotografie.';return}
+ label.textContent=selectedPhotoFiles.length+' fotografií nahratých (v poradí): '+selectedPhotoFiles.map((f,i)=>(i+1)+'. '+f.name).join(' • ');
+}
+function clearPhotoFiles(){
+ selectedPhotoFiles=[];
+ ['galleryInput','cameraInput','photoInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+ renderPhotoFilesLabel();
+ document.getElementById('ocrStatus').textContent='Fotografie vymazané.';
+}
+function cleanOCRLine(value){
+ let s=String(value||'').normalize('NFKC').replace(/\s+/g,' ').trim();
+ // Remove common OCR artifacts around text, including tilde-like marks and
+ // stray control/icon characters, without stripping normal address punctuation.
+ s=s.replace(/[~〜～^`´¨˙·•▪■□◆◇※©®™]+/g,' ');
+ s=s.replace(/^[^A-Za-z0-9À-ž]+/u,'').replace(/[^A-Za-z0-9À-ž.,:/()\-+&'’"№\s]+$/u,'');
+ s=s.replace(/[ \t]+([,.:])/g,'$1').replace(/([,.:]){2,}/g,'$1');
+ s=s.replace(/\s+/g,' ').trim();
+ // A line made only of punctuation/icons is not useful OCR content.
+ if(!/[A-Za-zÀ-ž0-9]/u.test(s))return '';
+ return s;
 }
 async function runOCR(){
  const files=selectedPhotoFiles.slice();
@@ -326,7 +366,7 @@ async function runOCR(){
     status.textContent='Pripravujem fotografiu '+(i+1)+'/'+files.length+' (orez a zvýraznenie textu)…';
     const prepared=preprocessOCRImage(img);
     const result=await worker.recognize(prepared);
-    const lines=(result.data.lines||[]).map(l=>({text:String(l.text||'').replace(/\s+/g,' ').trim(),y:l.bbox?l.bbox.y0:0})).filter(l=>l.text).sort((a,b)=>a.y-b.y);
+    const lines=(result.data.lines||[]).map(l=>({text:cleanOCRLine(l.text),y:l.bbox?l.bbox.y0:0})).filter(l=>l.text).sort((a,b)=>a.y-b.y);
     all.push('### STRANA '+(i+1)+' ###\n'+lines.map(l=>l.text).join('\n'));
    }
   }finally{
@@ -346,8 +386,15 @@ async function runOCR(){
 }
 function loadOCRImage(file){
  return new Promise(async (resolve,reject)=>{
-  const details=' (typ: '+(file.type||'neznámy')+', veľkosť: '+(file.size||0)+' B)';
+  const details=' ('+(file.name||'fotografia')+')';
   const fail=()=>reject(new Error('Obrázok sa nedá dekódovať'+details));
+  if(file&&file.dataUrl){
+   const img=new Image();
+   img.onload=()=>resolve(img);
+   img.onerror=fail;
+   img.src=file.dataUrl;
+   return;
+  }
   // First try the Android/browser native image decoder. This can handle
   // gallery-provider files that fail when assigned directly to an <img>.
   if(typeof createImageBitmap==='function'){
@@ -443,7 +490,7 @@ function preprocessOCRImage(source){
 function splitToptransBlocks(img){const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,scale=Math.min(1,900/w),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale)),c=document.createElement('canvas');c.width=cw;c.height=ch;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,cw,ch);const data=ctx.getImageData(0,0,cw,ch).data;let lines=[];for(let y=Math.floor(ch*.08);y<Math.floor(ch*.94);y++){let dark=0;for(let x=Math.floor(cw*.08);x<Math.floor(cw*.92);x++){let k=(y*cw+x)*4,lum=(data[k]*.299+data[k+1]*.587+data[k+2]*.114);if(lum<105)dark++}if(dark/(cw*.84)>.58)lines.push(y)}let runs=[];for(let y of lines){let last=runs[runs.length-1];if(last&&y-last[1]<=3)last[1]=y;else runs.push([y,y])}let cuts=runs.filter(r=>r[1]-r[0]<=5).map(r=>Math.round((r[0]+r[1])/2)/scale);let bounds=[Math.round(h*.08),...cuts.filter(y=>y>h*.1&&y<h*.93),Math.round(h*.94)];bounds=bounds.filter((v,i)=>!i||v-bounds[i-1]>h*.035);let out=[];for(let i=0;i<bounds.length-1;i++){let top=Math.max(0,bounds[i]-8),bottom=Math.min(h,bounds[i+1]+8);if(bottom-top<h*.055)continue;let crop=document.createElement('canvas');crop.width=w;crop.height=bottom-top;crop.getContext('2d').drawImage(img,0,top,w,bottom-top,0,0,w,bottom-top);out.push(crop)}return out.length>=2?out:[img]}
 function useToptransOCR(){const recognized=document.getElementById('ocrText').value;const rows=parseToptransOCR(recognized);reviewRows(rows)}
 function parseToptransOCR(raw){
- const lines=String(raw||'').split(/\r?\n/).map(s=>s.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+ const lines=String(raw||'').split(/\r?\n/).map(s=>cleanOCRLine(s.replace(/[|]/g,' '))).filter(Boolean);
  const rows=[],seen=new Set();
  const isPL=s=>/po[cč]et\s*pl\s*[:：]?\s*\d+/i.test(s);
  const isCOD=s=>/dobierk(?:y|a)?\s*[:：]?\s*(?:áno|ano|nie|yes|no)\b/i.test(s);
@@ -461,7 +508,7 @@ function parseToptransOCR(raw){
  for(let i=0;i<lines.length;i++){
   const m=startRe.exec(lines[i]);
   if(m){
-   const candidate=m[1].replace(/^[«‹<c]+/i,'').replace(/[»›>]+$/,'').trim();
+   const candidate=cleanOCRLine(m[1].replace(/^[«‹<c]+/i,'').replace(/[»›>]+$/,'').trim());
    if(candidate.length>=3&&!isNoise(candidate)&&!isAddress(candidate)&&!/^(?:zoradiť|počet|dobierky|na ceste)/i.test(candidate)){
     starts.push({index:i,name:candidate});
    }
@@ -482,19 +529,19 @@ function parseToptransOCR(raw){
   }
   if(endAt<0)continue; // incomplete customer, e.g. clipped bottom entry
   const cod=codValue(endLine);if(cod===null)continue;
-  const content=block.slice(0,endAt).filter(s=>!isNoise(s)&&!isBlank(s)&&!isPL(s)&&!isCOD(s));
+  const content=block.slice(0,endAt).filter(s=>(!isNoise(s)||/^\d{1,5}(?:\/\d+)?$/.test(s))&&!isBlank(s)&&!isPL(s)&&!isCOD(s));
   const addrIdx=content.findIndex(isAddress);
   if(addrIdx<0)continue;
   let addressParts=[content[addrIdx]];
   // Add at most one following line when it also looks like an address continuation.
   if(addrIdx+1<content.length&&isAddress(content[addrIdx+1]))addressParts.push(content[addrIdx+1]);
-  const address=addressParts.join(' ').replace(/\s+/g,' ').trim();
+  const address=cleanAddress(cleanOCRLine(addressParts.join(' ')));
   if(!address)continue;
   // Optional contact is the first clean non-address line between name and address.
   const beforeAddress=content.slice(0,addrIdx);
   const contactLine=beforeAddress.find(s=>!isAddress(s)&&/[a-zá-ž]{3,}/i.test(s)&&s.length<70);
   const contact=contactLine||'';
-  const name=cur.name.replace(/\s+/g,' ').trim();
+  const name=cleanOCRLine(cur.name.replace(/\s+/g,' ').trim());
   const key=(name+'|'+address).toLocaleLowerCase('sk').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
   if(seen.has(key))continue;seen.add(key);
   rows.push({id:uid(),name,address,packages:'',hasCod:cod,type:'dorucenie',done:false,retry:false,contact});
