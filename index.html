@@ -118,12 +118,16 @@ textarea.control{min-height:130px;resize:vertical}
 .list-row strong{display:block;font-size:13px}.list-row small{display:block;color:var(--muted);margin-top:2px}
 hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 .hidden{display:none!important}
+
+#originMap .leaflet-container{height:100%;width:100%;font:14px Arial,sans-serif;z-index:1}
+#originMap .leaflet-control-attribution{font-size:10px}
+@media(max-width:649px){#originMapModal .modal{max-height:calc(96dvh - env(safe-area-inset-bottom));padding:12px}#originMap{min-height:280px!important}}
 </style>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.0.24 · zoskupenie zastávok</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.0.25 · výber štartu na mape</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -137,9 +141,9 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  </div>
 </header>
 <section class="planner-panel" aria-label="Plánovanie trasy">
- <div class="planner-title">🧭 Plánovanie trasy <span style="font-size:10px;color:var(--muted);font-weight:700">v2.0.23</span></div>
+ <div class="planner-title">🧭 Plánovanie trasy <span style="font-size:10px;color:var(--muted);font-weight:700">v2.0.25</span></div>
  <div class="planner-grid">
-  <div class="field"><label class="label" for="routeStart">Východzia adresa / depo *</label><input class="control" id="routeStart" autocomplete="street-address" placeholder="Napr. depo TOPTRANS, Žilina"><button type="button" class="tab" style="width:100%;margin-top:6px" onclick="useCurrentLocation(event)">📍 Použiť aktuálnu polohu</button></div>
+  <div class="field"><label class="label" for="routeStart">Východzia adresa / depo *</label><input class="control" id="routeStart" autocomplete="street-address" placeholder="Napr. depo TOPTRANS, Žilina"><button type="button" class="tab" style="width:100%;margin-top:6px" onclick="useCurrentLocation(event)">📍 Použiť aktuálnu polohu</button><button type="button" class="tab" style="width:100%;margin-top:6px" onclick="openOriginMap()">🗺️ Skontrolovať / vybrať na mape</button></div>
   <div class="field" id="routeEndField" style="display:none"><label class="label" for="routeEnd">Konečná adresa (nepovinná)</label><input class="control" id="routeEnd" autocomplete="street-address" placeholder="Adresa, kde sa trasa skončí"></div>
  </div>
  <label class="planner-check"><input type="checkbox" id="routeReturn" checked> Táto adresa je zároveň konečnou zastávkou</label>
@@ -149,6 +153,16 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <main class="route-list" id="routeList"></main>
 
 <div class="toast" id="toast"></div>
+
+<!-- Origin map picker -->
+<div class="modal-backdrop" id="originMapModal"><div class="modal" style="max-width:850px;width:100%">
+ <div class="modal-header"><span class="modal-title">🗺️ Skontrolovať alebo vybrať počiatočný bod</span><button class="close" onclick="closeOriginMap()">×</button></div>
+ <div class="field"><label class="label" for="originMapSearch">Vyhľadaj adresu a skontroluj ju na mape</label><div style="display:flex;gap:7px"><input class="control" id="originMapSearch" placeholder="Adresa, obec alebo názov depa" style="flex:1;min-width:0"><button type="button" class="tab" onclick="searchOriginOnMap()">Hľadať</button></div></div>
+ <p class="note" style="margin:4px 0 8px">Ťukni na mapu alebo posuň značku na presné miesto. Potom potvrď výber.</p>
+ <div id="originMap" style="height:min(58dvh,520px);min-height:300px;border-radius:10px;overflow:hidden;background:var(--bg);border:1px solid var(--border)"></div>
+ <div id="originMapStatus" class="note" style="margin:8px 0">Načítavam mapu…</div>
+ <button type="button" class="submit" onclick="confirmOriginMapPoint()">Použiť tento bod ako začiatok trasy</button>
+</div></div>
 
 <!-- Add/edit modal -->
 <div class="modal-backdrop" id="stopModal"><div class="modal">
@@ -275,7 +289,7 @@ function renderPlanner(){
  if(!btn)return;
  btn.disabled=!state.stops.length;
 }
-function plannerInputChanged(){const value=document.getElementById('routeStart').value.trim();if(value!=='Aktuálna poloha'&&value!=='📍 Aktuálna poloha'){state.origin=value;state.originCoords=null;}state.endAddress=document.getElementById('routeEnd').value;state.returnToDepot=document.getElementById('routeReturn').checked;persist();renderPlanner();renderFinalStop();}
+function plannerInputChanged(){const value=document.getElementById('routeStart').value.trim();if(value!=='Aktuálna poloha'&&value!=='📍 Aktuálna poloha'&&value!==String(state.origin||'')){state.origin=value;state.originCoords=null;}state.endAddress=document.getElementById('routeEnd').value;state.returnToDepot=document.getElementById('routeReturn').checked;persist();renderPlanner();renderFinalStop();}
 function useCurrentLocation(ev){
  if(!navigator.geolocation){alert('Tento prehliadač nepodporuje určenie aktuálnej polohy.');return;}
  const button=ev&&ev.currentTarget;if(button){button.disabled=true;button.textContent='⏳ Zisťujem polohu…';}
@@ -295,8 +309,31 @@ function useCurrentLocation(ev){
   alert(message);
  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
+let originLeafletMap=null,originLeafletMarker=null,originMapSelected=null,originMapLibPromise=null;
+function loadOriginMapLibrary(){
+ if(window.L)return Promise.resolve();
+ if(originMapLibPromise)return originMapLibPromise;
+ originMapLibPromise=new Promise((resolve,reject)=>{
+  if(!document.getElementById('leafletCss')){const link=document.createElement('link');link.id='leafletCss';link.rel='stylesheet';link.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(link);}
+  const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.onload=resolve;script.onerror=()=>reject(new Error('Nepodarilo sa načítať mapovú knižnicu. Skontroluj internetové pripojenie.'));document.head.appendChild(script);
+ });return originMapLibPromise;
+}
+function setOriginMapMarker(lat,lon,pan=true){originMapSelected={lat:Number(lat),lon:Number(lon)};if(!originLeafletMap||!window.L)return;if(!originLeafletMarker){originLeafletMarker=L.marker([lat,lon],{draggable:true}).addTo(originLeafletMap);originLeafletMarker.on('dragend',e=>{const p=e.target.getLatLng();setOriginMapMarker(p.lat,p.lng,false);});}else originLeafletMarker.setLatLng([lat,lon]);if(pan)originLeafletMap.setView([lat,lon],Math.max(originLeafletMap.getZoom(),16));document.getElementById('originMapStatus').textContent='Vybraný bod: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+'. Značku môžeš potiahnuť na presné miesto.';}
+async function geocodeOriginText(query){const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=sk&q='+encodeURIComponent(query);const response=await fetch(url,{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Vyhľadávanie adresy nie je dostupné.');const data=await response.json();if(!data.length)throw new Error('Adresu sa nepodarilo nájsť. Môžeš ju vybrať priamo na mape.');return {lat:Number(data[0].lat),lon:Number(data[0].lon),display_name:data[0].display_name};}
+async function reverseOriginPoint(lat,lon){try{const response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&zoom=18&addressdetails=1');if(!response.ok)return '';const data=await response.json();return data.display_name||'';}catch(e){return '';}}
+async function openOriginMap(){
+ document.getElementById('originMapSearch').value=document.getElementById('routeStart').value.trim();openModal('originMapModal');
+ try{await loadOriginMapLibrary();const root=document.getElementById('originMap');if(!originLeafletMap){originLeafletMap=L.map(root,{zoomControl:true}).setView([49.223,18.739],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(originLeafletMap);originLeafletMap.on('click',e=>setOriginMapMarker(e.latlng.lat,e.latlng.lng));}
+  setTimeout(()=>originLeafletMap.invalidateSize(),120);
+  if(state.originCoords){setOriginMapMarker(state.originCoords.lat,state.originCoords.lon);}
+  else {const query=document.getElementById('originMapSearch').value;if(query&&query!=='Aktuálna poloha'){try{const point=await geocodeOriginText(query);setOriginMapMarker(point.lat,point.lon);document.getElementById('originMapStatus').textContent='Nájdená adresa: '+point.display_name+' — skontroluj značku.';}catch(e){originLeafletMap.setView([49.223,18.739],11);document.getElementById('originMapStatus').textContent=e.message+' Klikni na mapu a vyber správne miesto.';}}else{originMapSelected=null;originLeafletMap.setView([49.223,18.739],11);document.getElementById('originMapStatus').textContent='Vyhľadaj adresu alebo priblíž mapu a klikni na miesto.';}}
+ }catch(e){document.getElementById('originMapStatus').textContent=e.message||String(e);}
+}
+async function searchOriginOnMap(){const query=document.getElementById('originMapSearch').value.trim();if(!query){alert('Zadaj adresu alebo názov miesta.');return;}const status=document.getElementById('originMapStatus');status.textContent='Vyhľadávam adresu…';try{const point=await geocodeOriginText(query);setOriginMapMarker(point.lat,point.lon);status.textContent='Nájdená adresa: '+point.display_name+' — skontroluj značku na mape.';}catch(e){status.textContent=e.message||String(e);}}
+async function confirmOriginMapPoint(){if(!originMapSelected){alert('Najprv vyber bod na mape alebo vyhľadaj adresu.');return;}const {lat,lon}=originMapSelected;state.originCoords={lat,lon};let address=await reverseOriginPoint(lat,lon);if(!address)address='Vybraný bod na mape ('+lat.toFixed(5)+', '+lon.toFixed(5)+')';state.origin=address;const input=document.getElementById('routeStart');input.value=address;persist();plannerInputChanged();closeOriginMap();renderFinalStop();toast('Počiatočný bod nastavený z mapy');}
+function closeOriginMap(){closeModal('originMapModal');}
 function finalDestination(){if(state.returnToDepot)return state.origin==='Aktuálna poloha'?'Aktuálna poloha':cleanAddress(state.origin);return cleanAddress(state.endAddress);}
-function renderFinalStop(){const root=document.getElementById('routeList');if(!root)return;const old=document.getElementById('fixedFinalStop');if(old)old.remove();const address=finalDestination();if(!address)return;const card=document.createElement('article');card.id='fixedFinalStop';card.className='stop-card is-final';const number=state.stops.length+1;const destination=(state.returnToDepot&&state.origin==='Aktuálna poloha'&&state.originCoords)?state.originCoords.lat+','+state.originCoords.lon:[address,'Slovensko'].filter(Boolean).join(', ');const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving';card.innerHTML=`<div class="drag-col"><span class="stop-num">${number}.</span></div><div class="info-col"><div class="top-row"><span class="final-label">🏁 KONEČNÁ ZASTÁVKA</span><span class="stop-name">${esc(state.returnToDepot?'Návrat do depa':'Konečná adresa')}</span></div><div class="bottom-row"><span class="stop-address">${esc(address)}</span></div></div><div class="actions"><a class="btn-final-nav" href="${url}" target="_blank" rel="noopener" title="Navigovať na konečnú zastávku">🧭</a></div>`;root.appendChild(card);}
+function renderFinalStop(){const root=document.getElementById('routeList');if(!root)return;const old=document.getElementById('fixedFinalStop');if(old)old.remove();const address=finalDestination();if(!address)return;const card=document.createElement('article');card.id='fixedFinalStop';card.className='stop-card is-final';const number=state.stops.length+1;const destination=(state.returnToDepot&&state.originCoords)?state.originCoords.lat+','+state.originCoords.lon:[address,'Slovensko'].filter(Boolean).join(', ');const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving';card.innerHTML=`<div class="drag-col"><span class="stop-num">${number}.</span></div><div class="info-col"><div class="top-row"><span class="final-label">🏁 KONEČNÁ ZASTÁVKA</span><span class="stop-name">${esc(state.returnToDepot?'Návrat do depa':'Konečná adresa')}</span></div><div class="bottom-row"><span class="stop-address">${esc(address)}</span></div></div><div class="actions"><a class="btn-final-nav" href="${url}" target="_blank" rel="noopener" title="Navigovať na konečnú zastávku">🧭</a></div>`;root.appendChild(card);}
 function haversineKm(a,b){const rad=x=>x*Math.PI/180,R=6371,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),la1=rad(a.lat),la2=rad(b.lat);const h=Math.sin(dLat/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
 function parseHouse(address){const m=String(address||'').match(/(?:^|\s)(\d{1,5})(?:\s*\/\s*(\d{1,5}[a-zA-Z]?))?\s*([a-zA-Z])?\s*$/);if(!m)return null;return {house:m[1],orientation:(m[2]||'').toLowerCase(),suffix:(m[3]||'').toLowerCase()}}
 function matchAddressPoint(address){
@@ -342,7 +379,7 @@ async function findNearestGroupFromOrigin(){
  if(!state.origin){alert('Zadaj východziu adresu/depo.');return;}
  if(!state.stops.length){alert('Najprv načítaj zastávky.');return;}
  if(!addressRegistry||!addressRegistry.pointsByHouse){alert('Na určenie polohy treba načítať register adries.');return;}
- const startPoint=(state.origin==='Aktuálna poloha'&&state.originCoords)?state.originCoords:originCoordinate(state.origin);
+ const startPoint=state.originCoords||originCoordinate(state.origin);
  if(!startPoint){alert('Nepodarilo sa určiť súradnice štartu z registra. Skontroluj východziu adresu.');return;}
  // Krok 2: vyberieme najbližšiu zostávajúcu skupinu od aktuálneho bodu.
  // Až po výbere skupiny radíme jej zastávky. Koniec skupiny je nový bod.
@@ -428,6 +465,7 @@ async function planRouteFoundation(){
  if(!state.stops.length){toast('Najprv načítaj zastávky');return;}
  const enteredOrigin=document.getElementById('routeStart').value.trim();
  if(enteredOrigin==='Aktuálna poloha'&&state.originCoords){state.origin='Aktuálna poloha';}
+ else if(state.originCoords&&enteredOrigin===String(state.origin||'')){state.origin=cleanAddress(enteredOrigin);}
  else {state.origin=cleanAddress(enteredOrigin);state.originCoords=null;}
  if(!state.origin){alert('Nie je zadaná počiatočná adresa. Zadaj adresu/depo alebo použi aktuálnu polohu.');return;}
  if(!confirm('Naozaj chceš zoradiť celú trasu?\n\nAktuálne poradie zastávok sa zmení podľa automatického algoritmu.'))return;
