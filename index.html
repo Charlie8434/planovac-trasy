@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás v2.0.24</title>
+<title>Plánovač trás v2.0.26</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -122,12 +122,68 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 #originMap .leaflet-container{height:100%;width:100%;font:14px Arial,sans-serif;z-index:1}
 #originMap .leaflet-control-attribution{font-size:10px}
 @media(max-width:649px){#originMapModal .modal{max-height:calc(96dvh - env(safe-area-inset-bottom));padding:12px}#originMap{min-height:280px!important}}
+
+/* v2.0.26 – responzívne rozloženie pre úzke smartfóny */
+@media(max-width:480px){
+ body{padding-bottom:78px;overflow-x:hidden}
+ .header{padding:7px 8px}
+ .header-top{align-items:flex-start;flex-wrap:wrap;gap:6px;margin-bottom:7px}
+ .app-title{font-size:14px;white-space:normal;line-height:1.25;flex:1 1 150px;min-width:0}
+ .app-title small{display:inline-block;font-size:9px!important}
+ .header-controls{gap:4px;justify-content:flex-start;flex:1 1 100%}
+ .btn-sm{font-size:11px;padding:6px 7px}
+ .stats{gap:5px;padding:6px 7px}
+ .stat-val{font-size:13px}
+ .route-list{padding:5px;gap:5px;width:100%;max-width:100%}
+ .planner-panel{margin:7px 5px 0;padding:9px;border-radius:10px}
+ .planner-title{font-size:14px;flex-wrap:wrap}
+ .planner-status{font-size:11px}
+ .stop-card{gap:5px;padding:5px;align-items:flex-start;border-radius:8px}
+ .stop-card.is-zvoz{border-left-width:5px}
+ .drag-col{gap:3px;align-items:center;padding-top:1px}
+ .drag-grip{width:29px;min-width:29px;height:36px;font-size:16px;border-radius:6px}
+ .stop-num{font-size:13px;min-width:23px;padding:3px;border-radius:5px}
+ .info-col{flex:1 1 0%;min-width:0}
+ .top-row{gap:3px;flex-wrap:wrap;align-items:flex-start}
+ .stop-name{font-size:15px;line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;flex:1 1 100%;min-width:0}
+ .address-group{margin-left:0;font-size:9px}
+ .bottom-row{display:block;min-width:0}
+ .stop-address{display:block;font-size:11px;line-height:1.25;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal}
+ .badge{font-size:9px;padding:2px 4px}
+ .badge-cod{font-size:9px}
+ .actions{gap:3px;align-items:flex-start}
+ .btn-action{height:36px;min-width:30px;width:30px;padding:0;border-radius:6px;font-size:16px}
+ .btn-end{min-width:30px;width:30px;font-size:19px}
+ .btn-done{min-width:30px;width:30px;font-size:18px}
+ .btn-maps,.btn-maps-name{min-width:30px;width:30px;height:36px;padding:0;font-size:0;white-space:nowrap}
+ .btn-maps::before{content:'📍';font-size:15px;line-height:1}
+ .btn-maps-name::before{content:'🔎';font-size:15px;line-height:1}
+ .stop-card.is-final .btn-final-nav{min-width:36px;width:36px;height:36px;padding:0;font-size:18px}
+ .stop-card.is-final .final-label{font-size:9px;white-space:normal;letter-spacing:0}
+ .stop-card.is-final .stop-name{font-size:14px}
+ .stop-card.is-final .stop-address{font-size:11px}
+ .fab{left:8px;right:8px;bottom:8px;padding:11px;font-size:14px}
+ .grid2,.choice{grid-template-columns:1fr;gap:7px}
+ .modal{padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ .modal-title{font-size:15px}
+}
+@media(max-width:350px){
+ .stop-card{gap:4px;padding:4px}
+ .drag-grip{width:26px;min-width:26px}
+ .stop-num{min-width:20px;font-size:12px}
+ .actions{gap:2px}
+ .btn-action,.btn-end,.btn-done,.btn-maps,.btn-maps-name{width:27px;min-width:27px}
+ .btn-maps::before,.btn-maps-name::before{font-size:13px}
+ .stop-name{font-size:14px}
+ .stop-address{font-size:10px}
+}
+
 </style>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.0.25 · výber štartu na mape</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.0.26 · mobilné zobrazenie</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -141,7 +197,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  </div>
 </header>
 <section class="planner-panel" aria-label="Plánovanie trasy">
- <div class="planner-title">🧭 Plánovanie trasy <span style="font-size:10px;color:var(--muted);font-weight:700">v2.0.25</span></div>
+ <div class="planner-title">🧭 Plánovanie trasy <span style="font-size:10px;color:var(--muted);font-weight:700">v2.0.26</span></div>
  <div class="planner-grid">
   <div class="field"><label class="label" for="routeStart">Východzia adresa / depo *</label><input class="control" id="routeStart" autocomplete="street-address" placeholder="Napr. depo TOPTRANS, Žilina"><button type="button" class="tab" style="width:100%;margin-top:6px" onclick="useCurrentLocation(event)">📍 Použiť aktuálnu polohu</button><button type="button" class="tab" style="width:100%;margin-top:6px" onclick="openOriginMap()">🗺️ Skontrolovať / vybrať na mape</button></div>
   <div class="field" id="routeEndField" style="display:none"><label class="label" for="routeEnd">Konečná adresa (nepovinná)</label><input class="control" id="routeEnd" autocomplete="street-address" placeholder="Adresa, kde sa trasa skončí"></div>
