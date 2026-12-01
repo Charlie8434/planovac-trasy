@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás v2.0.26</title>
+<title>Plánovač trás v2.1.0 TEST – algoritmus 5 zastávok</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -183,7 +183,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.0.26 · mobilné zobrazenie</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.0 TEST · 5 zastávok</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -197,13 +197,16 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  </div>
 </header>
 <section class="planner-panel" aria-label="Plánovanie trasy">
- <div class="planner-title">🧭 Plánovanie trasy <span style="font-size:10px;color:var(--muted);font-weight:700">v2.0.26</span></div>
+ <div class="planner-title">🧭 Plánovanie trasy <span style="font-size:10px;color:var(--muted);font-weight:700">v2.1.0 TEST</span></div>
  <div class="planner-grid">
   <div class="field"><label class="label" for="routeStart">Východzia adresa / depo *</label><input class="control" id="routeStart" autocomplete="street-address" placeholder="Napr. depo TOPTRANS, Žilina"><button type="button" class="tab" style="width:100%;margin-top:6px" onclick="useCurrentLocation(event)">📍 Použiť aktuálnu polohu</button><button type="button" class="tab" style="width:100%;margin-top:6px" onclick="openOriginMap()">🗺️ Skontrolovať / vybrať na mape</button></div>
   <div class="field" id="routeEndField" style="display:none"><label class="label" for="routeEnd">Konečná adresa (nepovinná)</label><input class="control" id="routeEnd" autocomplete="street-address" placeholder="Adresa, kde sa trasa skončí"></div>
  </div>
  <label class="planner-check"><input type="checkbox" id="routeReturn" checked> Táto adresa je zároveň konečnou zastávkou</label>
  <button class="submit" id="planRouteBtn" onclick="planRouteFoundation()" disabled>🧭 Zoradiť trasu</button>
+ <button class="submit secondary" id="compareGeminiBtn" onclick="openGeminiCompare()" disabled>📊 Porovnať s poradím Gemini</button>
+ <p class="note">Skúšobný algoritmus: prvá zastávka je najbližšia od štartu. Potom sa z poslednej zaradenej zastávky vyberú 4 najbližšie a porovná sa ich 24 poradí. Návrat do depa sa do výpočtu nezapočítava.</p>
+ <div id="plannerStatus" class="planner-status"></div>
 
 </section>
 <main class="route-list" id="routeList"></main>
@@ -277,6 +280,15 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  <div class="modal-footer-sticky"><button type="button" class="submit" id="confirmImportBtn" onclick="confirmImport()">Potvrdiť a vložiť do trasy</button></div>
 </div></div>
 
+<!-- Gemini route comparison - experimental -->
+<div class="modal-backdrop" id="geminiCompareModal"><div class="modal">
+ <div class="modal-header"><span class="modal-title">📊 Porovnanie algoritmu s Gemini</span><button class="close" onclick="closeModal('geminiCompareModal')">×</button></div>
+ <p class="note">Vlož poradie od Gemini, jednu zastávku na riadok. Stačí názov firmy alebo adresa; môžeš použiť aj číslované riadky. Porovnanie ráta štart → všetky zadané zastávky a nepočíta návrat do depa.</p>
+ <div class="field"><label class="label" for="geminiOrderInput">Poradie zastávok podľa Gemini</label><textarea class="control" id="geminiOrderInput" placeholder="1. Firma A – Dolný Kubín, ...&#10;2. Firma B – Istebné, ...&#10;3. Firma C – ..."></textarea></div>
+ <button class="submit" onclick="compareGeminiRoutes()">Vypočítať porovnanie</button>
+ <div id="geminiCompareResult" class="registry-status" style="display:none;margin-top:12px"></div>
+</div></div>
+
 <!-- Settings -->
 <div class="modal-backdrop" id="settingsModal"><div class="modal">
  <div class="modal-header"><span class="modal-title">Nastavenia a údaje</span><button class="close" onclick="closeModal('settingsModal')">×</button></div>
@@ -314,6 +326,7 @@ const EMBEDDED_REGISTRY_GZIP_B64='H4sICIcNC2sC/0FkcmVzeV9aaWxpbnNreV9rcmFqXzIwMj
 const STORE='courier_planner_v20';
 const LEGACY_STORE='courier_planner_v01';
 let state={date:todayKey(),origin:'',originCoords:null,endAddress:'',returnToDepot:true,stops:[],customers:[],history:[],theme:'light'};
+let lastAlgoMatrix=null,lastAlgoStopIds=[],lastAlgoStartPoint=null,lastAlgoRoadDistances=false,lastAlgoIndexById=null;
 let selectedKind='dorucenie',selectedCod=false,editingId=null,importMode='replace',pendingImport=[];
 let dragIndex=null,touchDragIndex=null,touchTargetIndex=null;
 let addressRegistry=null;
@@ -344,6 +357,7 @@ function renderPlanner(){
  const btn=document.getElementById('planRouteBtn');
  if(!btn)return;
  btn.disabled=!state.stops.length;
+ const cmp=document.getElementById('compareGeminiBtn');if(cmp)cmp.disabled=!state.stops.length;
 }
 function plannerInputChanged(){const value=document.getElementById('routeStart').value.trim();if(value!=='Aktuálna poloha'&&value!=='📍 Aktuálna poloha'&&value!==String(state.origin||'')){state.origin=value;state.originCoords=null;}state.endAddress=document.getElementById('routeEnd').value;state.returnToDepot=document.getElementById('routeReturn').checked;persist();renderPlanner();renderFinalStop();}
 function useCurrentLocation(ev){
@@ -429,6 +443,53 @@ function fallbackAddressPoint(address){
  return null;
 }
 function originCoordinate(address){return matchAddressPoint(address)||fallbackAddressPoint(address)}
+// Google Geocoding is used for route addresses; cache only coordinates for 30 days
+// (Google Maps Platform policy). Place IDs may be retained, coordinates expire.
+const ROUTE_GEOCODER_URL='https://planovac-geocoder.karol-cibulka.workers.dev/';
+const ROUTE_GEOCODE_CACHE_KEY='planner_google_geocode_cache_v1';
+const ROUTE_GEOCODE_TTL=30*24*60*60*1000;
+let routeGeocoderFailures=0,routeGeocoderNoResults=0;
+function routeAddressKey(address,name=''){return normalizeRegistryText(String(name||'')+' '+String(address||'').replace(/\bSlovensko\b/i,''));}
+function readRouteGeocodeCache(){try{return JSON.parse(localStorage.getItem(ROUTE_GEOCODE_CACHE_KEY)||'{}')}catch(e){return {}}}
+function routePointQuality(address,result){
+ const type=String(result.locationType||'').toUpperCase();
+ if(result.businessMatch){return {approx:false,quality:'nájdená firma/prevádzka',locationType:type||'BUSINESS',partialMatch:false,formattedAddress:String(result.formattedAddress||''),placeId:result.placeId||''};}
+ const input=String(address||'');
+ const house=parseHouse(input);
+ const formatted=String(result.formattedAddress||'');
+ let numberPresent=true;
+ if(house){
+  const expected=house.orientation?house.house+'/'+house.orientation:house.house;
+  const normalized=normalizeRegistryText(formatted);
+  numberPresent=normalized.includes(normalizeRegistryText(expected))||new RegExp('(?:^|\\D)'+house.house+'(?:\\s*[/\\-]\\s*'+house.orientation+')?(?:\\D|$)').test(formatted);
+ }
+ const exact=!result.partialMatch&&numberPresent&&(type==='ROOFTOP'||type==='RANGE_INTERPOLATED');
+ return {approx:!exact,quality:exact?'presná':(result.partialMatch?'čiastočná zhoda':type==='GEOMETRIC_CENTER'?'stred ulice/oblasti':'približná'),locationType:type,partialMatch:!!result.partialMatch,formattedAddress:formatted,placeId:result.placeId||''};
+}
+async function geocodeRouteAddressGoogle(address,name=''){
+ const key=routeAddressKey(address,name);if(!key)return null;
+ const cache=readRouteGeocodeCache(),now=Date.now(),cached=cache[key];
+ if(cached&&cached.expiresAt>now&&Number.isFinite(cached.lat)&&Number.isFinite(cached.lon))return {...cached,source:'Google cache',cached:true};
+ if(cached){delete cache[key];try{localStorage.setItem(ROUTE_GEOCODE_CACHE_KEY,JSON.stringify(cache))}catch(e){}}
+ const url=new URL(ROUTE_GEOCODER_URL);url.searchParams.set('address',String(address).trim());if(String(name||'').trim())url.searchParams.set('name',String(name).trim());
+ const response=await fetch(url.toString(),{method:'GET',mode:'cors'});
+ if(!response.ok)throw new Error('Geocoder HTTP '+response.status);
+ const data=await response.json();
+ if(data.status!=='OK'||!Array.isArray(data.results)||!data.results.length){routeGeocoderNoResults++;return null;}
+ const result=data.results[0];if(!Number.isFinite(result.latitude)||!Number.isFinite(result.longitude))return null;
+ const quality=routePointQuality(address,result);
+ const point={lat:Number(result.latitude),lon:Number(result.longitude),approx:quality.approx,source:result.businessMatch?'Google Places':'Google',quality:quality.quality,locationType:quality.locationType,partialMatch:quality.partialMatch,formattedAddress:quality.formattedAddress,placeId:quality.placeId,expiresAt:now+ROUTE_GEOCODE_TTL};
+ cache[key]={lat:point.lat,lon:point.lon,approx:point.approx,quality:point.quality,locationType:point.locationType,partialMatch:point.partialMatch,placeId:point.placeId,expiresAt:point.expiresAt};
+ try{localStorage.setItem(ROUTE_GEOCODE_CACHE_KEY,JSON.stringify(cache))}catch(e){console.warn('Geocoding cache save failed',e)}
+ return point;
+}
+async function resolveRouteAddressPoint(address,name=''){
+ try{const googlePoint=await geocodeRouteAddressGoogle(address,name);if(googlePoint)return googlePoint;}catch(error){routeGeocoderFailures++;console.warn('Google geocoding unavailable for',address,error)}
+ const localExact=matchAddressPoint(address);if(localExact)return {...localExact,approx:!!localExact.approx,source:'adresný register',quality:localExact.approx?'približný bod registra':'adresný bod registra'};
+ const fallback=fallbackAddressPoint(address);if(fallback)return {...fallback,approx:true,source:'záložný register',quality:fallback.source==='street'?'stred ulice':'stred obce'};
+ return null;
+}
+async function mapWithConcurrency(items,limit,worker){const results=new Array(items.length);let next=0;async function run(){while(true){const i=next++;if(i>=items.length)return;results[i]=await worker(items[i],i);}}await Promise.all(Array.from({length:Math.min(limit,items.length)},run));return results;}
 function groupName(n){let name='';while(n>=0){name=String.fromCharCode(65+(n%26))+name;n=Math.floor(n/26)-1;}return name;}
 async function findNearestGroupFromOrigin(){
  state.origin=cleanAddress(document.getElementById('routeStart').value);persist();
@@ -516,44 +577,107 @@ async function findNearestGroupFromOrigin(){
  if(btn){btn.disabled=false;btn.textContent='🧭 Zoradiť trasu';}
 }
 
+function permutationsOf(items){
+ if(items.length<=1)return [items.slice()];
+ const out=[];for(let i=0;i<items.length;i++){const head=items[i],tail=items.slice(0,i).concat(items.slice(i+1));for(const rest of permutationsOf(tail))out.push([head,...rest]);}return out;
+}
+function routeLengthKm(order,matrix,indexById,startIndex=0){
+ if(!order.length)return 0;let total=0,prev=startIndex;
+ for(const stop of order){const idx=indexById.get(stop.id);if(idx==null)return Infinity;const d=matrix[prev]?.[idx];if(!Number.isFinite(d))return Infinity;total+=d;prev=idx;}return total;
+}
 async function planRouteFoundation(){
- // One-button workflow: phase 1 groups stops, then phase 2 orders groups/stops.
  if(!state.stops.length){toast('Najprv načítaj zastávky');return;}
  const enteredOrigin=document.getElementById('routeStart').value.trim();
  if(enteredOrigin==='Aktuálna poloha'&&state.originCoords){state.origin='Aktuálna poloha';}
  else if(state.originCoords&&enteredOrigin===String(state.origin||'')){state.origin=cleanAddress(enteredOrigin);}
- else {state.origin=cleanAddress(enteredOrigin);state.originCoords=null;}
+ else{state.origin=cleanAddress(enteredOrigin);state.originCoords=null;}
  if(!state.origin){alert('Nie je zadaná počiatočná adresa. Zadaj adresu/depo alebo použi aktuálnu polohu.');return;}
- if(!confirm('Naozaj chceš zoradiť celú trasu?\n\nAktuálne poradie zastávok sa zmení podľa automatického algoritmu.'))return;
- // Odstrániť predchádzajúce označenia, aby sa pri novom radení neponechali staré A1/B2.
- state.stops.forEach(stop=>{delete stop.routeGroup;delete stop.routeIndex;});
- if(!addressRegistry||!Array.isArray(addressRegistry.localities)||!Array.isArray(addressRegistry.streets)){
-  alert('Na zoskupenie treba načítať register adries. Otvor Nastavenia → Register adries a importuj JSON/JSON.GZ databázu.');return;
- }
- const groups=new Map(),unclassified=[];
- state.stops.forEach((stop,index)=>{
-  const group=classifyAddress(stop.address);
-  if(!group){unclassified.push({stop,index});return;}
-  if(!groups.has(group))groups.set(group,[]);
-  groups.get(group).push({stop,index});
+ if(!confirm('Spustiť skúšobné radenie na 5 zastávok?\n\nPrvá zastávka bude najbližšia od štartu. Potom sa pri každom kroku vyhodnotia 4 najbližšie nezaradené zastávky (24 poradí). Návrat do depa sa nepočíta.'))return;
+ const button=document.getElementById('planRouteBtn');if(button){button.disabled=true;button.textContent='⏳ Vyhľadávam adresy…';}
+ let startPoint=state.originCoords||null;
+ if(!startPoint){try{startPoint=await resolveRouteAddressPoint(state.origin)}catch(e){startPoint=null;}}
+ if(!startPoint||!Number.isFinite(startPoint.lat)||!Number.isFinite(startPoint.lon)){if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu (TEST)';}alert('Nepodarilo sa automaticky určiť súradnice štartu. Skontroluj adresu alebo vyber bod na mape.');return;}
+ const originalStops=state.stops.slice();
+ routeGeocoderFailures=0;routeGeocoderNoResults=0;
+ let geocodeIndex=0;
+ const located=await mapWithConcurrency(originalStops,3,async(stop,originalIndex)=>{
+  geocodeIndex++;if(button)button.textContent='⏳ Vyhľadávam adresy '+geocodeIndex+'/'+originalStops.length+'…';
+  const point=await resolveRouteAddressPoint(stop.address,stop.name);
+  return {stop,originalIndex,point};
  });
- // Keep group order by the first appearance in the OCR/input list. This is
- // intentionally NOT a route order. Keep stop order inside each group too.
- const ordered=[];
- for(const members of groups.values())for(const item of members)ordered.push(item.stop);
- for(const item of unclassified)ordered.push(item.stop);
- state.stops=ordered;
- persist();render();renderPlanner();renderFinalStop();
-
- // Pomocné diagnostické texty sú odstránené z čistej grafiky.
- const button=document.getElementById('planRouteBtn');if(button){button.disabled=true;button.textContent='⏳ Zoraďujem celú trasu…';}
- // Krok 2 spustí sa automaticky po dokončení zoskupenia; používateľ už nemusí
- // stláčať samostatné tlačidlo ani hľadať druhý krok.
- try{await findNearestGroupFromOrigin();}
- catch(err){console.error(err);alert('Pri radení trasy nastala chyba: '+(err&&err.message?err.message:'neznáma chyba'));}
- if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}
- renderPlanner();
+ const unlocated=located.filter(x=>!x.point||!Number.isFinite(x.point.lat)||!Number.isFinite(x.point.lon));
+ if(unlocated.length){if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu (TEST)';}alert('Automaticky sa nepodarilo nájsť polohu '+unlocated.length+' zastávok:\n'+unlocated.slice(0,8).map(x=>'• '+x.stop.name+' — '+x.stop.address).join('\n')+'\n\nTieto neúplné adresy si môžeš potvrdiť cez skener a opraviť v zozname. Ostatné zastávky sa automaticky vyhľadali.');return;}
+ if(button)button.textContent='⏳ Vypočítavam cestné vzdialenosti…';
+ let road=true,matrix=null;
+ try{
+  const points=[startPoint,...located.map(x=>x.point)];
+  if(points.length<=100){
+   const coords=points.map(x=>x.lon+','+x.lat).join(';');
+   const url='https://router.project-osrm.org/table/v1/driving/'+coords+'?annotations=distance';
+   const response=await fetch(url,{mode:'cors'});if(!response.ok)throw new Error('OSRM HTTP '+response.status);
+   const data=await response.json();if(data.code!=='Ok'||!Array.isArray(data.distances)||data.distances.length!==points.length)throw new Error('OSRM matrix invalid');
+   matrix=data.distances.map((row,i)=>row.map((meters,j)=>Number.isFinite(meters)?meters/1000:haversineKm(points[i],points[j])));
+  }else throw new Error('Viac ako 99 zastávok – OSRM tabuľka je príliš veľká.');
+ }catch(err){
+  road=false;const points=[startPoint,...located.map(x=>x.point)];matrix=points.map((a,i)=>points.map((b,j)=>i===j?0:haversineKm(a,b)));
+ }
+ const indexById=new Map(located.map((x,i)=>[x.stop.id,i+1]));
+ const remaining=new Set(located.map(x=>x.stop.id));const byId=new Map(located.map(x=>[x.stop.id,x.stop]));
+ const ordered=[];let currentIndex=0,steps=0;
+ // Step 1 is intentionally simple: closest stop from the user-selected start.
+ let firstId=null,firstDist=Infinity;for(const item of located){const d=matrix[0][indexById.get(item.stop.id)];if(d<firstDist){firstDist=d;firstId=item.stop.id;}}
+ if(firstId){ordered.push(byId.get(firstId));remaining.delete(firstId);currentIndex=indexById.get(firstId);}
+ // Every subsequent step: P plus the four nearest remaining stops; enumerate all 4! orders and commit only the first stop.
+ while(remaining.size){
+  const candidates=[...remaining].map(id=>({id,idx:indexById.get(id),distance:matrix[currentIndex][indexById.get(id)]})).sort((a,b)=>a.distance-b.distance||a.idx-b.idx).slice(0,4);
+  if(!candidates.length)break;
+  let bestOrder=null,bestCost=Infinity;
+  for(const perm of permutationsOf(candidates)){
+   let cost=matrix[currentIndex][perm[0].idx];for(let k=0;k<perm.length-1;k++)cost+=matrix[perm[k].idx][perm[k+1].idx];
+   if(cost<bestCost-1e-9){bestCost=cost;bestOrder=perm;}
+  }
+  const chosen=bestOrder?bestOrder[0]:candidates[0];ordered.push(byId.get(chosen.id));remaining.delete(chosen.id);currentIndex=chosen.idx;steps++;
+ }
+ const routeKm=routeLengthKm(ordered,matrix,indexById,0);
+ state.stops=ordered;state.stops.forEach(stop=>{delete stop.routeGroup;delete stop.routeIndex;});persist();render();renderPlanner();renderFinalStop();
+ lastAlgoMatrix=matrix;lastAlgoStopIds=ordered.map(x=>x.id);lastAlgoStartPoint=startPoint;lastAlgoRoadDistances=road;lastAlgoIndexById=new Map(located.map((x,i)=>[x.stop.id,i+1]));
+ const method=road?'cestné vzdialenosti OSRM':'približné vzdušné vzdialenosti (OSRM nedostupný)';
+ const googleExact=located.filter(x=>x.point.source&&x.point.source.startsWith('Google')&&!x.point.approx).length;
+ const googleApprox=located.filter(x=>x.point.source&&x.point.source.startsWith('Google')&&x.point.approx).length;
+ const localFallback=located.filter(x=>!x.point.source||!x.point.source.startsWith('Google')).length;
+ const status=document.getElementById('plannerStatus');if(status)status.textContent='Testovací algoritmus 5 zastávok: '+method+'. Google: '+googleExact+' presných, '+googleApprox+' približných; register/záloha: '+localFallback+'. Google bez výsledku: '+routeGeocoderNoResults+', chyby spojenia: '+routeGeocoderFailures+'. Dĺžka: '+routeKm.toFixed(1)+' km. Bez návratu do depa.';
+ const approximateStops=located.filter(x=>x.point.approx||x.point.source==='záložný register');
+ if(approximateStops.length){const preview=approximateStops.slice(0,12).map(x=>'• '+x.stop.name+' — '+x.stop.address+' ('+(x.point.quality||x.point.source||'približná poloha')+')').join('\n');alert('Trasa zoradená. Pozor: '+approximateStops.length+' zastávok má približnú polohu alebo bola určená zo záložného registra. Ak je adresa neúplná, potvrď ju cez skener pred jazdou.\n\n'+preview+(approximateStops.length>12?'\n…':'')+'\n\nPresné Google body: '+googleExact+'; približné Google body: '+googleApprox+'; záložný register: '+localFallback+'.');}
+ toast('Testovacie radenie dokončené · '+routeKm.toFixed(1)+' km');
+ if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu (TEST)';}
 }
+function normalizeRouteText(v){return String(v||'').toLocaleLowerCase('sk').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
+function openGeminiCompare(){
+ const input=document.getElementById('geminiOrderInput');try{input.value=localStorage.getItem(STORE+'_gemini_test_order')||'';}catch(e){}
+ document.getElementById('geminiCompareResult').style.display='none';openModal('geminiCompareModal');
+}
+function compareGeminiRoutes(){
+ const result=document.getElementById('geminiCompareResult');result.style.display='block';
+ if(!lastAlgoMatrix||!lastAlgoStopIds.length){result.innerHTML='<strong>Najprv spusti testovacie radenie.</strong> Potom vlož poradie Gemini.';return;}
+ const text=document.getElementById('geminiOrderInput').value.trim();if(!text){result.innerHTML='<strong>Vlož poradie Gemini</strong> – jednu zastávku na riadok.';return;}
+ try{localStorage.setItem(STORE+'_gemini_test_order',text);}catch(e){}
+ const current=state.stops;const unused=new Set(current.map(s=>s.id));const parsed=[];const unmatched=[];
+ const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ for(let raw of lines){raw=raw.replace(/^\s*(?:\d+\s*[.)\-:]\s*|[•●▪]\s*)/,'').trim();if(!raw)continue;const norm=normalizeRouteText(raw);let match=null;
+  const available=current.filter(s=>unused.has(s.id));
+  // Prefer exact address/name, then address contained in pasted row, then name contained in row.
+  match=available.find(s=>normalizeRouteText(s.address)===norm||normalizeRouteText(s.name)===norm);
+  if(!match)match=available.find(s=>{const a=normalizeRouteText(s.address);return a.length>5&&norm.includes(a);});
+  if(!match)match=available.find(s=>{const n=normalizeRouteText(s.name);return n.length>2&&norm.includes(n);});
+  if(match){parsed.push(match);unused.delete(match.id);}else unmatched.push(raw);
+ }
+ const missing=current.filter(s=>unused.has(s.id));
+ if(unmatched.length||missing.length||parsed.length!==current.length){result.innerHTML='<strong>Poradie sa nepodarilo úplne spárovať.</strong><br>Rozpoznané: '+parsed.length+' / '+current.length+' zastávok.'+(unmatched.length?'<br><b>Nespárované riadky:</b><br>'+unmatched.map(esc).join('<br>'):'')+(missing.length?'<br><b>Chýbajúce zastávky:</b><br>'+missing.map(s=>esc(s.name+' — '+s.address)).join('<br>'):'')+'<p class="note">Skús vložiť názov alebo adresu presne tak, ako je v aplikácii. Zastávky s rovnakým názvom môžeš rozlíšiť adresou.</p>';return;}
+ const indexById=lastAlgoIndexById;const algoOrder=lastAlgoStopIds.map(id=>current.find(s=>s.id===id)).filter(Boolean);
+ const algoKm=routeLengthKm(algoOrder,lastAlgoMatrix,indexById,0);const geminiKm=routeLengthKm(parsed,lastAlgoMatrix,indexById,0);const delta=geminiKm-algoKm;const winner=Math.abs(delta)<0.05?'prakticky rovnaká':delta>0?'náš algoritmus kratší':'Gemini kratšie';
+ result.innerHTML='<strong>Porovnanie hotové</strong><br>Náš algoritmus: <b>'+algoKm.toFixed(1)+' km</b><br>Gemini: <b>'+geminiKm.toFixed(1)+' km</b><br>Rozdiel: <b>'+Math.abs(delta).toFixed(1)+' km</b> ('+(delta>0?'Gemini dlhšie':delta<0?'Gemini kratšie':'rovnaké')+')<br><b>Výsledok: '+winner+'</b><br><span class="note">Vzdialenosti: '+(lastAlgoRoadDistances?'po cestách (OSRM)':'približne vzdušnou čiarou')+'. Počíta sa štart a úseky medzi zadanými zastávkami; návrat do depa sa nezapočítava.</span>';
+}
+
 function render(){
  const root=document.getElementById('routeList');root.innerHTML='';
  if(!state.stops.length){root.innerHTML='<div class="empty"><div style="font-size:34px">🗺️</div><b>Trasa je zatiaľ prázdna</b><br>Vlož zoznam zo skenera alebo pridaj prvú zastávku.</div>'}
