@@ -25,6 +25,19 @@
       .trim();
   }
 
+  // The Zebra list icon is often read as a leading "m". It is not part of the name.
+  function stripRowArtifacts(value) {
+    let s = cleanLine(value);
+    // The left-hand list icon is frequently read as m; occasional O/0 is also an icon.
+    s = s.replace(/^(?:m|w|n|o|0)\s+(?=\S)/i, '');
+    s = s.replace(/^[-_=~|]+\s*/, '');
+    // Tesseract often reads the COD/package pictograms as short tokens after the address.
+    s = s.replace(/\s+(?:Qo|Q0|q0|sd|ho|g|x|go|no|am|o|0|©|©\s*KO|„A|\[©\])\s*$/i, '');
+    s = s.replace(/\s+(?:[©®]|[=~]+)\s*$/g, '');
+    s = s.replace(/\s+([,.:])/g, '$1').replace(/[,.:;]+$/g, '');
+    return s.trim();
+  }
+
   function normKey(value) {
     return cleanLine(value).toLocaleLowerCase('sk')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
@@ -32,13 +45,30 @@
   }
 
   // Zebra OCR can confuse Z with 2/7 and omit the hyphen or the space.
-  function findZboxStart(line) {
+  function findZboxStarts(line) {
     const s = cleanLine(line);
-    const re = /(?:^|[^a-z0-9])([z27])\s*[-–—]?\s*box\b/i;
-    const m = re.exec(s);
-    if (!m) return null;
-    const markerEnd = m.index + m[0].length;
-    return { index: m.index + m[0].indexOf(m[1]), label: s.slice(markerEnd).replace(/^\s*[,.:;-]?\s*/, '').trim() };
+    // OCR may put two neighbouring scanner rows on one text line. Return EVERY marker,
+    // not only the first one, so one Z-BOX can never swallow the next Z-BOX.
+    const re = /(?:^|[^a-z0-9])([z27])\s*[-–—]?\s*box\b/ig;
+    const found = [];
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      const markerStart = m.index + m[0].indexOf(m[1]);
+      found.push({ start: markerStart, end: re.lastIndex });
+      if (m[0].length === 0) re.lastIndex++;
+    }
+    return found.map((item, i) => ({
+      index: item.start,
+      label: s.slice(item.end, i + 1 < found.length ? found[i + 1].start : s.length)
+        .replace(/^\s*[,.:;-]?\s*/, '').trim()
+    }));
+  }
+
+  function stripUiTail(value) {
+    return stripRowArtifacts(value)
+      .replace(/\b(?:ODOBRA[TŤ]\s+BAL[IÍ]K|DOKON[CČ]I[TŤ]|RU[CČ]N[YÝ]|KONTINU[AÁ]LNY)\b.*$/i, '')
+      .replace(/\bpr[aá]zdny\s+prepravn[yý]\s+materi[aá]l\b.*$/i, '')
+      .trim();
   }
 
   function isNoiseLine(line) {
@@ -51,10 +81,11 @@
   }
 
   function stripCounters(value) {
-    return cleanLine(value)
+    return stripRowArtifacts(value)
       // Remove only recognizable counter/icon tails; never strip a plain house number.
       .replace(/\s+(?:[qQoO]\s*\d+|[&@]\s*\d+|\d+\s*m\s*\d+)\s*$/i, '')
-      .replace(/\s+(?:sd|ho)\s*$/i, '')
+      .replace(/\s+(?:sd|ho|qo|q0|g|x|go|no|am)\s*$/i, '')
+      .replace(/\s+[©®„][^\p{L}\p{N}]*$/u, '')
       .trim();
   }
 
@@ -71,7 +102,7 @@
   function parse(rawText, options = {}) {
     const correctAddress = typeof options.correctAddress === 'function'
       ? options.correctAddress : defaultAddressCorrection;
-    const lines = String(rawText || '').split(/\r?\n/).map(cleanLine).filter(Boolean);
+    const lines = String(rawText || '').split(/\r?\n/).map(stripRowArtifacts).filter(Boolean);
     const parsed = [];
     let current = null;
 
@@ -108,29 +139,41 @@
       });
     }
 
-    for (const original of lines) {
-      const line = cleanLine(original);
-      const start = findZboxStart(line);
-      if (start) {
-        finish();
-        current = { parts: [] };
-        const first = stripCounters(start.label);
-        if (first) current.parts.push(first);
-        continue;
-      }
-      if (!current) continue;
-      if (isNoiseLine(line)) continue;
+    function startStop(label) {
+      finish();
+      current = { parts: [] };
+      const first = stripCounters(stripUiTail(label));
+      if (first) current.parts.push(first);
+    }
+
+    function addContinuation(value) {
+      if (!current) return;
+      const line = stripUiTail(value);
+      if (!line || isNoiseLine(line)) return;
       if (/pr[aá]zdny\s+prepravn[yý]\s+materi[aá]l|odobra[tť]\s+bal[ií]k|dokon[cč]i[tť]/i.test(line)) {
         finish();
-        continue;
+        return;
       }
       const continuation = stripCounters(line)
         .replace(/^[^\p{L}\p{N}]+/u, '')
+        .replace(/\s+(?:[©®]|[=~]+)\s*$/g, '')
         .trim();
-      // Address continuation lines normally contain letters; avoid scanner status/count debris.
-      if (/[\p{L}]{2}/u.test(continuation) && continuation.length <= 110 && current.parts.length < 3) {
+      // Keep at most two address lines; ignore isolated OCR symbols/counters.
+      if (/[\p{L}]{2}/u.test(continuation) && continuation.length <= 110 && current.parts.length < 2) {
         current.parts.push(continuation);
       }
+    }
+
+    for (const original of lines) {
+      const line = cleanLine(original);
+      const starts = findZboxStarts(line);
+      if (starts.length) {
+        starts.forEach((start, index) => {
+          startStop(start.label);
+        });
+        continue;
+      }
+      addContinuation(line);
     }
     finish();
 
