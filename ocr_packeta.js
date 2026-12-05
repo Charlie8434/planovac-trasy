@@ -1,12 +1,13 @@
 /*
- * PACKETA OCR module – first independent test version.
- * Reads Zebra Packeta Works expedition screenshots and extracts Z-BOX stops.
+ * PACKETA OCR module – Zebra scanner support.
+ * Reads Z-BOX rows only. COD/package counters are intentionally ignored.
  * API:
  *   PacketaOCR.recognize(files, { onProgress }) -> { text, rows }
- *   PacketaOCR.parse(text) -> rows
+ *   PacketaOCR.parse(text, { correctAddress }) -> rows
  *
- * It intentionally does NOT geocode or reorder stops. It only reads and
- * normalizes Z-BOX entries so the existing planner can process them later.
+ * The exact scanner label is retained for matching against Packeta's JSON.
+ * Address correction is conservative: locality correction can use the
+ * planner's shared address-register helper when it is available.
  */
 (function (root) {
   'use strict';
@@ -15,12 +16,11 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
   function cleanLine(value) {
-    return String(value || '')
-      .normalize('NFKC')
+    return String(value || '').normalize('NFKC')
       .replace(/[|¦]/g, ' ')
       .replace(/[\u0000-\u001f]/g, ' ')
       .replace(/\s+/g, ' ')
-      .replace(/^[^A-Za-z0-9À-ž]+/u, '')
+      .replace(/^\s*[•·▪◦]+\s*/, '')
       .replace(/\s+([,.:])/g, '$1')
       .trim();
   }
@@ -28,86 +28,121 @@
   function normKey(value) {
     return cleanLine(value).toLocaleLowerCase('sk')
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, ' ').trim();
+      .replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
   }
 
-  function isZboxStart(line) {
-    return /^z\s*[-–—]?\s*box\b/i.test(cleanLine(line));
-  }
-
-  function isFooterOrHeader(line) {
+  // Zebra OCR can confuse Z with 2/7 and omit the hyphen or the space.
+  function findZboxStart(line) {
     const s = cleanLine(line);
-    return /^(exped[ií]cia|e[- ]?s\d|ru[cč]n[yý]|kontinu[aá]ln[yý]|dokon[cč]i[tť]|odobra[tť]\s+bal[ií]k|pr[aá]zdny\s+prepravn[yý]\s+materi[aá]l)$/i.test(s) || /^(?:###\s*)?FOTO\s+\d+\s*(?:###)?$/i.test(s)
-      || /^(\d{1,3}\s*)$/.test(s)
-      || /^(z[- ]?boxy?)$/i.test(s);
+    const re = /(?:^|[^a-z0-9])([z27])\s*[-–—]?\s*box\b/i;
+    const m = re.exec(s);
+    if (!m) return null;
+    const markerEnd = m.index + m[0].length;
+    return { index: m.index + m[0].indexOf(m[1]), label: s.slice(markerEnd).replace(/^\s*[,.:;-]?\s*/, '').trim() };
   }
 
-  function splitZboxLabel(full) {
-    let label = cleanLine(full).replace(/^z\s*[-–—]?\s*box\s*/i, '').trim();
-    // Scanner rows are normally "Z-BOX municipality, street/address".
-    // Keep the full label; split only at the first comma for a useful address field.
-    const comma = label.indexOf(',');
-    const locality = comma >= 0 ? label.slice(0, comma).trim() : '';
-    const address = comma >= 0 ? label.slice(comma + 1).trim() : label;
-    return { locality, address };
+  function isNoiseLine(line) {
+    const s = cleanLine(line);
+    if (!s) return true;
+    return /^(?:exped[ií]cia|e[- ]?s\d|ru[cč]n[yý]|kontinu[aá]ln[yý]|dokon[cč]i[tť]|odobra[tť]\s+bal[ií]k|pr[aá]zdny\s+prepravn[yý]\s+materi[aá]l)$/i.test(s)
+      || /^(?:###\s*)?(?:foto|strana)\s+\d+\s*(?:###)?$/i.test(s)
+      || /^(?:z[- ]?boxy?|[mwn]|[q0o]{1,3}|\d{1,3}|[|/\\._-]+)$/i.test(s)
+      || /^(?:\d{1,2}:\d{2}\s*(?:am|pm)?|\d+\s*)$/i.test(s);
   }
 
-  function parse(rawText) {
+  function stripCounters(value) {
+    return cleanLine(value)
+      // Remove only recognizable counter/icon tails; never strip a plain house number.
+      .replace(/\s+(?:[qQoO]\s*\d+|[&@]\s*\d+|\d+\s*m\s*\d+)\s*$/i, '')
+      .replace(/\s+(?:sd|ho)\s*$/i, '')
+      .trim();
+  }
+
+  function defaultAddressCorrection(address) {
+    // Existing planner helper corrects locality OCR against its shared registry.
+    try {
+      if (typeof root.correctKnownLocalityOCR === 'function') {
+        return root.correctKnownLocalityOCR(address);
+      }
+    } catch (e) { /* Keep the OCR result if the optional helper is unavailable. */ }
+    return address;
+  }
+
+  function parse(rawText, options = {}) {
+    const correctAddress = typeof options.correctAddress === 'function'
+      ? options.correctAddress : defaultAddressCorrection;
     const lines = String(rawText || '').split(/\r?\n/).map(cleanLine).filter(Boolean);
-    const candidates = [];
+    const parsed = [];
     let current = null;
 
-    const finish = () => {
+    function finish() {
       if (!current) return;
-      let label = cleanLine(current.join(' '));
-      // Remove accidental duplicate OCR prefix fragments.
-      label = label.replace(/\s+/g, ' ').trim();
-      // OCR sometimes drops the opening bracket on a location hint.
-      label = label.replace(/(\d)\s+([A-Za-zÀ-ž][^()]*)\)$/u, '$1 ($2)');
-      if (isZboxStart(label)) {
-        const parts = splitZboxLabel(label);
-        const key = normKey(label);
-        if (key && !candidates.some(x => x._key === key)) {
-          candidates.push({
-            id: uid(),
-            name: 'Z-BOX ' + label.replace(/^z\s*[-–—]?\s*box\s*/i, '').trim(),
-            address: parts.address,
-            locality: parts.locality,
-            fullLabel: 'Z-BOX ' + label.replace(/^z\s*[-–—]?\s*box\s*/i, '').trim(),
-            type: 'zbox',
-            source: 'packeta',
-            done: false,
-            retry: false,
-            hasCod: false,
-            packages: null,
-            _key: key
-          });
-        }
-      }
+      const rawLabel = cleanLine(current.parts.join(' ')).replace(/\s+/g, ' ').trim();
       current = null;
-    };
+      if (!rawLabel || !/[\p{L}]{3}/u.test(rawLabel)) return;
 
-    for (const line of lines) {
-      if (isZboxStart(line)) {
+      // Keep the scanner's wording separately; use corrected address only for lookup/navigation.
+      const rawFull = 'Z-BOX ' + rawLabel;
+      const comma = rawLabel.indexOf(',');
+      const rawLocality = comma >= 0 ? rawLabel.slice(0, comma).trim() : '';
+      const rawAddressTail = comma >= 0 ? rawLabel.slice(comma + 1).trim() : rawLabel;
+      let corrected = rawLabel;
+      try { corrected = cleanLine(correctAddress(rawLabel) || rawLabel); } catch (_) { corrected = rawLabel; }
+      const correctedComma = corrected.indexOf(',');
+      const locality = correctedComma >= 0 ? corrected.slice(0, correctedComma).trim() : rawLocality;
+      // Full address is retained (locality + street/number), not just the part after the comma.
+      const address = corrected;
+      const key = normKey(rawLabel);
+      parsed.push({
+        id: uid(),
+        name: 'Z-BOX ' + rawLabel,
+        address,
+        locality,
+        fullLabel: rawFull,
+        rawScannerLabel: rawFull,
+        rawAddress: rawLabel,
+        addressTail: rawAddressTail,
+        matchKey: key,
+        type: 'zbox', source: 'packeta', done: false, retry: false,
+        hasCod: false, packages: null
+      });
+    }
+
+    for (const original of lines) {
+      const line = cleanLine(original);
+      const start = findZboxStart(line);
+      if (start) {
         finish();
-        current = [line];
+        current = { parts: [] };
+        const first = stripCounters(start.label);
+        if (first) current.parts.push(first);
         continue;
       }
       if (!current) continue;
-      if (isFooterOrHeader(line)) {
+      if (isNoiseLine(line)) continue;
+      if (/pr[aá]zdny\s+prepravn[yý]\s+materi[aá]l|odobra[tť]\s+bal[ií]k|dokon[cč]i[tť]/i.test(line)) {
         finish();
         continue;
       }
-      // A wrapped address is on the next visual line. Accept a short
-      // continuation only when it looks like address/location text.
-      if (current.length < 3 && /[A-Za-zÀ-ž]/u.test(line) && line.length < 90) {
-        current.push(line);
-      } else {
-        finish();
+      const continuation = stripCounters(line)
+        .replace(/^[^\p{L}\p{N}]+/u, '')
+        .trim();
+      // Address continuation lines normally contain letters; avoid scanner status/count debris.
+      if (/[\p{L}]{2}/u.test(continuation) && continuation.length <= 110 && current.parts.length < 3) {
+        current.parts.push(continuation);
       }
     }
     finish();
-    return candidates.map(({ _key, ...row }) => row);
+
+    // Merge repeated Z-BOX entries across photographed pages using accent-insensitive text.
+    // Do not merge merely similar names: the complete normalized scanner label must match.
+    const unique = new Map();
+    for (const row of parsed) {
+      const key = row.matchKey;
+      const old = unique.get(key);
+      if (!old || row.address.length > old.address.length) unique.set(key, row);
+    }
+    return Array.from(unique.values());
   }
 
   async function loadTesseract() {
@@ -121,8 +156,7 @@
       try {
         await new Promise((resolve, reject) => {
           const script = document.createElement('script');
-          script.src = src;
-          script.async = true;
+          script.src = src; script.async = true;
           script.onload = resolve;
           script.onerror = () => { script.remove(); reject(new Error('Nepodarilo sa načítať OCR knižnicu.')); };
           document.head.appendChild(script);
@@ -136,8 +170,7 @@
   async function loadImage(file) {
     if (file && file.dataUrl) {
       return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
+        const img = new Image(); img.onload = () => resolve(img);
         img.onerror = () => reject(new Error('Fotografiu sa nepodarilo otvoriť.'));
         img.src = file.dataUrl;
       });
@@ -146,16 +179,14 @@
       try {
         const bitmap = await createImageBitmap(file);
         const canvas = document.createElement('canvas');
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
+        canvas.width = bitmap.width; canvas.height = bitmap.height;
         canvas.getContext('2d').drawImage(bitmap, 0, 0);
         if (bitmap.close) bitmap.close();
         return canvas;
-      } catch (_) { /* use Image fallback */ }
+      } catch (_) { /* Image fallback */ }
     }
     return new Promise((resolve, reject) => {
-      const img = new Image();
-      const url = URL.createObjectURL(file);
+      const img = new Image(); const url = URL.createObjectURL(file);
       img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
       img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Fotografiu sa nepodarilo dekódovať.')); };
       img.src = url;
@@ -166,36 +197,30 @@
     const w = source.naturalWidth || source.width;
     const h = source.naturalHeight || source.height;
     if (!w || !h) throw new Error('Fotografia nemá platné rozmery.');
-    const base = document.createElement('canvas');
-    base.width = w; base.height = h;
-    const ctx = base.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(source, 0, 0, w, h);
+    const base = document.createElement('canvas'); base.width = w; base.height = h;
+    base.getContext('2d', { willReadFrequently: true }).drawImage(source, 0, 0, w, h);
 
-    // Packeta scanner rows occupy the left part of the screen; the right
-    // column contains icons and package counts. Crop it to prevent numbers
-    // such as 2/2 or 3/3 from being interpreted as part of the address.
-    const cropX = Math.round(w * 0.10);
-    const cropY = Math.round(h * 0.13);
-    const cropW = Math.round(w * 0.72);
-    const cropH = Math.round(h * 0.82);
-    const scale = Math.min(2.2, 2400 / Math.max(cropW, cropH));
+    // Crop only the list column; keep the left edge and full row text, discard counters on the right.
+    const cropX = Math.round(w * 0.105), cropY = Math.round(h * 0.245);
+    const cropW = Math.round(w * 0.73), cropH = Math.round(h * 0.53);
+    const scale = Math.min(3, 3000 / Math.max(cropW, cropH));
     const out = document.createElement('canvas');
     out.width = Math.max(1, Math.round(cropW * scale));
     out.height = Math.max(1, Math.round(cropH * scale));
-    const octx = out.getContext('2d', { willReadFrequently: true });
-    octx.drawImage(base, cropX, cropY, cropW, cropH, 0, 0, out.width, out.height);
-    const image = octx.getImageData(0, 0, out.width, out.height);
-    const d = image.data;
+    const ctx = out.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(base, cropX, cropY, cropW, cropH, 0, 0, out.width, out.height);
+    const image = ctx.getImageData(0, 0, out.width, out.height), d = image.data;
     for (let i = 0; i < d.length; i += 4) {
       const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      const v = Math.max(0, Math.min(255, (gray - 128) * 1.28 + 128));
+      const v = Math.max(0, Math.min(255, (gray - 132) * 1.45 + 132));
       d[i] = d[i + 1] = d[i + 2] = v;
     }
-    octx.putImageData(image, 0, 0);
+    ctx.putImageData(image, 0, 0);
     return out;
   }
 
   PacketaOCR.parse = parse;
+  PacketaOCR.normalizeForMatch = normKey;
   PacketaOCR.recognize = async function (files, options = {}) {
     const list = Array.from(files || []);
     if (!list.length) throw new Error('Najprv vyber aspoň jednu fotografiu Packeta skenera.');
@@ -205,9 +230,7 @@
       workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/worker.min.js',
       corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0',
       langPath: 'https://tessdata.projectnaptha.com/4.0.0',
-      logger: onProgress,
-      cacheMethod: 'refresh',
-      workerBlobURL: true
+      logger: onProgress, cacheMethod: 'refresh', workerBlobURL: true
     });
     try {
       const pages = [];
@@ -223,7 +246,7 @@
         pages.push('### FOTO ' + (i + 1) + ' ###\n' + lines.map(line => line.text).join('\n'));
       }
       const text = pages.join('\n\n');
-      return { text, rows: parse(text) };
+      return { text, rows: parse(text, options) };
     } finally {
       await worker.terminate();
     }
