@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás v2.1.4 TEST</title>
+<title>Plánovač trás</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -184,7 +184,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.4 TEST</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.5</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -194,7 +194,6 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  </div>
  <div class="stats">
   <div><span class="stat-label">Zostáva / Celkom</span><span class="stat-val" id="statStops">0 / 0</span></div>
-  <div><span class="stat-label">Dobierky zostávajú / vybavené</span><span class="stat-val cod" id="statCod">0 / 0</span></div>
  </div>
 </header>
 <section class="planner-panel" aria-label="Plánovanie trasy">
@@ -688,7 +687,7 @@ function render(){
  renderPlanner();
 }
 function moveItem(from,to){const item=state.stops.splice(from,1)[0];state.stops.splice(to,0,item);persist();render()}
-function updateStats(){const total=state.stops.length,remaining=state.stops.filter(s=>!s.done).length,remCod=state.stops.filter(s=>s.hasCod&&!s.done).length,doneCod=state.stops.filter(s=>s.hasCod&&s.done).length;document.getElementById('statStops').textContent=remaining+' / '+total;document.getElementById('statCod').textContent=remCod+' / '+doneCod}
+function updateStats(){const total=state.stops.length,remaining=state.stops.filter(s=>!s.done).length,remCod=state.stops.filter(s=>s.hasCod&&!s.done).length,doneCod=state.stops.filter(s=>s.hasCod&&s.done).length;document.getElementById('statStops').textContent=remaining+' / '+total;const codStat=document.getElementById('statCod');if(codStat)codStat.textContent=remCod+' / '+doneCod}
 function toggleDone(id){const s=state.stops.find(x=>x.id===id);if(s){s.done=!s.done;persist();render()}}
 function moveToEnd(i){const s=state.stops.splice(i,1)[0];s.movedToEnd=true;s.retry=false;state.stops.push(s);persist();render();toast('Zastávka presunutá na koniec')}
 function fillPosition(){const sel=document.getElementById('stopPosition');sel.innerHTML='<option value="end">Na koniec</option><option value="start">Na začiatok</option>';state.stops.forEach((s,i)=>{if(s.id!==editingId){const o=document.createElement('option');o.value='after:'+s.id;o.textContent='Za '+(i+1)+'. '+s.name;sel.appendChild(o)}})}
