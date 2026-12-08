@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás</title>
+<title>Plánovač trás v2.1.6 TEST</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -178,13 +178,15 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  .stop-address{font-size:10px}
 }
 
+
+.stop-eta{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:5px;padding:2px 8px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:15px;font-weight:900;letter-spacing:.2px;min-width:52px}.stop-card.is-final .stop-eta{background:#bbf7d0;color:#14532d}.planner-panel .secondary{background:#0f766e;color:#fff}
 </style>
  <script src="ocr_packeta.js" defer></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.5</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.6</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -203,7 +205,9 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
   <div class="field" id="routeEndField" style="display:none"><label class="label" for="routeEnd">Konečná adresa (nepovinná)</label><input class="control" id="routeEnd" autocomplete="street-address" placeholder="Adresa, kde sa trasa skončí"></div>
  </div>
  <label class="planner-check"><input type="checkbox" id="routeReturn" checked> Táto adresa je zároveň konečnou zastávkou</label>
+ <div class="field" style="margin-top:8px"><label class="label" for="stopServiceMinutes">Čas vybavenia jednej zastávky</label><select class="control" id="stopServiceMinutes"><option value="0">0 min</option><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="4">4 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div>
  <button class="submit" id="planRouteBtn" onclick="planRouteFoundation()" disabled>🧭 Zoradiť trasu</button>
+ <button class="submit secondary" id="routeTimingBtn" onclick="routeTimingActive?recalculateRouteTimes(true):startRouteTiming()" hidden>ŠTART TRASY</button>
  <div id="plannerStatus" class="planner-status"></div>
 
 </section>
@@ -637,7 +641,8 @@ async function planRouteFoundation(){
   const chosen=bestOrder?bestOrder[0]:candidates[0];ordered.push(byId.get(chosen.id));remaining.delete(chosen.id);currentIndex=chosen.idx;steps++;
  }
  const routeKm=routeLengthKm(ordered,matrix,indexById,0);
- state.stops=ordered;state.stops.forEach(stop=>{delete stop.routeGroup;delete stop.routeIndex;});persist();render();renderPlanner();renderFinalStop();
+ state.stops=ordered;routeStopPointsById={};located.forEach(x=>{routeStopPointsById[x.stop.id]=x.point;});state.stops.forEach(stop=>{delete stop.routeGroup;delete stop.routeIndex;});persist();render();renderPlanner();renderFinalStop();
+ const timingBtn=document.getElementById('routeTimingBtn');if(timingBtn){timingBtn.hidden=false;timingBtn.textContent='ŠTART TRASY';}routeTimingActive=false;routeEtaById={};window.routeFinalEta=null;
  lastAlgoMatrix=matrix;lastAlgoStopIds=ordered.map(x=>x.id);lastAlgoStartPoint=startPoint;lastAlgoRoadDistances=road;lastAlgoIndexById=new Map(located.map((x,i)=>[x.stop.id,i+1]));
  const method=road?'cestné vzdialenosti OSRM':'približné vzdušné vzdialenosti (OSRM nedostupný)';
  const googleExact=located.filter(x=>x.point.source&&x.point.source.startsWith('Google')&&!x.point.approx).length;
@@ -662,11 +667,57 @@ function copyGeocodeDiagnostics(){
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast('Diagnostika skopírovaná')).catch(()=>prompt('Skopíruj diagnostiku:',text));}else prompt('Skopíruj diagnostiku:',text);
 }
 
+let routeTimingActive=false;
+let routeEtaById={};
+let routeStopPointsById={};
+let routeTimingCurrentPoint=null;
+let routeTimingBusy=false;
+function selectedServiceMinutes(){const el=document.getElementById('stopServiceMinutes');return Math.max(0,Number(el&&el.value||0));}
+function formatClock(date){return date.toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit',hour12:false});}
+function getCurrentGps(){return new Promise((resolve,reject)=>{if(!navigator.geolocation){reject(new Error('Tento prehliadač nepodporuje GPS.'));return;}navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude}),e=>reject(e),{enableHighAccuracy:true,timeout:15000,maximumAge:0});});}
+async function getRoadDurations(points){
+ if(points.length<2)return [[0]];
+ const coords=points.map(p=>p.lon+','+p.lat).join(';');
+ const url='https://router.project-osrm.org/table/v1/driving/'+coords+'?annotations=duration';
+ const response=await fetch(url,{mode:'cors'});if(!response.ok)throw new Error('OSRM HTTP '+response.status);
+ const data=await response.json();if(data.code!=='Ok'||!Array.isArray(data.durations)||data.durations.length!==points.length)throw new Error('OSRM duration matrix invalid');
+ return data.durations;
+}
+function refreshEtaDisplay(){document.querySelectorAll('.stop-eta').forEach(el=>el.remove());state.stops.forEach(stop=>{const time=routeEtaById[stop.id];if(!time||stop.done)return;const card=[...document.querySelectorAll('.stop-card')].find(c=>c.querySelector('.stop-name')&&c.dataset.stopId===stop.id);if(!card)return;const info=card.querySelector('.info-col');if(!info)return;const el=document.createElement('span');el.className='stop-eta';el.textContent=time;info.appendChild(el);});const final=document.getElementById('fixedFinalStop');if(final){const old=final.querySelector('.stop-eta');if(old)old.remove();if(window.routeFinalEta){const info=final.querySelector('.info-col');const el=document.createElement('span');el.className='stop-eta final-eta';el.textContent=window.routeFinalEta;info.appendChild(el);}}}
+async function recalculateRouteTimes(useFreshGps=true){
+ if(routeTimingBusy||!routeTimingActive)return;routeTimingBusy=true;
+ const button=document.getElementById('routeTimingBtn');if(button){button.disabled=true;button.textContent='⏳ PREPOČÍTAVAM…';}
+ try{
+  let current=routeTimingCurrentPoint;
+  if(useFreshGps)current=await getCurrentGps();
+  if(!current)throw new Error('GPS poloha nie je dostupná.');
+  routeTimingCurrentPoint=current;
+  const pending=state.stops.filter(s=>!s.done);
+  const points=[current,...pending.map(s=>routeStopPointsById[s.id]).filter(Boolean)];
+  if(points.length!==pending.length+1)throw new Error('Chýbajú súradnice niektorej zastávky. Zoraď trasu znova.');
+  let durations;
+  try{durations=await getRoadDurations(points);}catch(e){durations=points.map((a,i)=>points.map((b,j)=>i===j?0:Math.max(60,(haversineKm(a,b)/35)*3600)));}
+  routeEtaById={};let cursor=new Date();let totalDriveSeconds=0;let previousIndex=0;
+  pending.forEach((stop,i)=>{const rawSec=durations[previousIndex][i+1];const sec=rawSec===null?NaN:Number(rawSec);const drive=Number.isFinite(sec)&&sec>0?sec:Math.max(60,haversineKm(points[previousIndex],points[i+1])/35*3600);totalDriveSeconds+=drive;cursor=new Date(cursor.getTime()+drive*1000);routeEtaById[stop.id]=formatClock(cursor);cursor=new Date(cursor.getTime()+selectedServiceMinutes()*60000);previousIndex=i+1;});
+  window.routeFinalEta=null;
+  const returnAddress=finalDestination();
+  if(state.returnToDepot&&returnAddress&&pending.length){let endPoint=null;if(state.originCoords)endPoint=state.originCoords;else if(state.endAddress){endPoint=await resolveRouteAddressPoint(state.endAddress).catch(()=>null);}else if(state.origin&&state.origin!=='Aktuálna poloha'){endPoint=await resolveRouteAddressPoint(state.origin).catch(()=>null);}
+   if(endPoint){const last=points[points.length-1];let sec;try{const m=await getRoadDurations([last,endPoint]);sec=m[0][1];if(sec===null||!Number.isFinite(Number(sec))||Number(sec)<=0)throw new Error('OSRM duration unavailable');}catch(e){sec=Math.max(60,haversineKm(last,endPoint)/35*3600);}cursor=new Date(cursor.getTime()+Number(sec)*1000);window.routeFinalEta=formatClock(cursor);}
+  }else if(pending.length){window.routeFinalEta=routeEtaById[pending[pending.length-1].id]||null;}
+  render();refreshEtaDisplay();
+ }catch(e){let msg='Nepodarilo sa prepočítať časy.';if(e&&e.code===1)msg='Povoľ prístup k polohe v prehliadači.';else if(e&&e.code===2)msg='GPS poloha nie je dostupná.';else if(e&&e.code===3)msg='Zisťovanie GPS polohy vypršalo.';else if(e&&e.message)msg=e.message;toast(msg);}
+ finally{routeTimingBusy=false;if(button){button.disabled=false;button.textContent='PREPOČÍTAŤ ČASY';}}
+}
+async function startRouteTiming(){
+ if(!state.stops.length){toast('Najprv priprav trasu.');return;}
+ try{routeTimingCurrentPoint=await getCurrentGps();routeTimingActive=true;const btn=document.getElementById('routeTimingBtn');if(btn){btn.hidden=false;btn.textContent='PREPOČÍTAŤ ČASY';}await recalculateRouteTimes(false);toast('Časy príchodu vypočítané');}
+ catch(e){if(e&&e.code===1)alert('Povoľ prístup k polohe v prehliadači.');else if(e&&e.code===2)alert('GPS poloha nie je dostupná.');else if(e&&e.code===3)alert('Zisťovanie GPS polohy vypršalo.');else alert(e.message||'Nepodarilo sa spustiť trasu.');}
+}
 function render(){
  const root=document.getElementById('routeList');root.innerHTML='';
  if(!state.stops.length){root.innerHTML='<div class="empty"><div style="font-size:34px">🗺️</div><b>Trasa je zatiaľ prázdna</b><br>Vlož zoznam zo skenera alebo pridaj prvú zastávku.</div>'}
  state.stops.forEach((s,i)=>{
-  const card=document.createElement('article');card.className='stop-card'+(s.hasCod?' has-cod':'')+(s.type==='zvoz'?' is-zvoz':'')+(s.done?' done':'');card.dataset.index=i;card.draggable=false;
+  const card=document.createElement('article');card.className='stop-card'+(s.hasCod?' has-cod':'')+(s.type==='zvoz'?' is-zvoz':'')+(s.done?' done':'');card.dataset.index=i;card.dataset.stopId=s.id;card.draggable=false;
   card.innerHTML=`<div class="drag-col"><span class="drag-grip" draggable="true" aria-label="Uchopiť a presunúť zastávku" title="Uchopiť a presunúť">☰</span><span class="stop-num">${i+1}.</span></div>
    <div class="info-col" onclick="editStop('${s.id}')"><div class="top-row">${s.type==='zvoz'?'<span class="badge badge-zvoz">ZVOZ</span>':''}${s.movedToEnd?'<span class="badge badge-moved">PRESUNUTÉ</span>':(s.retry?'<span class="badge badge-retry">OPAK.</span>':'')}<span class="stop-name">${esc(s.name)}</span></div><div class="bottom-row"><span class="stop-address">${esc(s.address)}</span></div></div>
    <div class="actions"><button class="btn-action btn-end" title="Presunúť na koniec" onclick="moveToEnd(${i})">⤵</button><button class="btn-action btn-done" title="Vybavené / vrátiť" onclick="toggleDone('${s.id}')">${s.done?'↩':'✓'}</button><a class="btn-action btn-maps" href="${mapsUrl(i)}" target="_blank" rel="noopener" title="Navigovať podľa adresy">Adresa</a><a class="btn-action btn-maps-name" href="${mapsNameUrl(i)}" target="_blank" rel="noopener" title="Vyhľadať názov zastávky aj adresu">Názov</a></div>`;
@@ -684,11 +735,12 @@ function render(){
  });
  renderFinalStop();
  updateStats();
+ refreshEtaDisplay();
  renderPlanner();
 }
 function moveItem(from,to){const item=state.stops.splice(from,1)[0];state.stops.splice(to,0,item);persist();render()}
 function updateStats(){const total=state.stops.length,remaining=state.stops.filter(s=>!s.done).length,remCod=state.stops.filter(s=>s.hasCod&&!s.done).length,doneCod=state.stops.filter(s=>s.hasCod&&s.done).length;document.getElementById('statStops').textContent=remaining+' / '+total;const codStat=document.getElementById('statCod');if(codStat)codStat.textContent=remCod+' / '+doneCod}
-function toggleDone(id){const s=state.stops.find(x=>x.id===id);if(s){s.done=!s.done;persist();render()}}
+function toggleDone(id){const s=state.stops.find(x=>x.id===id);if(s){s.done=!s.done;persist();render();if(routeTimingActive)recalculateRouteTimes(true)}}
 function moveToEnd(i){const s=state.stops.splice(i,1)[0];s.movedToEnd=true;s.retry=false;state.stops.push(s);persist();render();toast('Zastávka presunutá na koniec')}
 function fillPosition(){const sel=document.getElementById('stopPosition');sel.innerHTML='<option value="end">Na koniec</option><option value="start">Na začiatok</option>';state.stops.forEach((s,i)=>{if(s.id!==editingId){const o=document.createElement('option');o.value='after:'+s.id;o.textContent='Za '+(i+1)+'. '+s.name;sel.appendChild(o)}})}
 function setKind(k){selectedKind=k;document.getElementById('kindDelivery').classList.toggle('active',k==='dorucenie');document.getElementById('kindPickup').classList.toggle('active',k==='zvoz')}
