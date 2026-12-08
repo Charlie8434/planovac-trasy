@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás v2.1.14</title>
+<title>Plánovač trás v2.1.15</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -199,7 +199,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.13</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.15</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -729,9 +729,22 @@ let routeEtaById={};
 let routeStopPointsById={};
 let routeTimingCurrentPoint=null;
 let routeTimingBusy=false;
+let routeReorderRecalcTimer=null;
+let routeRecalcQueuedAfterBusy=false;
 let routeProgressHideTimer=null;
 function setRouteTimingProgress(message,visible=true){const box=document.getElementById('routeTimingProgress');const label=document.getElementById('routeTimingProgressLabel');if(!box||!label)return;if(routeProgressHideTimer){clearTimeout(routeProgressHideTimer);routeProgressHideTimer=null;}label.textContent=message;box.hidden=!visible;}
 function finishRouteTimingProgress(message){setRouteTimingProgress(message,true);routeProgressHideTimer=setTimeout(()=>setRouteTimingProgress('',false),1600);}
+function scheduleRouteTimesAfterReorder(){
+ if(!routeTimingActive)return;
+ if(routeReorderRecalcTimer)clearTimeout(routeReorderRecalcTimer);
+ routeReorderRecalcTimer=setTimeout(()=>{
+  routeReorderRecalcTimer=null;
+  if(!routeTimingActive)return;
+  if(routeTimingBusy){routeRecalcQueuedAfterBusy=true;return;}
+  // Reuse the last known GPS point: reordering must not trigger another GPS prompt.
+  recalculateRouteTimes(false);
+ },350);
+}
 function selectedServiceMinutes(){const el=document.getElementById('stopServiceMinutes');return Math.max(0,Number(el&&el.value||0));}
 function formatClock(date){return date.toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit',hour12:false});}
 function getCurrentGps(){return new Promise((resolve,reject)=>{if(!navigator.geolocation){reject(new Error('Tento prehliadač nepodporuje GPS.'));return;}navigator.geolocation.getCurrentPosition(p=>resolve({lat:p.coords.latitude,lon:p.coords.longitude}),e=>reject(e),{enableHighAccuracy:true,timeout:15000,maximumAge:0});});}
@@ -770,7 +783,7 @@ async function recalculateRouteTimes(useFreshGps=true,alreadyBusy=false){
   }else if(pending.length){window.routeFinalEta=routeEtaById[pending[pending.length-1].id]||null;}
   render();refreshEtaDisplay();persist();finishRouteTimingProgress('Časy príchodov sú aktualizované.');
  }catch(e){let msg='Nepodarilo sa prepočítať časy.';if(e&&e.code===1)msg='Povoľ prístup k polohe v prehliadači.';else if(e&&e.code===2)msg='GPS poloha nie je dostupná.';else if(e&&e.code===3)msg='Zisťovanie GPS polohy vypršalo.';else if(e&&e.message)msg=e.message;toast(msg);}
- finally{routeTimingBusy=false;if(button){button.disabled=false;button.textContent='⏱️ Prepočítať časy príchodov';}}
+ finally{routeTimingBusy=false;if(button){button.disabled=false;button.textContent='⏱️ Prepočítať časy príchodov';}if(routeRecalcQueuedAfterBusy){routeRecalcQueuedAfterBusy=false;scheduleRouteTimesAfterReorder();}}
 }
 async function handleRouteTimingButton(){
  if(routeTimingBusy)return;
@@ -823,10 +836,10 @@ function render(){
  refreshEtaDisplay();
  renderPlanner();
 }
-function moveItem(from,to){const item=state.stops.splice(from,1)[0];state.stops.splice(to,0,item);persist();render()}
+function moveItem(from,to){if(from===to)return;const item=state.stops.splice(from,1)[0];state.stops.splice(to,0,item);persist();render();scheduleRouteTimesAfterReorder()}
 function updateStats(){const total=state.stops.length,remaining=state.stops.filter(s=>!s.done).length,remCod=state.stops.filter(s=>s.hasCod&&!s.done).length,doneCod=state.stops.filter(s=>s.hasCod&&s.done).length;document.getElementById('statStops').textContent=remaining+' / '+total;const codStat=document.getElementById('statCod');if(codStat)codStat.textContent=remCod+' / '+doneCod}
 function toggleDone(id){const s=state.stops.find(x=>x.id===id);if(s){s.done=!s.done;persist();render();if(routeTimingActive)recalculateRouteTimes(true)}}
-function moveToEnd(i){const s=state.stops.splice(i,1)[0];s.movedToEnd=true;s.retry=false;state.stops.push(s);persist();render();toast('Zastávka presunutá na koniec')}
+function moveToEnd(i){if(i<0||i>=state.stops.length||i===state.stops.length-1)return;const s=state.stops.splice(i,1)[0];s.movedToEnd=true;s.retry=false;state.stops.push(s);persist();render();scheduleRouteTimesAfterReorder();toast('Zastávka presunutá na koniec')}
 function fillPosition(){const sel=document.getElementById('stopPosition');sel.innerHTML='<option value="end">Na koniec</option><option value="start">Na začiatok</option>';state.stops.forEach((s,i)=>{if(s.id!==editingId){const o=document.createElement('option');o.value='after:'+s.id;o.textContent='Za '+(i+1)+'. '+s.name;sel.appendChild(o)}})}
 function setKind(k){selectedKind=k;document.getElementById('kindDelivery').classList.toggle('active',k==='dorucenie');document.getElementById('kindPickup').classList.toggle('active',k==='zvoz')}
 function setCod(v){selectedCod=v;document.getElementById('codYes').classList.toggle('active',v);document.getElementById('codNo').classList.toggle('active',!v)}
