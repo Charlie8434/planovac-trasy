@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás v2.1.7 TEST</title>
+<title>Plánovač trás v2.1.8</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -180,13 +180,14 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 
 
 .stop-eta{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:5px;padding:2px 8px;border-radius:6px;background:#dbeafe;color:#1d4ed8;font-size:15px;font-weight:900;letter-spacing:.2px;min-width:52px}.stop-card.is-final .stop-eta{background:#bbf7d0;color:#14532d}.planner-panel .secondary{background:#0f766e;color:#fff}
+.service-time-row{display:flex;align-items:center;gap:10px;margin:9px 0 2px;font-size:13px;font-weight:700;color:var(--text)}.service-time-row select{width:92px;min-width:92px;padding:8px 10px;margin-left:0}
 </style>
  <script src="ocr_packeta.js" defer></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.7</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.8</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -205,9 +206,9 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
   <div class="field" id="routeEndField" style="display:none"><label class="label" for="routeEnd">Konečná adresa (nepovinná)</label><input class="control" id="routeEnd" autocomplete="street-address" placeholder="Adresa, kde sa trasa skončí"></div>
  </div>
  <label class="planner-check"><input type="checkbox" id="routeReturn" checked> Táto adresa je zároveň konečnou zastávkou</label>
- <div class="field" style="margin-top:8px"><label class="label" for="stopServiceMinutes">Čas vybavenia jednej zastávky</label><select class="control" id="stopServiceMinutes"><option value="0">0 min</option><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="4">4 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div>
  <button class="submit" id="planRouteBtn" onclick="planRouteFoundation()" disabled>🧭 Zoradiť trasu</button>
- <button class="submit secondary" id="routeTimingBtn" onclick="routeTimingActive?recalculateRouteTimes(true):startRouteTiming()">⏱️ PREPOČÍTAŤ ČASY PRÍCHODOV</button>
+ <div class="service-time-row"><label for="stopServiceMinutes">Čas na zastávke</label><select class="control" id="stopServiceMinutes"><option value="0">0 min</option><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="4">4 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div>
+ <button class="submit secondary" id="routeTimingBtn" onclick="routeTimingActive?recalculateRouteTimes(true):startRouteTiming()" disabled>⏱️ ŠTART TRASY</button>
  <div id="plannerStatus" class="planner-status"></div>
 
 </section>
@@ -360,9 +361,10 @@ function renderPlanner(){
  btn.disabled=!state.stops.length;
  const timingBtn=document.getElementById('routeTimingBtn');
  if(timingBtn){
+  const routeReady=state.stops.length>0&&state.stops.every(stop=>!!routeStopPointsById[stop.id]);
   timingBtn.hidden=!state.stops.length;
-  timingBtn.disabled=!state.stops.length||routeTimingBusy;
-  timingBtn.textContent=routeTimingBusy?'⏳ PREPOČÍTAVAM…':'⏱️ PREPOČÍTAŤ ČASY PRÍCHODOV';
+  timingBtn.disabled=!routeReady||routeTimingBusy;
+  timingBtn.textContent=routeTimingBusy?'⏳ PREPOČÍTAVAM…':(routeTimingActive?'⏱️ PREPOČÍTAŤ ČASY PRÍCHODOV':'▶️ ŠTART TRASY');
  }
 }
 function plannerInputChanged(){const value=document.getElementById('routeStart').value.trim();if(value!=='Aktuálna poloha'&&value!=='📍 Aktuálna poloha'&&value!==String(state.origin||'')){state.origin=value;state.originCoords=null;}state.endAddress=document.getElementById('routeEnd').value;state.returnToDepot=document.getElementById('routeReturn').checked;persist();renderPlanner();renderFinalStop();}
@@ -648,7 +650,7 @@ async function planRouteFoundation(){
  }
  const routeKm=routeLengthKm(ordered,matrix,indexById,0);
  state.stops=ordered;routeStopPointsById={};located.forEach(x=>{routeStopPointsById[x.stop.id]=x.point;});state.stops.forEach(stop=>{delete stop.routeGroup;delete stop.routeIndex;});persist();render();renderPlanner();renderFinalStop();
- const timingBtn=document.getElementById('routeTimingBtn');if(timingBtn){timingBtn.hidden=false;timingBtn.textContent='ŠTART TRASY';}routeTimingActive=false;routeEtaById={};window.routeFinalEta=null;
+ routeTimingActive=false;routeEtaById={};window.routeFinalEta=null;renderPlanner();
  lastAlgoMatrix=matrix;lastAlgoStopIds=ordered.map(x=>x.id);lastAlgoStartPoint=startPoint;lastAlgoRoadDistances=road;lastAlgoIndexById=new Map(located.map((x,i)=>[x.stop.id,i+1]));
  const method=road?'cestné vzdialenosti OSRM':'približné vzdušné vzdialenosti (OSRM nedostupný)';
  const googleExact=located.filter(x=>x.point.source&&x.point.source.startsWith('Google')&&!x.point.approx).length;
