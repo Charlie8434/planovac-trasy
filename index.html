@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás v2.1.4 TEST – oprava geokódovania</title>
+<title>Plánovač trás v2.1.4 TEST</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -184,7 +184,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.4 TEST · oprava geokódovania</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.4 TEST</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -198,7 +198,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  </div>
 </header>
 <section class="planner-panel" aria-label="Plánovanie trasy">
- <div class="planner-title">🧭 Plánovanie trasy <span style="font-size:10px;color:var(--muted);font-weight:700">v2.1.3 TEST</span></div>
+ <div class="planner-title">🧭 Plánovanie trasy</div>
  <div class="planner-grid">
   <div class="field"><label class="label" for="routeStart">Východzia adresa / depo *</label><input class="control" id="routeStart" autocomplete="street-address" placeholder="Napr. depo TOPTRANS, Žilina"><button type="button" class="tab" style="width:100%;margin-top:6px" onclick="useCurrentLocation(event)">📍 Použiť aktuálnu polohu</button><button type="button" class="tab" style="width:100%;margin-top:6px" onclick="openOriginMap()">🗺️ Skontrolovať / vybrať na mape</button></div>
   <div class="field" id="routeEndField" style="display:none"><label class="label" for="routeEnd">Konečná adresa (nepovinná)</label><input class="control" id="routeEnd" autocomplete="street-address" placeholder="Adresa, kde sa trasa skončí"></div>
@@ -594,7 +594,7 @@ async function planRouteFoundation(){
  const button=document.getElementById('planRouteBtn');if(button){button.disabled=true;button.textContent='⏳ Vyhľadávam adresy…';}
  let startPoint=state.originCoords||null;
  if(!startPoint){try{startPoint=await resolveRouteAddressPoint(state.origin)}catch(e){startPoint=null;}}
- if(!startPoint||!Number.isFinite(startPoint.lat)||!Number.isFinite(startPoint.lon)){if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu (TEST)';}alert('Nepodarilo sa automaticky určiť súradnice štartu. Skontroluj adresu alebo vyber bod na mape.');return;}
+ if(!startPoint||!Number.isFinite(startPoint.lat)||!Number.isFinite(startPoint.lon)){if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}alert('Nepodarilo sa automaticky určiť súradnice štartu. Skontroluj adresu alebo vyber bod na mape.');return;}
  const originalStops=state.stops.slice();
  routeGeocoderFailures=0;routeGeocoderNoResults=0;
  let geocodeIndex=0;
@@ -605,7 +605,7 @@ async function planRouteFoundation(){
  });
  lastRouteGeocodeDiagnostics=located.map(x=>({name:x.stop.name,address:x.stop.address,point:x.point?{lat:x.point.lat,lon:x.point.lon,source:x.point.source||'register',quality:x.point.quality||'',locationType:x.point.locationType||'',approx:!!x.point.approx,formattedAddress:x.point.formattedAddress||'',partialMatch:!!x.point.partialMatch}:null}));
  const unlocated=located.filter(x=>!x.point||!Number.isFinite(x.point.lat)||!Number.isFinite(x.point.lon));
- if(unlocated.length){if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu (TEST)';}alert('Automaticky sa nepodarilo nájsť polohu '+unlocated.length+' zastávok:\n'+unlocated.slice(0,8).map(x=>'• '+x.stop.name+' — '+x.stop.address).join('\n')+'\n\nTieto neúplné adresy si môžeš potvrdiť cez skener a opraviť v zozname. Ostatné zastávky sa automaticky vyhľadali.');return;}
+ if(unlocated.length){if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}alert('Automaticky sa nepodarilo nájsť polohu '+unlocated.length+' zastávok:\n'+unlocated.slice(0,8).map(x=>'• '+x.stop.name+' — '+x.stop.address).join('\n')+'\n\nTieto neúplné adresy si môžeš potvrdiť cez skener a opraviť v zozname. Ostatné zastávky sa automaticky vyhľadali.');return;}
  if(button)button.textContent='⏳ Vypočítavam cestné vzdialenosti…';
  let road=true,matrix=null;
  try{
@@ -649,7 +649,7 @@ async function planRouteFoundation(){
  const approximateStops=located.filter(x=>x.point.approx||x.point.source==='záložný register');
  if(approximateStops.length){const preview=approximateStops.slice(0,12).map(x=>'• '+x.stop.name+' — '+x.stop.address+' ('+(x.point.quality||x.point.source||'približná poloha')+')').join('\n');alert('Trasa zoradená. Pozor: '+approximateStops.length+' zastávok má približnú polohu alebo bola určená zo záložného registra. Ak je adresa neúplná, potvrď ju cez skener pred jazdou.\n\n'+preview+(approximateStops.length>12?'\n…':'')+'\n\nPresné Google body: '+googleExact+'; približné Google body: '+googleApprox+'; záložný register: '+localFallback+'.');}
  toast('Testovacie radenie dokončené · '+routeKm.toFixed(1)+' km');
- if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu (TEST)';}
+ if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}
 }
 function openGeocodeDiagnostics(){
  const content=document.getElementById('geocodeDiagnosticsContent');
@@ -669,7 +669,7 @@ function render(){
  state.stops.forEach((s,i)=>{
   const card=document.createElement('article');card.className='stop-card'+(s.hasCod?' has-cod':'')+(s.type==='zvoz'?' is-zvoz':'')+(s.done?' done':'');card.dataset.index=i;card.draggable=false;
   card.innerHTML=`<div class="drag-col"><span class="drag-grip" draggable="true" aria-label="Uchopiť a presunúť zastávku" title="Uchopiť a presunúť">☰</span><span class="stop-num">${i+1}.</span></div>
-   <div class="info-col" onclick="editStop('${s.id}')"><div class="top-row">${s.type==='zvoz'?'<span class="badge badge-zvoz">ZVOZ</span>':''}${s.movedToEnd?'<span class="badge badge-moved">PRESUNUTÉ</span>':(s.retry?'<span class="badge badge-retry">OPAK.</span>':'')}<span class="stop-name">${esc(s.name)}</span>${s.hasCod?'<span class="badge badge-cod">DOBIERKA</span>':''}</div><div class="bottom-row"><span class="stop-address">${esc(s.address)}</span></div></div>
+   <div class="info-col" onclick="editStop('${s.id}')"><div class="top-row">${s.type==='zvoz'?'<span class="badge badge-zvoz">ZVOZ</span>':''}${s.movedToEnd?'<span class="badge badge-moved">PRESUNUTÉ</span>':(s.retry?'<span class="badge badge-retry">OPAK.</span>':'')}<span class="stop-name">${esc(s.name)}</span></div><div class="bottom-row"><span class="stop-address">${esc(s.address)}</span></div></div>
    <div class="actions"><button class="btn-action btn-end" title="Presunúť na koniec" onclick="moveToEnd(${i})">⤵</button><button class="btn-action btn-done" title="Vybavené / vrátiť" onclick="toggleDone('${s.id}')">${s.done?'↩':'✓'}</button><a class="btn-action btn-maps" href="${mapsUrl(i)}" target="_blank" rel="noopener" title="Navigovať podľa adresy">Adresa</a><a class="btn-action btn-maps-name" href="${mapsNameUrl(i)}" target="_blank" rel="noopener" title="Vyhľadať názov zastávky aj adresu">Názov</a></div>`;
   handleNativeDrag(card.querySelector('.drag-grip'),card,i);
   
