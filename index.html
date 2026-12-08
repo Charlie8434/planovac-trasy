@@ -27,7 +27,7 @@ button,input,textarea,select{font:inherit}
 .planner-grid{display:grid;grid-template-columns:1fr;gap:8px}
 .planner-check{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:750;padding:5px 0}
 .planner-check input{width:20px;height:20px;accent-color:var(--primary)}
-.planner-status{font-size:12px;line-height:1.45;color:var(--muted);margin-top:8px}
+.planner-status{display:none !important;font-size:12px;line-height:1.45;color:var(--muted);margin-top:8px}
 .planner-panel .submit{margin-top:9px}
 @media(min-width:650px){.planner-grid{grid-template-columns:1fr 1fr}}
 
@@ -205,7 +205,6 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  </div>
  <label class="planner-check"><input type="checkbox" id="routeReturn" checked> Táto adresa je zároveň konečnou zastávkou</label>
  <button class="submit" id="planRouteBtn" onclick="planRouteFoundation()" disabled>🧭 Zoradiť trasu</button>
- <p class="note">Skúšobný algoritmus: prvá zastávka je najbližšia od štartu. Potom sa z poslednej zaradenej zastávky vyberú 4 najbližšie a porovná sa ich 24 poradí. Návrat do depa sa do výpočtu nezapočítava.</p>
  <div id="plannerStatus" class="planner-status"></div>
 
 </section>
@@ -670,7 +669,7 @@ function render(){
  state.stops.forEach((s,i)=>{
   const card=document.createElement('article');card.className='stop-card'+(s.hasCod?' has-cod':'')+(s.type==='zvoz'?' is-zvoz':'')+(s.done?' done':'');card.dataset.index=i;card.draggable=false;
   card.innerHTML=`<div class="drag-col"><span class="drag-grip" draggable="true" aria-label="Uchopiť a presunúť zastávku" title="Uchopiť a presunúť">☰</span><span class="stop-num">${i+1}.</span></div>
-   <div class="info-col" onclick="editStop('${s.id}')"><div class="top-row">${s.type==='zvoz'?'<span class="badge badge-zvoz">ZVOZ</span>':''}${s.movedToEnd?'<span class="badge badge-moved">PRESUNUTÉ</span>':(s.retry?'<span class="badge badge-retry">OPAK.</span>':'')}<span class="stop-name">${esc(s.name)}</span>${s.packages?'<span class="badge badge-pkg">'+esc(s.packages)+'</span>':''}${s.hasCod?'<span class="badge badge-cod">DOBIERKA</span>':''}</div><div class="bottom-row"><span class="stop-address">${esc(s.address)}</span></div></div>
+   <div class="info-col" onclick="editStop('${s.id}')"><div class="top-row">${s.type==='zvoz'?'<span class="badge badge-zvoz">ZVOZ</span>':''}${s.movedToEnd?'<span class="badge badge-moved">PRESUNUTÉ</span>':(s.retry?'<span class="badge badge-retry">OPAK.</span>':'')}<span class="stop-name">${esc(s.name)}</span>${s.hasCod?'<span class="badge badge-cod">DOBIERKA</span>':''}</div><div class="bottom-row"><span class="stop-address">${esc(s.address)}</span></div></div>
    <div class="actions"><button class="btn-action btn-end" title="Presunúť na koniec" onclick="moveToEnd(${i})">⤵</button><button class="btn-action btn-done" title="Vybavené / vrátiť" onclick="toggleDone('${s.id}')">${s.done?'↩':'✓'}</button><a class="btn-action btn-maps" href="${mapsUrl(i)}" target="_blank" rel="noopener" title="Navigovať podľa adresy">Adresa</a><a class="btn-action btn-maps-name" href="${mapsNameUrl(i)}" target="_blank" rel="noopener" title="Vyhľadať názov zastávky aj adresu">Názov</a></div>`;
   handleNativeDrag(card.querySelector('.drag-grip'),card,i);
   
