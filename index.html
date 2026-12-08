@@ -208,7 +208,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  <label class="planner-check"><input type="checkbox" id="routeReturn" checked> Táto adresa je zároveň konečnou zastávkou</label>
  <button class="submit" id="planRouteBtn" onclick="planRouteFoundation()" disabled>🧭 Zoradiť trasu</button>
  <div class="service-time-row"><label for="stopServiceMinutes">Čas na zastávke</label><select class="control" id="stopServiceMinutes"><option value="0">0 min</option><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="4">4 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div>
- <button class="submit secondary" id="routeTimingBtn" onclick="routeTimingActive?recalculateRouteTimes(true):startRouteTiming()" disabled>⏱️ ŠTART TRASY</button>
+ <button class="submit secondary" id="routeTimingBtn" onclick="handleRouteTimingButton()" disabled>⏱️ ŠTART TRASY</button>
  <div id="plannerStatus" class="planner-status"></div>
 
 </section>
@@ -361,9 +361,8 @@ function renderPlanner(){
  btn.disabled=!state.stops.length;
  const timingBtn=document.getElementById('routeTimingBtn');
  if(timingBtn){
-  const routeReady=state.stops.length>0&&state.stops.every(stop=>!!routeStopPointsById[stop.id]);
   timingBtn.hidden=!state.stops.length;
-  timingBtn.disabled=!routeReady||routeTimingBusy;
+  timingBtn.disabled=!state.stops.length||routeTimingBusy;
   timingBtn.textContent=routeTimingBusy?'⏳ PREPOČÍTAVAM…':(routeTimingActive?'⏱️ PREPOČÍTAŤ ČASY PRÍCHODOV':'▶️ ŠTART TRASY');
  }
 }
@@ -716,10 +715,28 @@ async function recalculateRouteTimes(useFreshGps=true){
  }catch(e){let msg='Nepodarilo sa prepočítať časy.';if(e&&e.code===1)msg='Povoľ prístup k polohe v prehliadači.';else if(e&&e.code===2)msg='GPS poloha nie je dostupná.';else if(e&&e.code===3)msg='Zisťovanie GPS polohy vypršalo.';else if(e&&e.message)msg=e.message;toast(msg);}
  finally{routeTimingBusy=false;if(button){button.disabled=false;button.textContent='⏱️ PREPOČÍTAŤ ČASY PRÍCHODOV';}}
 }
+async function handleRouteTimingButton(){
+ if(routeTimingBusy)return;
+ if(routeTimingActive){await recalculateRouteTimes(true);return;}
+ await startRouteTiming();
+}
 async function startRouteTiming(){
- if(!state.stops.length){toast('Najprv priprav trasu.');return;}
- try{routeTimingCurrentPoint=await getCurrentGps();routeTimingActive=true;const btn=document.getElementById('routeTimingBtn');if(btn){btn.hidden=false;btn.textContent='⏱️ PREPOČÍTAŤ ČASY PRÍCHODOV';}await recalculateRouteTimes(false);toast('Časy príchodu vypočítané');}
- catch(e){if(e&&e.code===1)alert('Povoľ prístup k polohe v prehliadači.');else if(e&&e.code===2)alert('GPS poloha nie je dostupná.');else if(e&&e.code===3)alert('Zisťovanie GPS polohy vypršalo.');else alert(e.message||'Nepodarilo sa spustiť trasu.');}
+ if(!state.stops.length){toast('Najprv načítaj zastávky.');return;}
+ const missing=state.stops.filter(stop=>!stop.done&&(!routeStopPointsById[stop.id]||!Number.isFinite(Number(routeStopPointsById[stop.id].lat))||!Number.isFinite(Number(routeStopPointsById[stop.id].lon))));
+ if(missing.length){toast('Najprv stlač „Zoradiť trasu“, aby sa načítali polohy zastávok.');return;}
+ try{
+  routeTimingCurrentPoint=await getCurrentGps();
+  routeTimingActive=true;
+  const btn=document.getElementById('routeTimingBtn');
+  if(btn){btn.hidden=false;btn.textContent='⏱️ PREPOČÍTAŤ ČASY PRÍCHODOV';}
+  await recalculateRouteTimes(false);
+ }catch(e){
+  routeTimingActive=false;
+  if(e&&e.code===1)alert('Povoľ prístup k polohe v prehliadači.');
+  else if(e&&e.code===2)alert('GPS poloha nie je dostupná.');
+  else if(e&&e.code===3)alert('Zisťovanie GPS polohy vypršalo.');
+  else alert(e.message||'Nepodarilo sa spustiť trasu.');
+ }finally{renderPlanner();}
 }
 function render(){
  const root=document.getElementById('routeList');root.innerHTML='';
