@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="application-name" content="Plánovač trás">
-<title>Plánovač trás v2.1.15</title>
+<title>Plánovač trás v2.1.16</title>
 <style>
 :root{--bg:#f1f5f9;--card:#fff;--done:#e2e8f0;--text:#0f172a;--muted:#475569;--border:#cbd5e1;--primary:#2563eb;--success:#16a34a;--warning:#d97706;--warningbg:#fef3c7;--danger:#dc2626;--purple:#6366f1;--header:#0f172a;--headertext:#f8fafc}
 [data-theme=dark]{--bg:#0b1120;--card:#1e293b;--done:#0f172a;--text:#f8fafc;--muted:#94a3b8;--border:#334155;--primary:#3b82f6;--success:#22c55e;--warning:#fbbf24;--warningbg:#451a03;--danger:#ef4444;--header:#020617;--headertext:#f8fafc}
@@ -199,7 +199,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.15</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.1.16</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -646,14 +646,37 @@ document.addEventListener('keydown',event=>{
 async function planRouteFoundation(){
  if(!state.stops.length){toast('Najprv načítaj zastávky');return;}
  const enteredOrigin=document.getElementById('routeStart').value.trim();
- if(enteredOrigin==='Aktuálna poloha'&&state.originCoords){state.origin='Aktuálna poloha';}
+ const isLiveOrigin=enteredOrigin==='Aktuálna poloha'||enteredOrigin==='📍 Aktuálna poloha';
+ if(isLiveOrigin){state.origin='Aktuálna poloha';}
  else if(state.originCoords&&enteredOrigin===String(state.origin||'')){state.origin=cleanAddress(enteredOrigin);}
  else{state.origin=cleanAddress(enteredOrigin);state.originCoords=null;}
  if(!state.origin){alert('Nie je zadaná počiatočná adresa. Zadaj adresu/depo alebo použi aktuálnu polohu.');return;}
  if(state.routeSortedOnce){const confirmed=await showResortConfirmation();if(!confirmed)return;}
- const button=document.getElementById('planRouteBtn');if(button){button.disabled=true;button.textContent='⏳ Vyhľadávam adresy…';}
- let startPoint=state.originCoords||null;
- if(!startPoint){try{startPoint=await resolveRouteAddressPoint(state.origin)}catch(e){startPoint=null;}}
+ const button=document.getElementById('planRouteBtn');if(button){button.disabled=true;button.textContent=isLiveOrigin?'⏳ Zisťujem aktuálnu polohu…':'⏳ Vyhľadávam adresy…';}
+ let startPoint=null;
+ if(isLiveOrigin){
+  // „Aktuálna poloha“ is a live origin, never a permanent coordinate cached from a previous day/device.
+  // Refresh it on every route sort/re-sort so stale home/depot coordinates cannot be reused.
+  try{
+   const freshOrigin=await getCurrentGps();
+   startPoint={lat:Number(freshOrigin.lat),lon:Number(freshOrigin.lon)};
+   if(!Number.isFinite(startPoint.lat)||!Number.isFinite(startPoint.lon))throw new Error('GPS poloha nie je platná.');
+   state.origin='Aktuálna poloha';state.originCoords=startPoint;
+   const originInput=document.getElementById('routeStart');if(originInput)originInput.value='Aktuálna poloha';
+   persist();renderFinalStop();
+  }catch(e){
+   if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}
+   let message='Nepodarilo sa načítať aktuálnu polohu.';
+   if(e&&e.code===1)message='Povoľ aplikácii prístup k polohe v prehliadači.';
+   else if(e&&e.code===2)message='Aktuálna GPS poloha nie je dostupná.';
+   else if(e&&e.code===3)message='Zisťovanie aktuálnej polohy vypršalo. Skús to znova.';
+   else if(e&&e.message)message=e.message;
+   alert(message);return;
+  }
+ }else{
+  startPoint=state.originCoords||null;
+  if(!startPoint){try{startPoint=await resolveRouteAddressPoint(state.origin)}catch(e){startPoint=null;}}
+ }
  if(!startPoint||!Number.isFinite(startPoint.lat)||!Number.isFinite(startPoint.lon)){if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}alert('Nepodarilo sa automaticky určiť súradnice štartu. Skontroluj adresu alebo vyber bod na mape.');return;}
  const originalStops=state.stops.slice();
  routeGeocoderFailures=0;routeGeocoderNoResults=0;
