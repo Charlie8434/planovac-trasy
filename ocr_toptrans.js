@@ -189,14 +189,14 @@ function parseToptransOCRPage(raw){
   return false;
  };
  const isAddress=s=>!startRe.test(s)&&/(?:doln[yý]\s*k[uú]b[ií]n|turany|veli[cč]n[aá]|va[nň]ovsk[aá]|aleja|slobody|ul(?:ica)?\.?\s|n[aá]m(?:estie)?\.?\s|cesta|are[aá]l|pd\s|priemyseln|obec|oravsk[aá]\s+poruba|p[aá]rnica|z[aá]zriv[aá]|v[yý]sn[yý]\s*k[uú]b[ií]n|(?:^|[\s,])[0-9]{1,5}(?:\/[0-9]+)?\b)/i.test(s);
- const startRe=/^(.*?)\s+\d+\s*\/\s*\d+\s*\/\s*\d+\s*$/;
+ const startRe=/^(.*?)\s*[\[\(]?\s*\d+\s*\/\s*\d+(?:\s*\/\s*\d+)?\s*[\]\)]?\s*$/;
  const starts=[];
  const usedIndexes=new Set();
  // Strong starts: customer row with the scanner's parcel summary x/y/z.
  for(let i=0;i<lines.length;i++){
   const m=startRe.exec(lines[i]);
   if(!m)continue;
-  const candidate=cleanOCRLine(m[1].replace(/^[«‹<c]+/i,'').replace(/[»›>]+$/,'').trim());
+  const candidate=cleanOCRLine(m[1].replace(/^[«‹<c]+/i,'').replace(/[»›>]+$/,'').replace(/[\/\s]+$/,'').trim());
   if(candidate.length>=3&&!isNoise(candidate)&&!isCorruptCustomerName(candidate)&&!isAddress(candidate)&&!/^(?:zoradiť|počet|dobierky|na ceste)/i.test(candidate)){
    starts.push({index:i,name:candidate,strong:true});usedIndexes.add(i);
   }
@@ -277,7 +277,7 @@ function parseToptransOCRPage(raw){
   if(!address)continue;
   const beforeAddress=content.slice(0,addrIdx);
   const isLowerNameContinuation=s=>!!s&&s===s.toLocaleLowerCase('sk')&&!s.includes(',')&&!isPL(s)&&!isCOD(s)&&!isAddress(s)&&s.length<65;
-  let name=cleanOCRLine(cur.name.replace(/\s+\d+\s*\/\s*\d+\s*\/\s*\d+\s*$/,'').replace(/\s+/g,' ').trim());
+  let name=cleanOCRLine(cur.name.replace(/\s*[\[\(]?\s*\d+\s*\/\s*\d+(?:\s*\/\s*\d+)?\s*[\]\)]?\s*$/,'').replace(/\s+/g,' ').trim());
   if(cur.strong){
    let continuationCount=0;
    for(const s of block){
@@ -298,7 +298,7 @@ function parseToptransOCRPage(raw){
   if(/\b\d{1,2}\.\s*\d{1,2}\.\s*\d{4}\b/.test(address)
      || /^\s*\d+\s*\/\s*\d+\s*\/\s*\d+\b/.test(address)
      || /(?:vytvoren[aá]|created|\bso\b\s*$)/i.test(address))continue;
-  const key=(name+'|'+address).toLocaleLowerCase('sk').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+  const key=(name+'|'+address).toLocaleLowerCase('sk').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
   if(seen.has(key))continue;seen.add(key);
   const packageLine=block.find(isPL)||'';
   rows.push({id:uid(),name,address,packages:plValue(packageLine),hasCod:!!cod,type:'dorucenie',done:false,retry:false,contact});
@@ -332,12 +332,12 @@ async function recognize(files, options){
    const prepared=preprocessOCRImage(img);
    const result=await worker.recognize(prepared);
    const lines=(result.data.lines||[]).map(l=>({text:cleanOCRLine(l.text),y:l.bbox?l.bbox.y0:0})).filter(l=>l.text).sort((a,b)=>a.y-b.y);
-   all.push('### STRANA '+(i+1)+' ###\\n'+lines.map(l=>l.text).join('\\n'));
+   all.push('### STRANA '+(i+1)+' ###\n'+lines.map(l=>l.text).join('\n'));
   }
  }finally{
   await worker.terminate();
  }
- return {text:all.join('\\n\\n'),rows:parseToptransOCR(all.join('\\n\\n'))};
+ return {text:all.join('\n\n'),rows:parseToptransOCR(all.join('\n\n'))};
 }
 global.ToptransOCR={
  recognize:recognize,
