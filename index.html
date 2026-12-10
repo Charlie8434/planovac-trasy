@@ -199,13 +199,12 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 .resort-confirm-actions button{margin:0;min-height:46px}
 
 </style>
- <!-- OCR 1.0 – samostatné moduly v priečinku planovac_trasy_ocr_1.0/OCR -->
- <script src="planovac_trasy_ocr_1.0/OCR/ocr_engine.js" defer></script>
- <script src="planovac_trasy_ocr_1.0/OCR/ocr_parser.js" defer></script>
- <script src="planovac_trasy_ocr_1.0/OCR/sources/ocr_toptrans.js" defer></script>
- <script src="planovac_trasy_ocr_1.0/OCR/sources/ocr_packeta.js" defer></script>
- <script src="planovac_trasy_ocr_1.0/OCR/sources/ocr_generic.js" defer></script>
- <script src="planovac_trasy_ocr_1.0/OCR/ocr_pipeline.js" defer></script>
+ <script src="OCR/ocr_engine.js" defer></script>
+<script src="OCR/ocr_parser.js" defer></script>
+<script src="OCR/sources/ocr_toptrans.js" defer></script>
+<script src="OCR/sources/ocr_packeta.js" defer></script>
+<script src="OCR/sources/ocr_generic.js" defer></script>
+<script src="OCR/ocr_pipeline.js" defer></script>
 </head>
 <body>
 <header class="header">
@@ -307,7 +306,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
    <input type="file" id="photoInput" accept="image/*" multiple style="display:none">
   </div>
   <div class="field"><label class="label">Nahraté fotografie</label><div id="photoFilesLabel" class="note">Zatiaľ nie sú nahraté žiadne fotografie.</div></div>
-  <p class="note">Fotografie sa pridávajú postupne — každá fotografia je samostatný OCR vstup a údaje sa medzi fotkami nespájajú. Importujú sa len zastávky s kompletným názvom a adresou na tej istej fotke. Pri názvoch firiem typu „ZAMA Welding s. r. o.“ sa tolerujú medzery medzi skratkou právnej formy; úplný záznam sa tak nestratí ako chybný názov. OCR importuje iba meno alebo názov zákazníka a adresu. Počty balíkov, dobierky, telefónne čísla a identifikátory zásielok sa do plánovača neprenášajú. Výsledok vždy skontroluj.</p>
+  <p class="note">Fotografie sa pridávajú postupne — každá fotografia je samostatný OCR vstup a údaje sa medzi fotkami nespájajú. Importujú sa len zastávky s kompletným názvom a adresou na tej istej fotke. Pri názvoch firiem typu „ZAMA Welding s. r. o.“ sa tolerujú medzery medzi skratkou právnej formy; úplný záznam sa tak nestratí ako chybný názov. OCR číta aj Počet PL / Dobierky; výsledok vždy skontroluj.</p>
   <button class="submit" onclick="runOCR()">🔎 Načítať zastávky</button>
   <div id="ocrStatus" class="note"></div>
   <div class="field"><label class="label">Rozpoznaný text – môžeš ho opraviť</label><textarea class="control" id="ocrText" placeholder="Tu sa zobrazí rozpoznaný text..."></textarea></div>
@@ -928,7 +927,6 @@ function confirmImport(){document.querySelectorAll('#reviewList [data-field]').f
 // the picker closes; the data URL is stable for the whole OCR session.
 let selectedPhotoFiles=[];
 let detectedOCRSource="toptrans";
-let lastOCRRows=[];
 // v0.1.33: camera preview inside app. Use native camera stream at its full
 // available resolution and request continuous autofocus where supported.
 let liveCameraStream=null,liveCameraFacing='environment';
@@ -1019,47 +1017,60 @@ async function runOCR(){
  const files=selectedPhotoFiles.slice();
  if(!files.length){alert('Najprv odfoť alebo vyber fotografie skenera.');return}
  const status=document.getElementById('ocrStatus');
- status.textContent='Načítavam OCR 1.0 a jazykové súbory…';
- lastOCRRows=[];
+ status.textContent='Načítavam OCR knižnicu a jazykové súbory…';
  try{
-  if(!window.PlannerOCR||typeof window.PlannerOCR.recognize!=='function')
-   throw new Error('OCR pipeline 1.0 nie je načítaný. Skontroluj priečinok planovac_trasy_ocr_1.0/OCR.');
-  const progress=m=>{if(m&&m.status)status.textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')};
-  // Prvý priechod TOPTRANS slúži aj na rozpoznanie typu skenera.
-  const first=await window.PlannerOCR.recognize(files,{source:'TOPTRANS',onProgress:progress});
-  const firstPassText=first.text||'';
+  if(!window.ToptransOCR||typeof window.ToptransOCR.recognize!=='function')
+   throw new Error('TOPTRANS OCR modul nie je načítaný. Skontroluj ocr_toptrans.js.');
+  const result=await window.ToptransOCR.recognize(files,{onProgress:m=>{
+   if(m&&m.status)status.textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'');
+  }});
+  const firstPassText=result.text||'';
   const packetScore=(firstPassText.match(/\bz\s*[-–—]?\s*box\b/gi)||[]).length;
   const packetHeader=/\bpacketa\b|\bexped[ií]cia\b|\bodberne\s+miesto\b/i.test(firstPassText);
   detectedOCRSource=(packetScore>=1||packetHeader)?'packeta':'toptrans';
-  let result=first;
   if(detectedOCRSource==='packeta'){
+   if(!window.PacketaOCR||typeof window.PacketaOCR.recognize!=='function')
+    throw new Error('Packeta OCR modul sa nenačítal. Skontroluj ocr_packeta.js.');
    status.textContent='Rozpoznaná Packeta. Spúšťam špecializované OCR Z-BOXov…';
-   result=await window.PlannerOCR.recognize(files,{source:'PACKETA',onProgress:progress});
+   const packetResult=await window.PacketaOCR.recognize(files,{onProgress:m=>{
+    if(m&&m.status)status.textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'');
+   }});
+   document.getElementById('ocrText').value=packetResult.text||firstPassText;
+   status.textContent='Rozpoznaná PACKETA. Nájdených '+(packetResult.rows||[]).length+' Z-BOXov. Skontroluj text a potom zobraz zastávky na kontrolu.';
+  }else{
+   document.getElementById('ocrText').value=firstPassText;
+   status.textContent='Rozpoznaný TOPTRANS. OCR dokončené. Skontroluj riadky a zobraz zastávky na kontrolu.';
   }
-  document.getElementById('ocrText').value=result.text||firstPassText;
-  lastOCRRows=Array.isArray(result.rows)?result.rows:[];
-  status.textContent=(detectedOCRSource==='packeta'?'Rozpoznaná PACKETA. ':'Rozpoznaný TOPTRANS. ')+
-   'OCR dokončené. Nájdených '+lastOCRRows.length+' kandidátov. Skontroluj text a zobraz zastávky na kontrolu.';
  }catch(e){
   console.error('OCR chyba:',e);
   const msg=String(e&&e.message||e);
   if(/fetch|network|load|failed|wasm|traineddata|worker/i.test(msg))
-   status.textContent='OCR sa nepodarilo načítať potrebné súbory (knižnica/worker/jazyk). Skontroluj internet a cesty k OCR súborom. Detail: '+msg;
+   status.textContent='OCR sa nepodarilo načítať potrebné súbory (knižnica/worker/jazyk). Skontroluj internet, prípadne otvor HTML v Chrome a skús znova. Detail: '+msg;
   else status.textContent='OCR chyba: '+msg;
  }
 }
 function sanitizeOCRRows(rows, source){
- // Do plánovača prenášame iba názov a adresu; logistické údaje ostávajú v skeneri.
+ // OCR odovzdá aplikácii iba meno/názov a adresu. Žiadny kontakt,
+ // počet balíkov, dobierka ani identifikátor zo skenera sa nepreberá.
  return (Array.isArray(rows)?rows:[]).map(row=>({
-  id:uid(),name:String(row&&row.name||'').replace(/\s+/g,' ').trim(),
+  id:uid(),
+  name:String(row&&row.name||'').replace(/\s+/g,' ').trim(),
   address:String(row&&row.address||'').replace(/\s+/g,' ').trim(),
+  addressStatus:row&&row.addressStatus==='ok'?'ok':'check',
   packages:'',hasCod:null,type:'dorucenie',done:false,retry:false,
-  addressCheck:!!(row&&row.addressStatus!=='ok'),source:source
+  source:source
  })).filter(row=>row.name||row.address);
 }
 function useToptransOCR(){
- if(!lastOCRRows.length){alert('OCR zatiaľ nenašlo žiadne záznamy. Skontroluj rozpoznaný text alebo skús fotografie znova.');return}
- reviewRows(sanitizeOCRRows(lastOCRRows,detectedOCRSource));
+ const recognized=document.getElementById('ocrText').value;
+ if(detectedOCRSource==='packeta'){
+  if(!window.PacketaOCR){alert('Packeta OCR modul nie je načítaný.');return}
+  reviewRows(sanitizeOCRRows(typeof window.PacketaOCR.parseRecords==='function'?window.PacketaOCR.parseRecords(recognized):window.PacketaOCR.parse(recognized),'packeta'));return;
+ }
+ if(!window.ToptransOCR){alert('TOPTRANS OCR modul nie je načítaný.');return}
+ // Špecializovaný TOPTRANS parser zostáva autoritatívny, kým univerzálny
+ // parser neprejde testami na reálnych fotografiách.
+ reviewRows(sanitizeOCRRows(typeof window.ToptransOCR.parseRecords==='function'?window.ToptransOCR.parseRecords(recognized):window.ToptransOCR.parse(recognized),'toptrans'));
 }
 function registryEditDistance(a,b){
  a=String(a||'');b=String(b||'');if(Math.abs(a.length-b.length)>1)return 2;
