@@ -207,7 +207,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.2.2</small></div>
+  <div class="app-title">🚚 Plánovač trás <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.2.3</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -284,7 +284,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  <div class="modal-header"><span class="modal-title">Import zastávok</span><button class="close" onclick="closeModal('importModal')">×</button></div>
  <div class="tabs"><button class="tab active" id="tabText" onclick="showImportTab('text')">Textový zoznam</button><button class="tab" id="tabPhoto" onclick="showImportTab('photo')">FOTO</button></div>
  <section id="importTextPane">
-  <div class="field"><label class="label">Vlož text zo skenera alebo rozvozového listu</label><textarea class="control" id="importText" placeholder="Názov | Adresa | Dobierka ÁNO/NIE | Počet balíkov&#10;Firma ABC | Dolný Kubín, Hlavná 12 | ÁNO | 2 balíky"></textarea></div>
+  <div class="field"><label class="label">Vlož text zo skenera alebo rozvozového listu</label><textarea class="control" id="importText" placeholder="Názov / Adresa&#10;Firma ABC / Dolný Kubín, Hlavná 12"></textarea></div>
   <div class="choice"><button id="modeReplace" class="active" onclick="setImportMode('replace')">Nahradiť trasu</button><button id="modeAppend" onclick="setImportMode('append')">Pridať na koniec</button></div>
   <p class="note">Importované údaje sa najprv zobrazia na kontrolu. Skontroluj názvy a adresy pred uložením.</p>
   <button type="button" class="submit" onclick="prepareImport()">Skontrolovať import</button>
@@ -898,24 +898,28 @@ function openImport(){document.getElementById('importText').value='';document.ge
 function showImportTab(t){document.getElementById('importTextPane').classList.toggle('hidden',t!=='text');document.getElementById('importPhotoPane').classList.toggle('hidden',t!=='photo');document.getElementById('tabText').classList.toggle('active',t==='text');document.getElementById('tabPhoto').classList.toggle('active',t==='photo')}
 function setImportMode(m){importMode=m;document.getElementById('modeReplace').classList.toggle('active',m==='replace');document.getElementById('modeAppend').classList.toggle('active',m==='append')}
 function parseImport(raw){const rows=[];raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach((line,ix)=>{
- let s=line.replace(/^\s*(?:\d+[\.\)\-:]|[-•])\s*/,'').trim();if(!s)return;
+ let s=line.replace(/^\s*(?:\d+[\.)\-:]|[-•])\s*/,'').trim();if(!s)return;
  const isPickup=/\bzvoz\b/i.test(s)||/^\s*(?:pickup|zvoz)\s*[:\-]/i.test(s);s=s.replace(/^\s*(?:zvoz|pickup)\s*[:\-]?\s*/i,'');
- let parts=s.split(/\s*\|\s*|\t+|\s*;\s*/);let name='',address='',packages='',hasCod=false;
- if(parts.length>=2){name=parts[0].trim();address=parts[1].trim();const extra=parts.slice(2).join(' ');const codMatch=/(?:dobierka|dob\.|cod)\s*[:\-]?\s*(áno|ano|nie)\b/i.exec(extra);hasCod=!!codMatch&&!/^nie$/i.test(codMatch[1]);const p=(name+' '+extra).match(/\(?\b\d+\s*(?:ks|bal[íi]k(?:y|ov)?|palet(?:a|y)?|kart[oó]n(?:y|ov)?|kus(?:y|ov)?)\b\)?/i);if(p){packages=p[0].replace(/[()]/g,'').trim();name=name.replace(p[0],'').trim()}}
- else{
-  const cod=/(?:dobierka|dob\.|cod)\s*[:\-]?\s*(áno|ano|nie)\b/i.exec(s);if(cod){hasCod=!/^nie$/i.test(cod[1]);s=s.replace(cod[0],' ').trim()}
-  const p=s.match(/\b\d+\s*(?:ks|bal[íi]k(?:y|ov)?|palet(?:a|y)?|kart[oó]n(?:y|ov)?|kus(?:y|ov)?)\b/i);if(p){packages=p[0];s=s.replace(p[0],' ').trim()}
-  const split=s.split(/\s+[\-–—]\s+/);if(split.length>=2){name=split.shift().trim();address=split.join(', ').trim()}else{const comma=s.indexOf(',');if(comma>0){name=s.slice(0,comma).trim();address=s.slice(comma+1).trim()}else{name=s;address=''}}
+ let name='',address='';
+ // Nový štandard je Názov / Adresa. Rozdeľujeme iba na prvej lomke,
+ // aby prípadná ďalšia lomka v adrese zostala zachovaná.
+ const slash=s.indexOf('/');
+ if(slash>0){name=s.slice(0,slash).trim();address=s.slice(slash+1).trim();}
+ else {
+  // Spätná kompatibilita so staršími zoznamami.
+  const parts=s.split(/\s*\|\s*|\t+|\s*;\s*/);
+  if(parts.length>=2){name=parts[0].trim();address=parts[1].trim();}
+  else {const split=s.split(/\s+[\-–—]\s+/);if(split.length>=2){name=split.shift().trim();address=split.join(', ').trim();}else{const comma=s.indexOf(',');if(comma>0){name=s.slice(0,comma).trim();address=s.slice(comma+1).trim();}else{name=s;address='';}}}
  }
- name=name.replace(/^\d+[\.\)]\s*/,'').trim();
- if(name&&address)rows.push({id:uid(),name,address,packages,hasCod,type:isPickup?'zvoz':'dorucenie',done:false,retry:false});
+ name=name.replace(/^\d+[\.)]\s*/,'').trim();
+ if(name&&address)rows.push({id:uid(),name,address,packages:'',hasCod:null,type:isPickup?'zvoz':'dorucenie',done:false,retry:false});
  });return rows}
 function prepareImport(){const rows=parseImport(document.getElementById('importText').value);reviewRows(rows)}
 function useOCRText(){const recognized=document.getElementById('ocrText').value;closeModal('importModal');reviewRows(parseImport(recognized))}
-function reviewRows(rows){if(!rows.length){alert('Nepodarilo sa rozpoznať zastávky. Skús upraviť text alebo použi formát: Názov | Adresa | Dobierka | Balíky.');return}pendingImport=rows;document.querySelector('#reviewModal .modal-title').textContent='Kontrola importu — '+rows.length+' zastávok';renderReview();closeModal('importModal');openModal('reviewModal')}
-function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const row=document.createElement('div');row.className='list-row';row.innerHTML=`<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}"></div><div class="grid2" style="margin-top:6px"><input class="control" aria-label="Počet balíkov" placeholder="Balíky" value="${esc(s.packages)}" data-field="packages" data-i="${i}"><select class="control" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Dobierka <select class="control" style="padding:5px 7px;width:auto" data-field="codState" data-i="${i}"><option value="unknown" ${s.hasCod===null?'selected':''}>Overiť</option><option value="yes" ${s.hasCod===true?'selected':''}>Áno</option><option value="no" ${s.hasCod===false?'selected':''}>Nie</option></select></label><button class="tab" onclick="removeReview(${i})">Odstrániť</button></div>`;root.appendChild(row)})}
+function reviewRows(rows){if(!rows.length){alert('Nepodarilo sa rozpoznať zastávky. Skús formát: Názov / Adresa.');return}pendingImport=rows;document.querySelector('#reviewModal .modal-title').textContent='Kontrola importu — '+rows.length+' zastávok';renderReview();closeModal('importModal');openModal('reviewModal')}
+function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const row=document.createElement('div');row.className='list-row';row.innerHTML=`<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button class="tab" onclick="removeReview(${i})">Odstrániť</button></div>`;root.appendChild(row)})}
 function removeReview(i){pendingImport.splice(i,1);renderReview()}
-function confirmImport(){document.querySelectorAll('#reviewList [data-field]').forEach(el=>{const s=pendingImport[Number(el.dataset.i)];if(!s)return;if(el.dataset.field==='codState')s.hasCod=el.value==='yes'?true:el.value==='no'?false:null;else s[el.dataset.field]=el.value.trim()});pendingImport=pendingImport.filter(s=>s.name&&s.address);if(!pendingImport.length){alert('Nie je čo vložiť.');return}if(importMode==='replace'){state.stops=pendingImport;state.routeSortedOnce=false;}else state.stops.push(...pendingImport);persist();render();closeModal('reviewModal');toast('Vložených '+pendingImport.length+' zastávok');pendingImport=[]}
+function confirmImport(){document.querySelectorAll('#reviewList [data-field]').forEach(el=>{const s=pendingImport[Number(el.dataset.i)];if(!s)return;s[el.dataset.field]=el.value.trim()});pendingImport=pendingImport.filter(s=>s.name&&s.address);if(!pendingImport.length){alert('Nie je čo vložiť.');return}if(importMode==='replace'){state.stops=pendingImport;state.routeSortedOnce=false;}else state.stops.push(...pendingImport);persist();render();closeModal('reviewModal');toast('Vložených '+pendingImport.length+' zastávok');pendingImport=[]}
 // Store selected photos as data URLs immediately. Android gallery/camera
 // providers may expose a File object whose bytes become unavailable after
 // the picker closes; the data URL is stable for the whole OCR session.
