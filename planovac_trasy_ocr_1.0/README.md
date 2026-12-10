@@ -45,4 +45,4 @@ Pre Packeta použi `source: 'PACKETA'`, pre neznámy/papierový zoznam `source: 
 
 ## Testy
 
-Otvor `tests/ocr_contract_test.html` cez lokálny server alebo prehliadač. Testuje sa dátový kontrakt a parser; rozpoznávanie fotografií vyžaduje Tesseract.js a prístup k jeho jazykovým dátam.
+Otvor `tests/ocr_contract_test.html` cez lokálny server alebo prehliadač. Testuje sa parser TOPTRANS/Packeta/GENERIC, zachovanie neúplných záznamov, normalizácia a trojpoľový dátový kontrakt. Tieto testy neoverujú skutočné OCR fotografií; to vyžaduje Tesseract.js, jazykové dáta a reálne vzorky skenera.

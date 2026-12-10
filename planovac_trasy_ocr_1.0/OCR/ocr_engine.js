@@ -5,14 +5,13 @@
  * Úloha:
  *  - lokálne spracovať fotografie v prehliadači používateľa,
  *  - pripraviť obraz na OCR,
- *  - rozpoznať text pomocou lokálne dostupného Tesseract.js,
+ *  - rozpoznať text pomocou Tesseract.js načítaného z CDN alebo už prítomného v aplikácii,
  *  - vrátiť text, riadky a mieru istoty pre ďalší parser.
  *
  * Dôležité:
  *  - tento modul neposiela fotografie ani rozpoznaný text na API/server,
- *  - nenačítava Tesseract ani jazykové dáta z internetu,
- *  - Tesseract.js a jeho jazykové dáta musí aplikácia sprístupniť lokálne
- *    (napr. z priečinka ./vendor/tesseract/).
+ *  - pri chýbajúcom Tesseract.js ho načíta z CDN; pre offline prevádzku
+ *    treba nastaviť lokálne worker/core/lang cesty cez configure().
  *  - rozpoznanie znakov je oddelené od interpretácie mien a adries.
  *
  * Verejné API:

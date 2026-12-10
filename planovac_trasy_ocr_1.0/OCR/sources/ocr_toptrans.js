@@ -203,8 +203,14 @@ function parseToptransOCRPage(raw){
   const current=starts[si],stop=starts[si+1]?starts[si+1].index:lines.length;
   const block=lines.slice(current.index+1,stop);
   const addressIndex=block.findIndex(isAddress);
-  // No address means no import. Never borrow data from the next photograph.
-  if(addressIndex<0)continue;
+  // Keep a recognized customer even when OCR did not capture the address.
+  // Mark it for manual review; never borrow data from the next block/page.
+  if(addressIndex<0){
+   if(current.name && !isNoise(current.name)){
+    rows.push({id:'',name:current.name,address:'',addressStatus:'check',needsAddressCheck:true});
+   }
+   continue;
+  }
   let name=current.name;
   let contact='';
   for(let i=0;i<addressIndex;i++){

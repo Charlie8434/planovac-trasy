@@ -5,7 +5,7 @@
  function normalizeRows(rows,source){
   const seen=new Set(),out=[];
   for(const item of rows||[]){
-   const row={name:String(item&&item.name||'').replace(/\\s+/g,' ').trim(),address:String(item&&item.address||'').replace(/\\s+/g,' ').trim(),addressStatus:item&&item.addressStatus==='ok'?'ok':'check'};
+   const row={name:String(item&&item.name||'').replace(/\s+/g,' ').trim(),address:String(item&&item.address||'').replace(/\s+/g,' ').trim(),addressStatus:item&&item.addressStatus==='ok'?'ok':'check'};
    if(!row.name&&!row.address)continue;
    const key=(row.name+'|'+row.address).toLocaleLowerCase('sk');
    if(seen.has(key))continue;seen.add(key);out.push(row);
@@ -17,7 +17,7 @@
   options=options||{};const source=String(options.source||'GENERIC').toUpperCase();
   const mod=Pipeline.getModule(source);
   const result=await mod.recognize(files,options);
-  return {contractVersion:'1.0',source,text:String(result&&result.text||''),pages:result&&result.pages||[],rawResult:result};
+  return {contractVersion:'1.0',source,text:String(result&&result.text||''),pages:result&&result.pages||[],rows:Array.isArray(result&&result.rows)?result.rows:null};
  };
  Pipeline.parse=function(text,options){
   options=options||{};const source=String(options.source||'GENERIC').toUpperCase();
@@ -31,7 +31,9 @@
  Pipeline.run=async function(files,options){
   options=options||{};const source=String(options.source||'GENERIC').toUpperCase();
   const recognized=await Pipeline.recognize(files,options);
-  const parsed=Pipeline.parse(recognized.text,{source,placeNames:options.placeNames||[]});
+  const parsed=Array.isArray(recognized.rows)
+   ? normalizeRows(recognized.rows,source)
+   : Pipeline.parse(recognized.text,{source,placeNames:options.placeNames||[]});
   return Object.assign(parsed,{text:recognized.text,pages:recognized.pages});
  };
  root.PlannerOCR=Pipeline;
