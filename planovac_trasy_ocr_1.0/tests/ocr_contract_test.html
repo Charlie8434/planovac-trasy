@@ -1,0 +1,10 @@
+<!doctype html><html lang="sk"><meta charset="utf-8"><title>OCR contract tests</title><body><h1>OCR contract tests</h1><pre id="out">Spúšťam…</pre><script src="../OCR/ocr_parser.js"></script><script>
+const cases=[
+ {name:'Meno s titulom a adresa',text:'Ing. Ján Novák\nHlavná 12, Žilina',expect:1},
+ {name:'Firma a adresa',text:'ABC servis s.r.o.\nPriemyselná 8, Martin',expect:1},
+ {name:'Neúplný záznam sa zachová',text:'Mária Kováčová',expect:1}
+];
+const lines=[];let passed=0;
+for(const c of cases){try{const result=OCRParser.parseRecords(c.text,{source:'TEST'});const ok=result.length===c.expect&&result.every(x=>Object.keys(x).sort().join(',')==='address,addressStatus,name');if(ok)passed++;lines.push((ok?'PASS ':'FAIL ')+c.name+' – '+JSON.stringify(result));}catch(e){lines.push('ERROR '+c.name+' – '+e.message)}}
+lines.unshift(passed+'/'+cases.length+' testov úspešných');document.getElementById('out').textContent=lines.join('\n');
+</script></body></html>
