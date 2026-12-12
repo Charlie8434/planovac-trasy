@@ -33,9 +33,22 @@
   const street=norm(raw.replace(re,''));
   return street?{street,house:houseText}:null;
  }
- function parseInputAddress(address){
+ function cleanCityLabel(value){
+  return norm(value)
+   .replace(/^z\s*[- ]?\s*box\s+/i,'')
+   .replace(/^zbox\s+/i,'')
+   .replace(/^packeta\s+/i,'')
+   .replace(/^box\s+/i,'')
+   .trim();
+ }
+ function cityFromStopName(name){
+  const raw=String(name||'').trim();
+  // Examples: "Z-Box Martin", "ZBOX Martin", "Z-Box Bratislava - ..."
+  const m=raw.match(/^\s*(?:z\s*[- ]?\s*box|zbox|box)\s+([^,–—-]+?)(?:\s*[,–—-]|$)/i);
+  return m?cleanCityLabel(m[1]):'';
+ }
+ function parseInputAddress(address,name){
   const parts=String(address||'').split(',').map(x=>x.trim()).filter(Boolean);
-  if(parts.length<2)return null;
   let streetPart=-1,parsed=null;
   for(let i=0;i<parts.length;i++){
    const p=splitStreetHouse(parts[i]);
@@ -43,11 +56,15 @@
   }
   if(streetPart<0)return null;
   const cityParts=parts.filter((_,i)=>i!==streetPart)
-   .filter(x=>!/^\d{3}\s?\d{2}$/.test(x));
-  if(!cityParts.length)return null;
-  // City is usually the part immediately beside the street; for multi-part addresses
-  // prefer the shortest locality component, not a country/postcode token.
-  const city=norm(cityParts[cityParts.length-1]);
+   .filter(x=>!/^[0-9]{3}\s?[0-9]{2}$/.test(x));
+  let city='';
+  if(cityParts.length){
+   // "Z-Box Martin, Stavbárska 2" -> locality is Martin, not "Z-Box Martin".
+   city=cleanCityLabel(cityParts[cityParts.length-1]);
+  }
+  // Some Packeta OCR layouts put the locality only in the stop name:
+  // name="Z-Box Martin", address="Stavbárska 2".
+  if(!city)city=cityFromStopName(name);
   if(!city)return null;
   return {city,street:parsed.street,house:parsed.house};
  }
@@ -101,7 +118,7 @@
   options=options||{};
   const name=String(stop&&stop.name||'').trim();
   const address=String(stop&&stop.address||'').trim();
-  const input=parseInputAddress(address);
+  const input=parseInputAddress(address,name);
   if(!input)return {status:'needsReview',reason:'Adresa neobsahuje jednoznačne oddelené mesto, ulicu a číslo.',candidates:[]};
   const data=await loadRegistry(!!options.forceRefresh);
   const candidates=(data.boxes||[]).filter(box=>{
