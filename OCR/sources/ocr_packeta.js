@@ -1,5 +1,5 @@
 /*
- * PACKETA OCR module 1.1.0 – Zebra scanner support.
+ * PACKETA OCR module 1.2.1 – Zebra scanner support.
  * Reads Z-BOX rows only. COD/package counters are intentionally ignored.
  * API:
  *   PacketaOCR.recognize(files, { onProgress }) -> { text, rows }
@@ -106,14 +106,24 @@
 
       const name = cleanLine('Z-BOX ' + rawLocality + (partnerSuffix ? ' ' + partnerSuffix : ''));
       const rawAddress = afterComma;
-      let address = rawAddress;
+      let correctedStreet = rawAddress;
       if (rawAddress) {
         try {
-          address = cleanLine(correctAddress(rawAddress) || rawAddress);
+          correctedStreet = cleanLine(correctAddress(rawAddress) || rawAddress);
         } catch (_) {
-          address = rawAddress;
+          correctedStreet = rawAddress;
         }
       }
+
+      // Packeta's label stores the locality before the comma and the street
+      // after it. Keep the locality in the customer name for exact Z-BOX
+      // registry matching, but also include it in the address used by the
+      // planner and GPS lookup (street + city).
+      const address = correctedStreet && rawLocality
+        ? (normKey(correctedStreet).endsWith(normKey(rawLocality))
+            ? correctedStreet
+            : correctedStreet + ', ' + rawLocality)
+        : correctedStreet;
 
       const addressLooksComplete = hasSeparator &&
         /[\p{L}]{2}/u.test(rawAddress) &&
@@ -204,7 +214,7 @@
     return unique;
   }
 
-  PacketaOCR.version = '1.2.0';
+  PacketaOCR.version = '1.2.1';
   PacketaOCR.contractVersion = '1.0';
   PacketaOCR.source = 'PACKETA';
   PacketaOCR.parse = parse;
