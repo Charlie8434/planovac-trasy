@@ -1,9 +1,10 @@
 /*
- * PACKETA OCR module – Zebra scanner support.
+ * PACKETA OCR module 1.1.0 – Zebra scanner support.
  * Reads Z-BOX rows only. COD/package counters are intentionally ignored.
  * API:
  *   PacketaOCR.recognize(files, { onProgress }) -> { text, rows }
  *   PacketaOCR.parse(text, { correctAddress }) -> rows
+ * Recognition is delegated to the shared OCREngine; Packeta keeps its own crop and parser rules.
  *
  * The exact scanner label is retained for matching against Packeta's JSON.
  * Address correction is conservative: locality correction can use the
@@ -85,40 +86,61 @@
 
     function finish() {
       if (!current) return;
-      const rawLabel = cleanLine(current.parts.join(' ')).replace(/\bZa\s+no\s+Jarkom\b/ig, 'Za Jarkom').replace(/\s+/g, ' ').trim();
+      const rawLabel = cleanLine(current.parts.join(' '))
+        .replace(/\bZa\s+no\s+Jarkom\b/ig, 'Za Jarkom')
+        .replace(/\s+/g, ' ').trim();
       current = null;
       if (!rawLabel || !/[\p{L}]{3}/u.test(rawLabel)) return;
 
-      // Keep the scanner's wording separately; use corrected address only for lookup/navigation.
-      const rawFull = 'Z-BOX ' + rawLabel;
+      // Packeta format:
+      // Z-BOX <locality>, <street + number> (<partner>)
+      // The locality and optional partner belong to the name.
+      // Only the text between comma and optional parentheses is the address.
       const comma = rawLabel.indexOf(',');
-      const rawLocality = comma >= 0 ? rawLabel.slice(0, comma).trim() : '';
-      const rawAddressTail = comma >= 0 ? rawLabel.slice(comma + 1).trim() : rawLabel;
-      let corrected = rawLabel;
-      try { corrected = cleanLine(correctAddress(rawLabel) || rawLabel); } catch (_) { corrected = rawLabel; }
-      const correctedComma = corrected.indexOf(',');
-      const locality = correctedComma >= 0 ? corrected.slice(0, correctedComma).trim() : rawLocality;
-      // Full address is retained (locality + street/number), not just the part after the comma.
-      const address = corrected;
+      const hasSeparator = comma >= 0;
+      const rawLocality = hasSeparator ? rawLabel.slice(0, comma).trim() : rawLabel;
+      let afterComma = hasSeparator ? rawLabel.slice(comma + 1).trim() : '';
+
+      let partnerSuffix = '';
+      const partnerMatch = afterComma.match(/\s*(\([^()]*\))\s*$/);
+      if (partnerMatch) {
+        partnerSuffix = partnerMatch[1].trim();
+        afterComma = afterComma.slice(0, partnerMatch.index).trim();
+      }
+
+      const name = cleanLine('Z-BOX ' + rawLocality + (partnerSuffix ? ' ' + partnerSuffix : ''));
+      const rawAddress = afterComma;
+      let address = rawAddress;
+      if (rawAddress) {
+        try {
+          address = cleanLine(correctAddress(rawAddress) || rawAddress);
+        } catch (_) {
+          address = rawAddress;
+        }
+      }
+
+      const addressLooksComplete = hasSeparator &&
+        /[\p{L}]{2}/u.test(rawAddress) &&
+        /\d/.test(rawAddress);
+      const fullLabel = 'Z-BOX ' + rawLabel;
       const key = normKey(rawLabel);
-      const addressLooksComplete = /,/.test(rawLabel) && /\d/.test(rawLabel);
+
       parsed.push({
         id: uid(),
-        name: 'Z-BOX ' + rawLabel,
+        name,
         address,
-        locality,
-        fullLabel: rawFull,
-        rawScannerLabel: rawFull,
-        rawAddress: rawLabel,
-        addressTail: rawAddressTail,
+        locality: rawLocality,
+        fullLabel,
+        rawScannerLabel: fullLabel,
+        rawAddress,
+        addressTail: rawAddress,
         matchKey: key,
         needsReview: !addressLooksComplete,
-        reviewReason: addressLooksComplete ? '' : 'Skontrolovať úplnosť názvu alebo adresy Z-BOXu',
+        reviewReason: addressLooksComplete ? '' : 'Skontrolovať úplnosť adresy Z-BOXu',
         type: 'zbox', source: 'packeta', done: false, retry: false,
         hasCod: false, packages: null
       });
     }
-
     for (const original of lines) {
       const line = cleanLine(original);
       const start = findZboxStart(line);
@@ -131,8 +153,12 @@
       }
       if (!current) continue;
       if (isNoiseLine(line)) continue;
-      // Store/partner labels shown under a Z-BOX are not part of its address.
-      if (/^(?:\(?\s*)?coop\s+jednota\s*\)?$/i.test(line)) continue;
+      // Partner suffix may be printed on a separate line; keep it with the Z-BOX name.
+      if (/^\(?\s*coop\s+jednota\s*\)?$/i.test(line)) {
+        const partner = '(' + line.replace(/[()]/g, '').trim() + ')';
+        if (current.parts.length) current.parts[current.parts.length - 1] += ' ' + partner;
+        continue;
+      }
       if (/(?:pr[aá]zdny\s+prepravn[yý]\s+materi[aá]l|odobra[tť]\s+bal[ií]k|dokon[cč]i[tť]|ru[cč]n[yý]\s+kont)/i.test(line)) {
         finish();
         continue;
@@ -150,18 +176,12 @@
     }
     finish();
 
-    // Merge repeated Z-BOX entries across photographed pages using accent-insensitive text.
-    // Do not merge merely similar names: the complete normalized scanner label must match.
+    // Merge only exact normalized scanner-label duplicates.
+    // Fuzzy matching is intentionally disabled: nearby/different Z-BOXes
+    // can have very similar names or street labels.
     const unique = [];
-    function tokenSimilarity(a, b) {
-      const A = new Set(normKey(a).split(' ').filter(Boolean));
-      const B = new Set(normKey(b).split(' ').filter(Boolean));
-      const intersection = [...A].filter(x => B.has(x)).length;
-      return intersection / Math.max(1, new Set([...A, ...B]).size);
-    }
     for (const row of parsed) {
-      const duplicate = unique.find(old => old.matchKey === row.matchKey ||
-        tokenSimilarity(old.rawAddress, row.rawAddress) >= 0.80);
+      const duplicate = unique.find(old => old.matchKey === row.matchKey);
       if (!duplicate) unique.push(row);
       else if (row.address.length > duplicate.address.length) {
         Object.assign(duplicate, row);
@@ -170,66 +190,7 @@
     return unique;
   }
 
-  async function loadTesseract() {
-    if (root.OCREngine && typeof root.OCREngine.getTesseract === 'function') return root.OCREngine.getTesseract();
-    throw new Error('Chýba spoločné OCR jadro. Načítaj OCR/ocr_engine.js pred Packeta modulom.');
-  }
-
-  async function loadImage(file) {
-    if (file && file.dataUrl) {
-      return new Promise((resolve, reject) => {
-        const img = new Image(); img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error('Fotografiu sa nepodarilo otvoriť.'));
-        img.src = file.dataUrl;
-      });
-    }
-    if (typeof createImageBitmap === 'function') {
-      try {
-        const bitmap = await createImageBitmap(file);
-        const canvas = document.createElement('canvas');
-        canvas.width = bitmap.width; canvas.height = bitmap.height;
-        canvas.getContext('2d').drawImage(bitmap, 0, 0);
-        if (bitmap.close) bitmap.close();
-        return canvas;
-      } catch (_) { /* Image fallback */ }
-    }
-    return new Promise((resolve, reject) => {
-      const img = new Image(); const url = URL.createObjectURL(file);
-      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Fotografiu sa nepodarilo dekódovať.')); };
-      img.src = url;
-    });
-  }
-
-  function prepareImage(source) {
-    const w = source.naturalWidth || source.width;
-    const h = source.naturalHeight || source.height;
-    if (!w || !h) throw new Error('Fotografia nemá platné rozmery.');
-    const base = document.createElement('canvas'); base.width = w; base.height = h;
-    base.getContext('2d', { willReadFrequently: true }).drawImage(source, 0, 0, w, h);
-
-    // Packeta Zebra screens can show the stop list from near the top to near
-    // the bottom of the display. The old fixed middle crop clipped valid rows.
-    // Keep the full vertical list area and discard only the far-right counters.
-    const cropX = Math.round(w * 0.095), cropY = Math.round(h * 0.055);
-    const cropW = Math.round(w * 0.80), cropH = Math.round(h * 0.89);
-    const scale = Math.min(3, 3000 / Math.max(cropW, cropH));
-    const out = document.createElement('canvas');
-    out.width = Math.max(1, Math.round(cropW * scale));
-    out.height = Math.max(1, Math.round(cropH * scale));
-    const ctx = out.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(base, cropX, cropY, cropW, cropH, 0, 0, out.width, out.height);
-    const image = ctx.getImageData(0, 0, out.width, out.height), d = image.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-      const v = Math.max(0, Math.min(255, (gray - 132) * 1.45 + 132));
-      d[i] = d[i + 1] = d[i + 2] = v;
-    }
-    ctx.putImageData(image, 0, 0);
-    return out;
-  }
-
-  PacketaOCR.version = '1.0.0';
+  PacketaOCR.version = '1.1.0';
   PacketaOCR.contractVersion = '1.0';
   PacketaOCR.source = 'PACKETA';
   PacketaOCR.parse = parse;
@@ -241,35 +202,99 @@
     })).filter(row => row.name || row.address);
   };
   PacketaOCR.normalizeForMatch = normKey;
+  // Packeta-specific crop is retained as a preprocessing callback.
+  // Tesseract worker lifecycle and recognition are handled by OCREngine.
+  async function preparePacketaImage(file) {
+    const image = await new Promise((resolve, reject) => {
+      if (file && file.dataUrl) {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Fotografiu sa nepodarilo otvoriť.'));
+        img.src = file.dataUrl;
+        return;
+      }
+      if (typeof createImageBitmap === 'function') {
+        createImageBitmap(file).then(bitmap => {
+          const canvas = document.createElement('canvas');
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
+          canvas.getContext('2d').drawImage(bitmap, 0, 0);
+          if (bitmap.close) bitmap.close();
+          resolve(canvas);
+        }).catch(() => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Fotografiu sa nepodarilo dekódovať.')); };
+          img.src = url;
+        });
+        return;
+      }
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Fotografiu sa nepodarilo dekódovať.')); };
+      img.src = url;
+    });
+
+    const w = image.naturalWidth || image.width;
+    const h = image.naturalHeight || image.height;
+    if (!w || !h) throw new Error('Fotografia nemá platné rozmery.');
+    const base = document.createElement('canvas');
+    base.width = w;
+    base.height = h;
+    base.getContext('2d', { willReadFrequently: true }).drawImage(image, 0, 0, w, h);
+
+    // Packeta Zebra screens: retain the vertical stop list, crop right-side counters.
+    const cropX = Math.round(w * 0.095), cropY = Math.round(h * 0.055);
+    const cropW = Math.round(w * 0.80), cropH = Math.round(h * 0.89);
+    const scale = Math.min(3, 3000 / Math.max(cropW, cropH));
+    const out = document.createElement('canvas');
+    out.width = Math.max(1, Math.round(cropW * scale));
+    out.height = Math.max(1, Math.round(cropH * scale));
+    const ctx = out.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(base, cropX, cropY, cropW, cropH, 0, 0, out.width, out.height);
+    const pixels = ctx.getImageData(0, 0, out.width, out.height);
+    const d = pixels.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const value = Math.max(0, Math.min(255, (gray - 132) * 1.45 + 132));
+      d[i] = d[i + 1] = d[i + 2] = value;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    return out;
+  }
+
   PacketaOCR.recognize = async function (files, options = {}) {
     const list = Array.from(files || []);
     if (!list.length) throw new Error('Najprv vyber aspoň jednu fotografiu Packeta skenera.');
-    const T = await loadTesseract();
-    const onProgress = typeof options.onProgress === 'function' ? options.onProgress : function () {};
-    const worker = await T.createWorker('slk+eng', 1, {
-      workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@v5.0.0/dist/worker.min.js',
-      corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@v5.0.0',
-      langPath: 'https://tessdata.projectnaptha.com/4.0.0',
-      logger: onProgress, cacheMethod: 'refresh', workerBlobURL: true
-    });
-    try {
-      const pages = [];
-      for (let i = 0; i < list.length; i++) {
-        onProgress({ status: 'Packeta OCR – fotografia ' + (i + 1) + '/' + list.length, progress: i / list.length });
-        const image = await loadImage(list[i]);
-        const prepared = prepareImage(image);
-        const result = await worker.recognize(prepared);
-        const lines = (result.data.lines || [])
-          .map(line => ({ text: cleanLine(line.text), y: line.bbox ? line.bbox.y0 : 0 }))
-          .filter(line => line.text)
-          .sort((a, b) => a.y - b.y);
-        pages.push('### FOTO ' + (i + 1) + ' ###\n' + lines.map(line => line.text).join('\n'));
-      }
-      const text = pages.join('\n\n');
-      return { text, rows: parse(text, options) };
-    } finally {
-      await worker.terminate();
+    if (!root.OCREngine || typeof root.OCREngine.recognize !== 'function') {
+      throw new Error('Chýba spoločné OCR jadro. Načítaj ocr_engine.js pred Packeta modulom.');
     }
+
+    const onProgress = typeof options.onProgress === 'function' ? options.onProgress : function () {};
+    const result = await root.OCREngine.recognize(list, {
+      language: options.language || 'slk+eng',
+      pageSegMode: options.pageSegMode || 6,
+      preprocess: preparePacketaImage,
+      onProgress: message => {
+        onProgress({
+          status: 'Packeta OCR – ' + (message.detail || message.stage || ''),
+          progress: message.progress || 0,
+          stage: message.stage || ''
+        });
+      },
+      workerPath: options.workerPath,
+      corePath: options.corePath,
+      langPath: options.langPath,
+      workerOptions: options.workerOptions || {}
+    });
+
+    const pages = (result.pages || []).map((page, index) =>
+      '### FOTO ' + (index + 1) + ' ###\n' + (page.text || '')
+    );
+    const text = pages.join('\n\n');
+    return { text, rows: parse(text, options), pages: result.pages || [] };
   };
 
   root.PacketaOCR = PacketaOCR;
