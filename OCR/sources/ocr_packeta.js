@@ -59,13 +59,8 @@
       .trim();
   }
 
-  function stripCounters(value) {
-    return cleanLine(value)
-      // Remove only recognizable counter/icon tails; never strip a plain house number.
-      .replace(/\s+(?:[qQoO]\s*\d+|[&@]\s*\d+|\d+\s*m\s*\d+)\s*$/i, '')
-      .replace(/\s+(?:sd|ho)\s*$/i, '')
-      .trim();
-  }
+  // Do not parse or strip package counters from text. The Packeta image crop
+  // excludes the scanner's right-hand counter/icon column entirely.
 
   function defaultAddressCorrection(address) {
     // Existing planner helper corrects locality OCR against its shared registry.
@@ -83,6 +78,7 @@
     const lines = String(rawText || '').split(/\r?\n/).map(cleanLine).filter(Boolean);
     const parsed = [];
     let current = null;
+    let knownLocality = '';
 
     function finish() {
       if (!current) return;
@@ -141,14 +137,32 @@
         hasCod: false, packages: null
       });
     }
+    function implicitZboxStart(line) {
+      if (!knownLocality) return '';
+      const escaped = knownLocality.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      // Sometimes OCR loses the complete 'Z-BOX' marker. If the locality is
+      // still present immediately before a comma, treat it as a new stop.
+      const re = new RegExp('(?:^|\\b)' + escaped + '\\s*,\\s*(.+)$', 'i');
+      const match = re.exec(line);
+      return match ? ('Z-BOX ' + knownLocality + ', ' + match[1].trim()) : '';
+    }
+
     for (const original of lines) {
       const line = cleanLine(original);
       const start = findZboxStart(line);
       if (start) {
         finish();
         current = { parts: [] };
-        const first = stripCounters(start.label);
+        const first = cleanLine(start.label);
+        const commaAt = first.indexOf(',');
+        if (commaAt > 0) knownLocality = first.slice(0, commaAt).trim();
         if (first) current.parts.push(first);
+        continue;
+      }
+      const implicitStart = current ? implicitZboxStart(line) : '';
+      if (implicitStart && current.parts.join(' ').includes(',')) {
+        finish();
+        current = { parts: [implicitStart.replace(/^Z-BOX\s+/i, '')] };
         continue;
       }
       if (!current) continue;
@@ -163,7 +177,7 @@
         finish();
         continue;
       }
-      const continuation = stripControlTail(stripCounters(line))
+      const continuation = stripControlTail(line)
         .replace(/^[^\p{L}\p{N}]+/u, '')
         .trim();
       // A standalone house number (e.g. Varín, Jozefa Martinčeka / 1044)
@@ -190,7 +204,7 @@
     return unique;
   }
 
-  PacketaOCR.version = '1.1.0';
+  PacketaOCR.version = '1.2.0';
   PacketaOCR.contractVersion = '1.0';
   PacketaOCR.source = 'PACKETA';
   PacketaOCR.parse = parse;
@@ -245,9 +259,12 @@
     base.height = h;
     base.getContext('2d', { willReadFrequently: true }).drawImage(image, 0, 0, w, h);
 
-    // Packeta Zebra screens: retain the vertical stop list, crop right-side counters.
-    const cropX = Math.round(w * 0.095), cropY = Math.round(h * 0.055);
-    const cropW = Math.round(w * 0.80), cropH = Math.round(h * 0.89);
+    // Packeta Zebra expedition list: OCR only the stop-label column and the
+    // visible list area. The right-hand package/cash counters, header, summary
+    // and bottom scanner controls are deliberately outside the OCR image.
+    // Ratios are based on the tested Zebra screen layout; they can be tuned from tests.
+    const cropX = Math.round(w * 0.16), cropY = Math.round(h * 0.365);
+    const cropW = Math.round(w * 0.47), cropH = Math.round(h * 0.40);
     const scale = Math.min(3, 3000 / Math.max(cropW, cropH));
     const out = document.createElement('canvas');
     out.width = Math.max(1, Math.round(cropW * scale));
