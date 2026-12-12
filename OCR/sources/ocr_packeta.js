@@ -1,5 +1,5 @@
 /*
- * PACKETA OCR module 1.2.1 – Zebra scanner support.
+ * PACKETA OCR module 1.1.0 – Zebra scanner support.
  * Reads Z-BOX rows only. COD/package counters are intentionally ignored.
  * API:
  *   PacketaOCR.recognize(files, { onProgress }) -> { text, rows }
@@ -82,8 +82,7 @@
 
     function finish() {
       if (!current) return;
-      const labelParts = current.parts.map(cleanLine).filter(Boolean);
-      const rawLabel = cleanLine(labelParts.join(' '))
+      const rawLabel = cleanLine(current.parts.join(' '))
         .replace(/\bZa\s+no\s+Jarkom\b/ig, 'Za Jarkom')
         .replace(/\s+/g, ' ').trim();
       current = null;
@@ -94,17 +93,9 @@
       // The locality and optional partner belong to the name.
       // Only the text between comma and optional parentheses is the address.
       const comma = rawLabel.indexOf(',');
-      // Some Zebra OCR results split the label into separate lines and lose
-      // the comma: e.g. ['Martin', 'Stavbárska 2']. In that case use the first
-      // OCR line as locality and the remaining line(s) as the street address.
-      const splitByLines = comma < 0 && labelParts.length >= 2;
-      const hasSeparator = comma >= 0 || splitByLines;
-      const rawLocality = comma >= 0
-        ? rawLabel.slice(0, comma).trim()
-        : (splitByLines ? labelParts[0] : rawLabel);
-      let afterComma = comma >= 0
-        ? rawLabel.slice(comma + 1).trim()
-        : (splitByLines ? labelParts.slice(1).join(' ').trim() : '');
+      const hasSeparator = comma >= 0;
+      const rawLocality = hasSeparator ? rawLabel.slice(0, comma).trim() : rawLabel;
+      let afterComma = hasSeparator ? rawLabel.slice(comma + 1).trim() : '';
 
       let partnerSuffix = '';
       const partnerMatch = afterComma.match(/\s*(\([^()]*\))\s*$/);
@@ -114,6 +105,9 @@
       }
 
       const name = cleanLine('Z-BOX ' + rawLocality + (partnerSuffix ? ' ' + partnerSuffix : ''));
+      // The locality is deliberately kept in the Z-BOX name for exact
+      // matching against Packeta's register, but it must also be part of
+      // the address used by the route planner and navigation.
       const rawAddress = afterComma;
       let correctedStreet = rawAddress;
       if (rawAddress) {
@@ -123,20 +117,15 @@
           correctedStreet = rawAddress;
         }
       }
-
-      // Packeta's label stores the locality before the comma and the street
-      // after it. Keep the locality in the customer name for exact Z-BOX
-      // registry matching, but also include it in the address used by the
-      // planner and GPS lookup (street + city).
-      const address = correctedStreet && rawLocality
-        ? (normKey(correctedStreet).endsWith(normKey(rawLocality))
-            ? correctedStreet
-            : correctedStreet + ', ' + rawLocality)
+      const locality = cleanLine(rawLocality);
+      const address = correctedStreet && locality
+        ? cleanLine(correctedStreet + ', ' + locality)
         : correctedStreet;
 
       const addressLooksComplete = hasSeparator &&
         /[\p{L}]{2}/u.test(rawAddress) &&
-        /\d/.test(rawAddress);
+        /\d/.test(rawAddress) &&
+        /[\p{L}]{2}/u.test(locality);
       const fullLabel = 'Z-BOX ' + rawLabel;
       const key = normKey(rawLabel);
 
@@ -223,7 +212,7 @@
     return unique;
   }
 
-  PacketaOCR.version = '1.2.2';
+  PacketaOCR.version = '1.2.1';
   PacketaOCR.contractVersion = '1.0';
   PacketaOCR.source = 'PACKETA';
   PacketaOCR.parse = parse;
