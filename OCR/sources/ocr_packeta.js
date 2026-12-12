@@ -82,7 +82,8 @@
 
     function finish() {
       if (!current) return;
-      const rawLabel = cleanLine(current.parts.join(' '))
+      const labelParts = current.parts.map(cleanLine).filter(Boolean);
+      const rawLabel = cleanLine(labelParts.join(' '))
         .replace(/\bZa\s+no\s+Jarkom\b/ig, 'Za Jarkom')
         .replace(/\s+/g, ' ').trim();
       current = null;
@@ -93,9 +94,17 @@
       // The locality and optional partner belong to the name.
       // Only the text between comma and optional parentheses is the address.
       const comma = rawLabel.indexOf(',');
-      const hasSeparator = comma >= 0;
-      const rawLocality = hasSeparator ? rawLabel.slice(0, comma).trim() : rawLabel;
-      let afterComma = hasSeparator ? rawLabel.slice(comma + 1).trim() : '';
+      // Some Zebra OCR results split the label into separate lines and lose
+      // the comma: e.g. ['Martin', 'Stavbárska 2']. In that case use the first
+      // OCR line as locality and the remaining line(s) as the street address.
+      const splitByLines = comma < 0 && labelParts.length >= 2;
+      const hasSeparator = comma >= 0 || splitByLines;
+      const rawLocality = comma >= 0
+        ? rawLabel.slice(0, comma).trim()
+        : (splitByLines ? labelParts[0] : rawLabel);
+      let afterComma = comma >= 0
+        ? rawLabel.slice(comma + 1).trim()
+        : (splitByLines ? labelParts.slice(1).join(' ').trim() : '');
 
       let partnerSuffix = '';
       const partnerMatch = afterComma.match(/\s*(\([^()]*\))\s*$/);
@@ -214,7 +223,7 @@
     return unique;
   }
 
-  PacketaOCR.version = '1.2.1';
+  PacketaOCR.version = '1.2.2';
   PacketaOCR.contractVersion = '1.0';
   PacketaOCR.source = 'PACKETA';
   PacketaOCR.parse = parse;
