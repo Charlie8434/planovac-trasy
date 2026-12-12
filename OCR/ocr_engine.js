@@ -1,6 +1,6 @@
 /*
  * PLÁNOVAČ TRÁS – UNIVERZÁLNE OCR JADRO
- * Verzia: 0.1.0
+ * Verzia: 0.2.0
  *
  * Úloha:
  *  - lokálne spracovať fotografie v prehliadači používateľa,
@@ -137,7 +137,7 @@
     return root.Tesseract;
   }
 
-  OCREngine.version = '1.0.0';
+  OCREngine.version = '1.1.0';
   OCREngine.contractVersion = '1.0';
 
   OCREngine.configure = function (options) {
@@ -186,9 +186,15 @@
       for (let index = 0; index < files.length; index++) {
         const file = files[index];
         report('preprocessing', index / files.length, 'Pripravujem fotografiu ' + (index + 1));
-        const imageCanvas = opts.preprocess === false
-          ? await loadImage(file)
-          : await preprocess(file, opts);
+        let imageCanvas;
+        if (typeof opts.preprocess === 'function') {
+          // Carrier-specific crop/cleanup, but recognition remains in this shared engine.
+          imageCanvas = await opts.preprocess(file, opts);
+        } else {
+          imageCanvas = opts.preprocess === false
+            ? await loadImage(file)
+            : await preprocess(file, opts);
+        }
         report('recognizing', index / files.length, 'Rozpoznávam fotografiu ' + (index + 1) + ' z ' + files.length);
         const result = await worker.recognize(imageCanvas);
         const data = result && result.data ? result.data : {};
