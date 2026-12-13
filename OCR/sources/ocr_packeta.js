@@ -1,5 +1,5 @@
-/* TOPTRANS OCR module – version 0.4.3
- * Extracted from Plánovač trás 2.1.16; parser improved after seven-photo field test.
+/* TOPTRANS OCR module – version 0.4.4
+ * Extracted from Plánovač trás 2.1.16; parser update: reject contact-person rows from address and continuation fields.
    TOPTRANS parser update: strict bold-heading + fixed-row address extraction.
    Dependencies used by the parser (uid, cleanAddress, correctKnownLocalityOCR)
    remain provided by the main application. */
@@ -287,15 +287,25 @@ function parseToptransOCRPage(raw, boldLineIndexes){
   || /^\d+\s*\/\s*\d+\s*\/\s*\d+\s*(?:\([^)]*\))?$/i.test(s)
   || /\bRS\d{6,}\b/i.test(s)
   || /\b\d{1,2}\.\d{1,2}\.\d{4}\b/.test(s);
+ const isLikelyContactLine=s=>{
+  if(!s)return false;
+  // Scanner's second row is a contact/recipient line. Common OCR form is
+  // "Jurigová), Ivana" (sometimes followed by a detached badge digit).
+  // Such person-name rows must never be accepted as an address or continuation.
+  const t=String(s).replace(/[)\]]/g,'').replace(/\s+\d{1,2}$/,'').trim();
+  const personComma=/^[A-ZÀ-Ž][A-Za-zÀ-ž'’.-]{1,30}\s*,\s*[A-ZÀ-Ž][A-Za-zÀ-ž'’.-]{1,30}$/u.test(t);
+  const hasAddressSignal=/\d{1,2}\s*\/\s*\d|\b(?:ul(?:ica)?|n[aá]bre[zž]ie|priemyseln[aá]|dru[zž]stevn[aá]|[aá]lej[aá]|[sš]t[uú]ra|m\.?r\.?\s*\.?[sš]tef[aá]nika)\b/i.test(t);
+  return personComma&&!hasAddressSignal;
+ };
  const isAddressLine=s=>{
-  if(!s||isLogistics(s)||counterRe.test(s))return false;
+  if(!s||isLogistics(s)||isLikelyContactLine(s))return false;
   // TOPTRANS addresses normally contain locality + comma + street/number.
   // A locality lead without a number is accepted only when the next (4th)
   // row supplies the continuation/house number.
   return s.includes(',') && /[A-Za-zÀ-ž]/u.test(s) &&
     ( /\d/.test(s) || /(?:doln[yý]\s*k[uú]b[ií]n|oravsk[aá]\s+poruba|medzibrodie|v[yý]sn[yý]\s*k[uú]b[ií]n|p[aá]rnica|terchov[aá]|z[aá]zriv[aá]|veli[cč]n[aá]|istebn[eé]|pribi[sš])/i.test(s.split(',')[0]) );
  };
- const isAddressLead=s=>!!s&&!isLogistics(s)&&s.includes(',')&&!/\d/.test(s)&&
+ const isAddressLead=s=>!!s&&!isLogistics(s)&&!isLikelyContactLine(s)&&s.includes(',')&&!/\d/.test(s)&&
    /(?:doln[yý]\s*k[uú]b[ií]n|oravsk[aá]\s+poruba|medzibrodie|v[yý]sn[yý]\s*k[uú]b[ií]n|p[aá]rnica|terchov[aá]|z[aá]zriv[aá]|veli[cč]n[aá]|istebn[eé]|pribi[sš])/i.test(s.split(',')[0]);
  const isNoise=s=>!s||isLogistics(s)||/^###\s*STRANA|^strana\b|^zoradi[tť]\s+pod[lľ]a/i.test(s)||/^[^A-Za-zÀ-ž0-9]*$/u.test(s);
  const starts=[];
@@ -326,7 +336,7 @@ function parseToptransOCRPage(raw, boldLineIndexes){
   const continuationIndex=current.index+3;
   if(addressParts.length&&continuationIndex<nextStart&&continuationIndex<lines.length){
    const fourth=lines[continuationIndex];
-   if(!isLogistics(fourth)&&!counterRe.test(fourth)&&
+   if(!isLogistics(fourth)&&!isLikelyContactLine(fourth)&&
       (isAddressLine(fourth)||/^\d{1,5}[A-Za-z]?$/.test(fourth)||
        (isAddressLead(first)&&/\d/.test(fourth)))){
     addressParts.push(fourth);
@@ -454,7 +464,7 @@ function toCanonicalRows(rows){
  })).filter(row=>row.name&&row.address);
 }
 global.ToptransOCR={
- version:'0.4.3', contractVersion:'1.0', source:'TOPTRANS',
+ version:'0.4.4', contractVersion:'1.0', source:'TOPTRANS',
  recognize:recognize,
  parse:parseToptransOCR,
  parseRecords:function(text){return toCanonicalRows(parseToptransOCR(text));},
