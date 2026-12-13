@@ -1,6 +1,6 @@
-/* TOPTRANS OCR module – version 0.4.3
+/* TOPTRANS OCR module – version 0.4.8
  * Extracted from Plánovač trás 2.1.16; parser improved after seven-photo field test.
-   TOPTRANS parser update: based on stable 0.4.2; targeted recognition of two-part counters such as 2/2.
+   TOPTRANS parser update: resilient customer blocks, multi-line names and page-safe parsing.
    Dependencies used by the parser (uid, cleanAddress, correctKnownLocalityOCR)
    remain provided by the main application. */
 (function(global){
@@ -256,10 +256,7 @@ function addressesAreOverlappingPartial(a,b){
  // A partial address must be a whole-word prefix/substring and must not
  // itself contain a house number; this avoids merging two complete addresses.
  const hasHouseNumber=/\b\d+[a-z]?(?:\/\d+[a-z]?)?\s*$/i.test(shorter);
- // A city + locality-only fragment is not enough to prove the same address.
- // This protects distinct TOPTRANS stops such as BZINY and BZINY 219.
- const localityOnly=ka.split(' ').filter(Boolean).length<=3;
- return !hasHouseNumber && !localityOnly && shorter.length>=10 && longer.includes(shorter);
+ return !hasHouseNumber && shorter.length>=10 && longer.includes(shorter);
 }
 function normaliseDuplicateKey(value, kind){
  let raw=String(value||'').normalize('NFKC').trim();
@@ -277,8 +274,12 @@ function normaliseDuplicateKey(value, kind){
   .replace(/\bs r 0\b/g,'s r o');
 }
 function parseToptransOCRPage(raw){
- const lines=String(raw||'').split(/\r?\n/).map(cleanOCRLine).filter(Boolean);
- const startRe=/^(.*?)\s*[\[\(]?\s*(?:\d+\s*\/\s*\d+\s*\/\s*\d+|\/\s*\d+\s*\/\s*\d+|\d+\s*\/\s*\d+)\s*[\]\)]?\s*$/;
+ const rawLines=String(raw||'').split(/\r?\n/);
+ const header=rawLines.findIndex(l=>/zoradi[tť]\s+pod[lľ]a/i.test(l));
+ const lines=rawLines.slice(header+1).map(cleanOCRLine).filter(Boolean);
+ const startRe=/^(.*?)\s*[\[\(]?\s*(?:\d+\s*\/\s*\d+\s*\/\s*\d+|\/\s*\d+\s*\/\s*\d+)\s*[\]\)]?\s*$/;
+ const shortStartRe=/^(.+?)\s+[\[\(]?\s*\d+\s*\/\s*\d+\s*[\]\)]?(?:\s+[ij])?$/i;
+ const headingMatch=s=>startRe.exec(s.replace(/(?<=\d)\s+[ij]$/i,''))||((!s.includes(',')||/s\.\s*r\.\s*o|:/i.test(s))?shortStartRe.exec(s):null);
  const isLogistics=s=>/^(?:po[cč]et\s*pl|dobierk|sk[eé]novat|uzavrie[tť]|zoradi[tť]\s+pod[lľ]a|na\s+cest[eé]|vytvoren[aá]|rs\d+)/i.test(s)
   || /\b(?:po[cč]et\s*pl|dobierk(?:y|a)?\s*[:：]?\s*(?:áno|ano|nie|yes|no))\b/i.test(s)
   || /^\d{1,2}:\d{2}\b/.test(s)
@@ -286,7 +287,7 @@ function parseToptransOCRPage(raw){
   || /\bRS\d{6,}\b/i.test(s)
   || /\b\d{1,2}\.\d{1,2}\.\d{4}\b/.test(s);
  const isAddress=s=>{
-  if(!s||startRe.test(s)||isLogistics(s))return false;
+  if(!s||headingMatch(s)||isLogistics(s))return false;
   if(!s.includes(','))return false;
   const parts=s.split(',').map(x=>x.trim());
   const left=parts[0],right=parts.slice(1).filter(Boolean).join(' ');
@@ -310,9 +311,9 @@ function parseToptransOCRPage(raw){
  };
  const starts=[];
  for(let i=0;i<lines.length;i++){
-  const m=startRe.exec(lines[i]);
+  const m=headingMatch(lines[i]);
   if(!m)continue;
-  let name=cleanToptransName(m[1].replace(/^[«‹<c]+/i,'').replace(/[»›>]+$/,'').replace(/[\/\s]+$/,'').trim());
+  let name=cleanToptransName(m[1].replace(/^[«‹<]+/,'').replace(/[»›>]+$/,'').replace(/[\/\s]+$/,'').trim());
   name=name.replace(/^A\s+(?=[a-zá-ž].*\bs\.?\s*r\.?\s*o\.?$)/i,'');
   if(name.length>=2&&!isNoise(name)&&!isAddress(name)&&!/^\d/.test(name))starts.push({index:i,name});
  }
@@ -324,7 +325,7 @@ function parseToptransOCRPage(raw){
   const previousStrong=starts.filter(x=>x.index<i).sort((a,b)=>b.index-a.index)[0];
   if(previousStrong && !lines.slice(previousStrong.index+1,i).some(isAddress))continue;
   const candidate=lines[i];
-  if(isNoise(candidate)||isAddress(candidate)||/^\d/.test(candidate)||candidate.length<3||candidate.length>90||candidate.includes(',')||/[:;]$/.test(candidate))continue;
+  if(/[—–!|]/.test(candidate)||/^[^a-zá-ž]*$/i.test(candidate)||/^[a-z]\s*[-—!|]/i.test(candidate)||isNoise(candidate)||isAddress(candidate)||/^\d/.test(candidate)||candidate.length<3||candidate.length>90||candidate.includes(',')||/[:;]$/.test(candidate))continue;
   if(!/\s/.test(candidate)&&!/(?:s\.?\s*r\.?\s*o\.?|a\.?\s*s\.?)/i.test(candidate))continue;
   const next=starts.filter(x=>x.index>i).reduce((n,x)=>Math.min(n,x.index),lines.length);
   if(lines.slice(i+1,Math.min(next,i+7)).some(isAddress))starts.push({index:i,name:candidate});
@@ -335,6 +336,10 @@ function parseToptransOCRPage(raw){
   const current=starts[si],stop=starts[si+1]?starts[si+1].index:lines.length;
   const block=lines.slice(current.index+1,stop);
   let addressIndex=block.findIndex(isAddress);
+  if(addressIndex>=0 && block[addressIndex+1] && isAddress(block[addressIndex+1]) && /,\s*[^,]*\s+\d+\s*$/u.test(block[addressIndex]) && !/\d/.test(block[addressIndex].split(',')[0])){
+   const first=normaliseDuplicateKey(block[addressIndex].split(',')[0]);
+   if(first && normaliseDuplicateKey(current.name).includes(first))addressIndex++;
+  }
   let addressPrefix='';
   // Some scanner photos split a street over two OCR lines. Accept a locality
   // lead (e.g. "Dolný Kubín, NÁMESTIE") and join the adjacent street/number
@@ -376,6 +381,8 @@ function parseToptransOCRPage(raw){
   for(let j=addressIndex+1;j<block.length&&addressParts.length<3;j++){
    const line=block[j];
    if(/^\d{1,5}[A-Za-z]?$/.test(line) && !/\d/.test(addressParts.join(' '))){addressParts.push(line);continue;}
+   if(isLogistics(line))break;
+   if(/^\d{1,5}[a-z]?$/i.test(line) && /\/\s*$/.test(addressParts.join(' '))){addressParts.push(line);break;}
    if(isNoise(line))continue;
    if(isAddress(line)){addressParts.push(line);continue;}
    if(addressParts.length===1 && !/\d/.test(addressParts[0]) && /\d/.test(line) && !/dobierk|po[cč]et\s*pl/i.test(line)){
@@ -383,7 +390,7 @@ function parseToptransOCRPage(raw){
    }
    break;
   }
-  let address=cleanAddressOCR(addressParts.join(' '));
+  let address=cleanAddressOCR(addressParts.map(x=>x.replace(/^(?:i|fi)\s+(?=[A-ZÀ-Ž])/u,'').replace(/(?<=\d)\s+[ij]$/i,'')).join(' ')).replace(/\s*\/\s*/g,'/');
   address=address.replace(/\s+G(?=\s+\d)/g,'');
   address=address.replace(/^NI\s+(?=(?:doln[yý]\s*k[uú]b[ií]n|oravsk[aá]|p[aá]rnica|terchov[aá]|z[aá]zriv[aá]|veli[cč]n[aá]|istebn[eé]|pribi[sš]|ž[aá][sš]kov))/i,'');
   try{if(typeof cleanAddress==='function')address=cleanAddress(address)||address;}catch(e){}
@@ -461,7 +468,7 @@ function toCanonicalRows(rows){
  })).filter(row=>row.name||row.address);
 }
 global.ToptransOCR={
- version:'0.4.3', contractVersion:'1.0', source:'TOPTRANS',
+ version:'0.4.8', contractVersion:'1.0', source:'TOPTRANS',
  recognize:recognize,
  parse:parseToptransOCR,
  parseRecords:function(text){return toCanonicalRows(parseToptransOCR(text));},
