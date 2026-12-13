@@ -1,6 +1,6 @@
 /* TOPTRANS OCR module – version 0.4.3
  * Extracted from Plánovač trás 2.1.16; parser improved after seven-photo field test.
-   TOPTRANS parser update: resilient customer blocks, multi-line names and page-safe parsing.
+   TOPTRANS parser update: strict bold-heading + fixed-row address extraction.
    Dependencies used by the parser (uid, cleanAddress, correctKnownLocalityOCR)
    remain provided by the main application. */
 (function(global){
@@ -274,140 +274,84 @@ function normaliseDuplicateKey(value, kind){
   .replace(/\bs r 0\b/g,'s r o');
 }
 function parseToptransOCRPage(raw, boldLineIndexes){
+ // TOPTRANS cards have a fixed visual structure:
+ // 1) bold customer heading, 2) irrelevant recipient/contact line,
+ // 3) address, 4) optional address continuation. PL/COD and other
+ // scanner metadata are never part of a customer record.
  const lines=String(raw||'').split(/\r?\n/).map(cleanOCRLine).filter(Boolean);
  const boldLines=new Set(Array.isArray(boldLineIndexes)?boldLineIndexes:[]);
- // TOPTRANS uses bold type for the customer heading. Counter variants include
- // the common OCR loss of the leading zero (e.g. 2/2 instead of 0/2/2).
- const startRe=/^(.*?)\s*[\[\(]?\s*(?:\d+\s*\/\s*\d+\s*\/\s*\d+|\/\s*\d+\s*\/\s*\d+|\d+\s*\/\s*\d+)\s*[\]\)]?\s*$/;
+ const counterRe=/\s*[\[\(]?\s*(?:\d+\s*\/\s*\d+\s*\/\s*\d+|\/\s*\d+\s*\/\s*\d+|\d+\s*\/\s*\d+)\s*[\]\)]?\s*$/;
  const isLogistics=s=>/^(?:po[cč]et\s*pl|dobierk|sk[eé]novat|uzavrie[tť]|zoradi[tť]\s+pod[lľ]a|na\s+cest[eé]|vytvoren[aá]|rs\d+)/i.test(s)
   || /\b(?:po[cč]et\s*pl|dobierk(?:y|a)?\s*[:：]?\s*(?:áno|ano|nie|yes|no))\b/i.test(s)
   || /^\d{1,2}:\d{2}\b/.test(s)
   || /^\d+\s*\/\s*\d+\s*\/\s*\d+\s*(?:\([^)]*\))?$/i.test(s)
   || /\bRS\d{6,}\b/i.test(s)
   || /\b\d{1,2}\.\d{1,2}\.\d{4}\b/.test(s);
- const isAddress=s=>{
-  if(!s||startRe.test(s)||isLogistics(s))return false;
-  if(!s.includes(','))return false;
-  const parts=s.split(',').map(x=>x.trim());
-  const left=parts[0],right=parts.slice(1).filter(Boolean).join(' ');
-  if(parts.length<2)return false;
-  if(/\d/.test(s))return true;
-  // Without a house number, accept only a recognizable locality prefix.
-  // This prevents recipient lines such as "A Pucikova, Denisa" from
-  // being mistaken for an address.
-  return /(?:doln[yý]\s*k[uú]b[ií]n|oravsk[aá]\s+poruba|medzibrodie|v[yý]sn[yý]\s*k[uú]b[ií]n|p[aá]rnica|terchov[aá]|z[aá]zriv[aá]|veli[cč]n[aá]|istebn[eé]|pribi[sš])/i.test(left);
+ const isAddressLine=s=>{
+  if(!s||isLogistics(s)||counterRe.test(s))return false;
+  // TOPTRANS addresses normally contain locality + comma + street/number.
+  // A locality lead without a number is accepted only when the next (4th)
+  // row supplies the continuation/house number.
+  return s.includes(',') && /[A-Za-zÀ-ž]/u.test(s) &&
+    ( /\d/.test(s) || /(?:doln[yý]\s*k[uú]b[ií]n|oravsk[aá]\s+poruba|medzibrodie|v[yý]sn[yý]\s*k[uú]b[ií]n|p[aá]rnica|terchov[aá]|z[aá]zriv[aá]|veli[cč]n[aá]|istebn[eé]|pribi[sš])/i.test(s.split(',')[0]) );
  };
- const isAddressLead=s=>!!s && !isNoise(s) && s.includes(',') && /(?:doln[yý]\s*k[uú]b[ií]n|oravsk[aá]\s+poruba|medzibrodie|v[yý]sn[yý]\s*k[uú]b[ií]n|p[aá]rnica|terchov[aá]|z[aá]zriv[aá]|veli[cč]n[aá]|istebn[eé]|pribi[sš])/i.test(s.split(',')[0]) && !/\d/.test(s);
- const isNoise=s=>!s||isLogistics(s)||/^(?:###\s*STRANA|strana\b|zoradi[tť]\s+pod[lľ]a|[\d:]+\s*)$/i.test(s)
-  || /^\d{1,2}:\d{2}\b/.test(s) || /^RS\d{5,}/i.test(s)
-  || /^[^A-Za-zÀ-ž0-9]*$/u.test(s)
-  || /^(?:tab\s*p\d+|sk[eé]novat|uzavrie[tť])\b/i.test(s);
- const isNameContinuation=s=>{
-  if(!s||s.length>90||isNoise(s)||isAddress(s)||s.includes(',')||/\d/.test(s))return false;
-  if(/^(?:s\.?\s*r\.?\s*o\.?|a\.?\s*s\.?)$/i.test(s))return true;
-  // A lower-case continuation commonly completes long company/institution names.
-  return s===s.toLocaleLowerCase('sk') && !/[.]/.test(s) && /[a-zá-ž]{3}/i.test(s) && s.split(/\s+/).length<=6;
- };
+ const isAddressLead=s=>!!s&&!isLogistics(s)&&s.includes(',')&&!/\d/.test(s)&&
+   /(?:doln[yý]\s*k[uú]b[ií]n|oravsk[aá]\s+poruba|medzibrodie|v[yý]sn[yý]\s*k[uú]b[ií]n|p[aá]rnica|terchov[aá]|z[aá]zriv[aá]|veli[cč]n[aá]|istebn[eé]|pribi[sš])/i.test(s.split(',')[0]);
+ const isNoise=s=>!s||isLogistics(s)||/^###\s*STRANA|^strana\b|^zoradi[tť]\s+pod[lľ]a/i.test(s)||/^[^A-Za-zÀ-ž0-9]*$/u.test(s);
  const starts=[];
- for(let i=0;i<lines.length;i++){
-  const m=startRe.exec(lines[i]);
-  if(!m)continue;
-  let name=cleanToptransName(m[1].replace(/^[«‹<c]+/i,'').replace(/[»›>]+$/,'').replace(/[\/\s]+$/,'').trim());
-  name=name.replace(/^A\s+(?=[a-zá-ž].*\bs\.?\s*r\.?\s*o\.?$)/i,'');
-  if(name.length>=2&&!isNoise(name)&&!isAddress(name)&&!/^\d/.test(name))starts.push({index:i,name,kind:'counter'});
- }
- // TOPTRANS customer headings are printed in bold. A bold line is a strong
- // heading candidate even when the counter is missing or unreadable. Commas
- // and colons are valid in company/branch names (e.g. HAGARD: HAL, Pobočka...).
- for(let i=0;i<lines.length;i++){
-  if(!boldLines.has(i)||starts.some(x=>x.index===i))continue;
+ for(const i of boldLines){
+  if(i<0||i>=lines.length)continue;
   const candidate=lines[i];
-  if(isNoise(candidate)||isAddress(candidate)||/^\d/.test(candidate)||candidate.length<2||candidate.length>110)continue;
-  if(/^(?:po[cč]et\s*pl|dobierk)/i.test(candidate))continue;
-  starts.push({index:i,name:cleanToptransName(candidate),kind:'bold'});
- }
- // A weak heading without the x/y counter is accepted only when a clear
- // address follows before the next strong heading. COD is deliberately not
- // required: the scanner may omit or garble that field in OCR.
- for(let i=0;i<lines.length;i++){
-  if(starts.some(x=>x.index===i))continue;
-  const previousStrong=starts.filter(x=>x.index<i).sort((a,b)=>b.index-a.index)[0];
-  if(previousStrong && !lines.slice(previousStrong.index+1,i).some(isAddress))continue;
-  const candidate=lines[i];
-  if(isNoise(candidate)||isAddress(candidate)||/^\d/.test(candidate)||candidate.length<3||candidate.length>90||candidate.includes(',')||/[:;]$/.test(candidate))continue;
-  if(!/\s/.test(candidate)&&!/(?:s\.?\s*r\.?\s*o\.?|a\.?\s*s\.?)/i.test(candidate))continue;
-  const next=starts.filter(x=>x.index>i).reduce((n,x)=>Math.min(n,x.index),lines.length);
-  if(lines.slice(i+1,Math.min(next,i+7)).some(isAddress))starts.push({index:i,name:candidate});
+  if(isNoise(candidate)||candidate.length<2||candidate.length>110)continue;
+  // A bold heading may have the delivery counter appended to it. Remove it
+  // from the customer name; punctuation in company names is valid.
+  const name=cleanToptransName(candidate.replace(counterRe,'').replace(/[\/\s]+$/,'').trim());
+  if(name.length>=2&&!isNoise(name)&&!/^\d/.test(name))starts.push({index:i,name});
  }
  starts.sort((a,b)=>a.index-b.index);
  const rows=[];
  for(let si=0;si<starts.length;si++){
-  const current=starts[si],stop=starts[si+1]?starts[si+1].index:lines.length;
-  const block=lines.slice(current.index+1,stop);
-  let addressIndex=block.findIndex(isAddress);
-  let addressPrefix='';
-  // Some scanner photos split a street over two OCR lines. Accept a locality
-  // lead (e.g. "Dolný Kubín, NÁMESTIE") and join the adjacent street/number
-  // fragment, including the reverse visual order seen at a page boundary.
-  if(addressIndex<0){
-   const lead=block.findIndex(isAddressLead);
-   if(lead>=0){
-    const prev=lead>0?block[lead-1]:'';
-    const next=block[lead+1]||'';
-    if(prev && /\d/.test(prev) && !isNoise(prev)){addressIndex=lead;addressPrefix=prev;}
-    else if(next && /\d/.test(next) && !isNoise(next)){addressIndex=lead;}
-   }
-  }
-  // Keep a recognized customer even when OCR did not capture the address.
-  // Mark it for manual review; never borrow data from the next block/page.
-  if(addressIndex<0){
-   if(current.name && !isNoise(current.name)){
-    rows.push({id:'',name:current.name,address:'',addressStatus:'check',needsAddressCheck:true});
-   }
+  const current=starts[si],nextStart=starts[si+1]?starts[si+1].index:lines.length;
+  // The second row is deliberately skipped, regardless of its contents.
+  // The third row is the only primary address row.
+  const addressIndex=current.index+2;
+  if(addressIndex>=nextStart||addressIndex>=lines.length){
+   // A heading without its own third-row address is not an importable stop.
    continue;
   }
-  let name=cleanToptransName(current.name);
-  let contact='';
-  for(let i=0;i<addressIndex;i++){
-   const line=block[i];
-   if(isNoise(line)||/^\s*[,.;:-]+\s*$/.test(line))continue;
-   if(isNameContinuation(line)){
-    const a=normaliseDuplicateKey(name),b=normaliseDuplicateKey(line);
-    if(!a.includes(b))name=cleanOCRLine(name+' '+line);
-   }else if(!contact){
-    contact=line.replace(/^[,;:\s]+|[,;:\s]+$/g,'').trim();
+  let first=lines[addressIndex];
+  let addressParts=[];
+  if(isAddressLine(first)||isAddressLead(first))addressParts.push(first);
+  // Optional fourth row: append only a plausible address continuation.
+  const continuationIndex=current.index+3;
+  if(addressParts.length&&continuationIndex<nextStart&&continuationIndex<lines.length){
+   const fourth=lines[continuationIndex];
+   if(!isLogistics(fourth)&&!counterRe.test(fourth)&&
+      (isAddressLine(fourth)||/^\d{1,5}[A-Za-z]?$/.test(fourth)||
+       (isAddressLead(first)&&/\d/.test(fourth)))){
+    addressParts.push(fourth);
    }
   }
-  const addressParts=[];
-  if(addressPrefix)addressParts.push(addressPrefix.replace(/[:;]+$/,'').trim());
-  addressParts.push(block[addressIndex]);
-  // Some scanner addresses wrap the locality and street/house number onto
-  // consecutive lines. Join only a directly following address-like line.
-  for(let j=addressIndex+1;j<block.length&&addressParts.length<3;j++){
-   const line=block[j];
-   if(/^\d{1,5}[A-Za-z]?$/.test(line) && !/\d/.test(addressParts.join(' '))){addressParts.push(line);continue;}
-   if(isNoise(line))continue;
-   if(isAddress(line)){addressParts.push(line);continue;}
-   if(addressParts.length===1 && !/\d/.test(addressParts[0]) && /\d/.test(line) && !/dobierk|po[cč]et\s*pl/i.test(line)){
-    addressParts.push(line);continue;
-   }
-   break;
+  if(!addressParts.length){
+   // A heading without its own third-row address is not an importable stop.
+   continue;
   }
   let address=cleanAddressOCR(addressParts.join(' '));
-  address=address.replace(/\s+G(?=\s+\d)/g,'');
-  address=address.replace(/^NI\s+(?=(?:doln[yý]\s*k[uú]b[ií]n|oravsk[aá]|p[aá]rnica|terchov[aá]|z[aá]zriv[aá]|veli[cč]n[aá]|istebn[eé]|pribi[sš]))/i,'');
   try{if(typeof cleanAddress==='function')address=cleanAddress(address)||address;}catch(e){}
   address=cleanAddressOCR(address);
   try{if(typeof correctKnownLocalityOCR==='function')address=correctKnownLocalityOCR(address)||address;}catch(e){}
-  if(!name||!address||isNoise(name)||isNoise(address))continue;
-  if(/\b\d{1,2}\.\s*\d{1,2}\.\s*\d{4}\b/.test(address)||/\bRS\d{6,}\b/i.test(address))continue;
-  // Logistics fields (parcel count and COD) are intentionally not interpreted.
-  const addressHasHouseNumber=/\b\d+[a-zA-Z]?(?:\/\d+[a-zA-Z]?)?\s*[.,;:)]*\s*$/.test(cleanAddressOCR(address));
-  rows.push({id:typeof uid==='function'?uid():('tt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)),name,address,
-   packages:'',hasCod:false,type:'dorucenie',done:false,retry:false,contact,
+  address=cleanAddressOCR(address);
+  if(!current.name||!address||isNoise(current.name)||isNoise(address)){
+   // A heading without its own third-row address is not an importable stop.
+   continue;
+  }
+  const addressHasHouseNumber=/\b\d+[a-zA-Z]?(?:\/\d+[a-zA-Z]?)?\s*[.,;:)]*\s*$/.test(address);
+  rows.push({id:typeof uid==='function'?uid():('tt-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)),
+   name:current.name,address,packages:'',hasCod:false,type:'dorucenie',done:false,retry:false,contact:'',
    addressStatus:addressHasHouseNumber?'ok':'check',needsAddressCheck:!addressHasHouseNumber});
  }
- // Deduplicate only when BOTH the customer name and the complete address match.
+ // Merge only exact name + address duplicates. Same-name stops with different
+ // addresses (e.g. DALNO TRADE) remain separate.
  const unique=[],seen=new Set();
  for(const row of rows){
   const key=normaliseDuplicateKey(row.name,'name')+'|'+normaliseDuplicateKey(row.address,'address');
@@ -416,7 +360,6 @@ function parseToptransOCRPage(raw, boldLineIndexes){
  }
  return unique;
 }
-
 
 function detectBoldLineIndexes(data, image){
  // Tesseract's plain text drops font weight. Estimate stroke thickness directly
@@ -508,7 +451,7 @@ function toCanonicalRows(rows){
   name:String(row.name||'').trim(),
   address:String(row.address||'').trim(),
   addressStatus:row.addressStatus==='ok'?'ok':'check'
- })).filter(row=>row.name||row.address);
+ })).filter(row=>row.name&&row.address);
 }
 global.ToptransOCR={
  version:'0.4.3', contractVersion:'1.0', source:'TOPTRANS',
