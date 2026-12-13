@@ -1,4 +1,4 @@
-/* TOPTRANS OCR module – version 0.4.5
+/* TOPTRANS OCR module – version 0.4.6
  * Extracted from Plánovač trás 2.1.16; parser update: resilient heading fallback and fixed customer-card row parsing.
    TOPTRANS parser update: strict bold-heading + fixed-row address extraction.
    Dependencies used by the parser (uid, cleanAddress, correctKnownLocalityOCR)
@@ -273,7 +273,7 @@ function parseToptransOCRPage(raw, boldLineIndexes){
  // 1) bold customer heading, 2) irrelevant recipient/contact line,
  // 3) address, 4) optional address continuation. PL/COD and other
  // scanner metadata are never part of a customer record.
- const lines=String(raw||'').split(/\r?\n/).map(cleanOCRLine).filter(Boolean);
+ const lines=String(raw||'').split(/\r?\n/).map(rawLine=>{const cleaned=cleanOCRLine(rawLine);return cleaned||(/^\s*[,，;:]+\s*$/.test(rawLine)?',':'');});
  const boldLines=new Set(Array.isArray(boldLineIndexes)?boldLineIndexes:[]);
  const counterRe=/\s*[\[\(]?\s*(?:\d+\s*\/\s*\d+\s*\/\s*\d+|\/\s*\d+\s*\/\s*\d+|\d+\s*\/\s*\d+)\s*[\]\)]?\s*$/;
  const isLogistics=s=>/^(?:po[cč]et\s*pl|dobierk|sk[eé]novat|uzavrie[tť]|zoradi[tť]\s+pod[lľ]a|na\s+cest[eé]|vytvoren[aá]|rs\d+)/i.test(s)
@@ -441,7 +441,7 @@ async function recognize(files, options){
    for(let v=0;v<variants.length;v++){
     onProgress({status:'Rozpoznávam fotografiu '+(i+1)+'/'+files.length+' – priechod '+(v+1)+'/2…'});
     const candidate=await worker.recognize(variants[v]);
-    const candidateLines=(candidate.data.lines||[]).map(l=>cleanOCRLine(l.text)).filter(Boolean);
+    const candidateLines=(candidate.data.lines||[]).map(l=>{const t=cleanOCRLine(l.text);return t||(/^\s*[,，;:]+\s*$/.test(String(l.text||''))?',':'');});
     const candidateText=candidateLines.join('\n');
     const candidateHints=detectBoldLineIndexes(candidate.data,variants[v]);
     const candidateRows=parseToptransOCR('### STRANA '+(i+1)+' ###\n'+candidateText,[candidateHints]);
@@ -449,7 +449,7 @@ async function recognize(files, options){
     const score=confidence+(Math.min(candidateRows.length,24)*1.8)+(Math.min(candidateLines.length,60)*0.08);
     if(score>bestScore){bestScore=score;bestResult=candidate;bestHints=candidateHints;}
    }
-   const lines=(bestResult.data.lines||[]).map(l=>({text:cleanOCRLine(l.text),y:l.bbox?l.bbox.y0:0})).filter(l=>l.text).sort((a,b)=>a.y-b.y);
+   const lines=(bestResult.data.lines||[]).map(l=>{const t=cleanOCRLine(l.text);return {text:t||(/^\s*[,，;:]+\s*$/.test(String(l.text||''))?',':'') ,y:l.bbox?l.bbox.y0:0};}).sort((a,b)=>a.y-b.y);
    all.push('### STRANA '+(i+1)+' ###\n'+lines.map(l=>l.text).join('\n'));
    // Store indexes against the final selected OCR line order for page parsing.
    pageBoldHints[i]=bestHints;
@@ -467,7 +467,7 @@ function toCanonicalRows(rows){
  })).filter(row=>row.name&&row.address);
 }
 global.ToptransOCR={
- version:'0.4.5', contractVersion:'1.0', source:'TOPTRANS',
+ version:'0.4.6', contractVersion:'1.0', source:'TOPTRANS',
  recognize:recognize,
  parse:parseToptransOCR,
  parseRecords:function(text){return toCanonicalRows(parseToptransOCR(text));},
