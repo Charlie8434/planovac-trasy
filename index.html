@@ -99,6 +99,8 @@ textarea.control{min-height:130px;resize:vertical}
 #cameraVideo{display:block;width:100%;height:calc(100dvh - 116px - env(safe-area-inset-bottom));max-height:none;flex:1;min-height:0;object-fit:contain;background:#000;touch-action:manipulation}
 .camera-controls{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));justify-content:center;flex-wrap:wrap;flex-shrink:0;background:#020617}
 .camera-controls button{border:0;border-radius:9px;padding:12px 16px;font-weight:800;background:#334155;color:#fff;min-height:48px;font-size:15px}
+.camera-controls button:disabled{opacity:.45;cursor:not-allowed}
+#cameraReviewHint{display:none}#liveCamera.reviewing #cameraReviewHint{display:block}#liveCamera.reviewing #cameraHint{display:none}
 .camera-controls .capture{background:#16a34a;font-size:18px;min-width:125px}
 .camera-hint{font-size:12px;line-height:1.35;color:#cbd5e1;text-align:center;padding:8px 12px 10px;background:#020617;flex-shrink:0}
 #cameraPhotoPreview{display:none;width:100%;height:calc(100dvh - 116px - env(safe-area-inset-bottom));max-height:none;flex:1;min-height:0;object-fit:contain;background:#000}
@@ -212,7 +214,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.6</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.7</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -299,8 +301,10 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
    <div class="choice"><button type="button" onclick="document.getElementById('galleryInput').click()">🖼️ Pridať foto z galérie</button><button type="button" onclick="startLiveCamera()">📷 Fotoaparát v aplikácii</button><button type="button" onclick="clearPhotoFiles()">🗑️ Vymazať fotky</button></div>
    <div id="liveCamera">
     <video id="cameraVideo" autoplay playsinline muted></video>
+    <div id="cameraHint" class="camera-hint" role="status" aria-live="polite"></div>
+    <div id="cameraReviewHint" class="camera-hint"></div>
     <img id="cameraPhotoPreview" alt="Náhľad odfotenej fotografie">
-    <div class="camera-controls" id="cameraLiveControls"><button type="button" onclick="switchLiveCamera()">🔄 Otočiť kameru</button><button type="button" class="capture" onclick="captureLivePhoto()">● Odfotiť</button><button type="button" onclick="closeCameraAndRunOCR()">🔎 Načítať zastávky</button></div>
+    <div class="camera-controls" id="cameraLiveControls"><button type="button" onclick="switchLiveCamera()">🔄 Otočiť kameru</button><button type="button" class="capture" id="cameraCapture" disabled onclick="captureLivePhoto()">● Odfotiť</button><button type="button" onclick="closeCameraAndRunOCR()">🔎 Načítať zastávky</button><button type="button" onclick="stopLiveCamera()">✕ Zavrieť</button></div>
 
     <div id="cameraReviewControls"><button type="button" id="cameraRetake" aria-label="Zrušiť fotografiu a odfotiť znova" onclick="retakeLivePhoto()">✕</button><button type="button" id="cameraAccept" aria-label="Potvrdiť fotografiu" onclick="confirmLivePhoto()">✓</button></div>
 
@@ -1042,23 +1046,44 @@ let selectedPhotoFiles=[];
 let detectedOCRSource="toptrans";
 // v0.1.33: camera preview inside app. Use native camera stream at its full
 // available resolution and request continuous autofocus where supported.
-let liveCameraStream=null,liveCameraFacing='environment';
+let liveCameraStream=null,liveCameraFacing='environment',cameraGeneration=0;
+function cameraReady(){const v=document.getElementById('cameraVideo');return !!(liveCameraStream&&liveCameraStream.getVideoTracks().some(t=>t.readyState==='live')&&v.readyState>=2&&v.videoWidth&&v.videoHeight&&!v.paused)}
+function updateCameraCapture(){document.getElementById('cameraCapture').disabled=!cameraReady()}
+async function waitCameraFrame(video,generation){
+ const deadline=Date.now()+10000;
+ while(generation===cameraGeneration&&Date.now()<deadline){if(cameraReady())return;await new Promise(r=>setTimeout(r,100))}
+ throw new Error('Kamera neposkytuje živý obraz');
+}
 async function startLiveCamera(){
  const box=document.getElementById('liveCamera'),video=document.getElementById('cameraVideo'),hint=document.getElementById('cameraHint');
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){hint.textContent='Tento prehliadač nepodporuje kameru priamo v aplikácii. Skús otvoriť plánovač v Chrome.';box.classList.add('open');return}
- stopLiveCamera(false);box.classList.add('open');hint.textContent='Spúšťam kameru na celej obrazovke a automatické zaostrovanie…';
- try{
-  liveCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:liveCameraFacing},width:{ideal:2560},height:{ideal:1920}}});
-  video.srcObject=liveCameraStream;await video.play();
-  const track=liveCameraStream.getVideoTracks()[0];
-  try{await track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){console.log('Continuous autofocus constraint not supported',e)}
-  const caps=track.getCapabilities?track.getCapabilities():{};
-  const fm=caps.focusMode||[];
-  hint.textContent=(fm.includes('continuous')?'Automatické priebežné zaostrovanie zapnuté. ':'Kamera používa svoje predvolené zaostrovanie. ')+'Ťukni na text pre pokus o zaostrenie, potom odfoť.';
- }catch(e){console.error('Camera start error',e);hint.textContent='Kameru sa nepodarilo spustiť: '+(e.message||e)+'. Skontroluj povolenie kamery v nastaveniach stránky Chrome.';}
+ stopLiveCamera(false);const generation=cameraGeneration;box.classList.add('open');hint.textContent='Spúšťam kameru…';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){hint.textContent='Kamera nie je dostupná. Použi HTTPS a povoľ kameru v prehliadači.';return}
+ const options=[{facingMode:{ideal:liveCameraFacing},width:{ideal:2560},height:{ideal:1920}},{facingMode:{ideal:liveCameraFacing}},true];
+ let lastError;
+ for(const constraints of options){
+  if(generation!==cameraGeneration)return;
+  try{
+   const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:constraints});
+   if(generation!==cameraGeneration){stream.getTracks().forEach(t=>t.stop());return}
+   liveCameraStream=stream;video.muted=true;video.playsInline=true;video.srcObject=stream;
+   await Promise.race([video.play(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Časový limit spustenia obrazu')),10000))]);
+   await waitCameraFrame(video,generation);
+   if(generation!==cameraGeneration)return;
+   updateCameraCapture();hint.textContent='Kamera pripravená • '+video.videoWidth+' × '+video.videoHeight;
+   const track=stream.getVideoTracks()[0];
+   track.addEventListener('ended',()=>{if(generation===cameraGeneration){updateCameraCapture();hint.textContent='Kamera bola odpojená. Skús ju otvoriť znova.'}});
+   try{const caps=track.getCapabilities?track.getCapabilities():{};if((caps.focusMode||[]).includes('continuous'))track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}catch(e){}
+   return;
+  }catch(e){
+   if(generation!==cameraGeneration)return;
+   lastError=e;if(liveCameraStream)liveCameraStream.getTracks().forEach(t=>t.stop());liveCameraStream=null;video.srcObject=null;updateCameraCapture();
+   if(['NotAllowedError','SecurityError','NotFoundError'].includes(e.name))break;
+  }
+ }
+ hint.textContent='Kameru sa nepodarilo spustiť: '+(lastError?.name||'Chyba')+' – '+(lastError?.message||'Bez obrazu')+'. Skontroluj povolenia alebo použi galériu.';
 }
 async function switchLiveCamera(){liveCameraFacing=liveCameraFacing==='environment'?'user':'environment';await startLiveCamera()}
-function stopLiveCamera(hide=true){if(liveCameraStream){liveCameraStream.getTracks().forEach(t=>t.stop());liveCameraStream=null}const v=document.getElementById('cameraVideo');if(v)v.srcObject=null;pendingLivePhoto=null;const p=document.getElementById('cameraPhotoPreview');if(p)p.removeAttribute('src');const box=document.getElementById('liveCamera');box.classList.remove('reviewing');if(hide)box.classList.remove('open')}
+function stopLiveCamera(hide=true){cameraGeneration++;if(liveCameraStream){liveCameraStream.getTracks().forEach(t=>t.stop());liveCameraStream=null}const v=document.getElementById('cameraVideo');if(v){v.pause();v.srcObject=null}pendingLivePhoto=null;const p=document.getElementById('cameraPhotoPreview');if(p)p.removeAttribute('src');const box=document.getElementById('liveCamera');box.classList.remove('reviewing');if(hide)box.classList.remove('open');updateCameraCapture()}
 async function tryFocusLiveCamera(){if(!liveCameraStream)return;const track=liveCameraStream.getVideoTracks()[0];try{await track.applyConstraints({advanced:[{focusMode:'single-shot'}]});setTimeout(()=>{if(liveCameraStream)track.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})},650)}catch(e){/* tap-to-focus is device-specific */}}
 let pendingLivePhoto=null;
 async function closeCameraAndRunOCR(){
@@ -1071,7 +1096,7 @@ async function closeCameraAndRunOCR(){
  await runOCR();
 }
 function captureLivePhoto(){
- const video=document.getElementById('cameraVideo');if(!liveCameraStream||!video.videoWidth||!video.videoHeight){toast('Kamera ešte nie je pripravená');return}
+ const video=document.getElementById('cameraVideo');if(!cameraReady()){toast('Kamera ešte nie je pripravená');return}
  const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(video,0,0,canvas.width,canvas.height);
  pendingLivePhoto=canvas.toDataURL('image/jpeg',0.96);
  const preview=document.getElementById('cameraPhotoPreview');preview.src=pendingLivePhoto;
@@ -1090,7 +1115,7 @@ function retakeLivePhoto(){
  document.getElementById('liveCamera').classList.remove('reviewing');
 }
 
-document.addEventListener('DOMContentLoaded',()=>{const v=document.getElementById('cameraVideo');if(v)v.addEventListener('click',tryFocusLiveCamera)});
+document.addEventListener('DOMContentLoaded',()=>{const v=document.getElementById('cameraVideo');if(v){v.addEventListener('click',tryFocusLiveCamera);for(const event of ['playing','pause','loadeddata','emptied','resize'])v.addEventListener(event,updateCameraCapture)}});
 async function setPhotoFiles(source){
  const picked=Array.from(source.files||[]);
  // Allow selecting the same file again, and make the picker reusable.
