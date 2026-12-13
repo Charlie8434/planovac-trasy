@@ -211,7 +211,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.4</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.5</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -338,7 +338,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  <div class="field"><label class="label">Východiskový bod trasy</label><input class="control" id="originInput" placeholder="Napr. depo Žilina alebo adresa"></div>
  <button class="submit" onclick="saveSettings()">Uložiť nastavenia</button>
  <hr>
- <div class="tabs"><button class="tab active" id="settingsCustomersTab" onclick="showSettingsTab('customers')">Zákazníci</button><button class="tab" id="settingsHistoryTab" onclick="showSettingsTab('history')">História 7 dní</button><button class="tab" id="settingsBackupTab" onclick="showSettingsTab('backup')">Záloha</button><button class="tab" id="settingsRegistryTab" onclick="showSettingsTab('registry')">Register adries</button></div>
+ <div class="tabs"><button class="tab active" id="settingsCustomersTab" onclick="showSettingsTab('customers')">Zákazníci</button><button class="tab" id="settingsHistoryTab" onclick="showSettingsTab('history')">História 7 dní</button><button class="tab" id="settingsBackupTab" onclick="showSettingsTab('backup')">Záloha</button><button class="tab" id="settingsRegistryTab" onclick="showSettingsTab('registry')">Register adries</button><button class="tab" id="settingsLegalTab" onclick="showSettingsTab('legal')">O aplikácii a licencia</button></div>
  <section id="customersPane">
   <p class="note">Ukladá sa iba meno/názov a adresa. Zákazníka môžeš rýchlo pridať do trasy ako zvoz.</p>
   <div class="grid2"><input class="control" id="customerName" placeholder="Meno / firma"><input class="control" id="customerAddress" placeholder="Adresa"></div>
@@ -358,6 +358,34 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
   <div class="field"><label class="label" for="registryFile">Voliteľne nahradiť databázu JSON / JSON.GZ</label><input class="control" type="file" id="registryFile" accept="application/json,.json,.gz,.json.gz"></div>
   <button class="submit" id="registryImportBtn" onclick="importAddressRegistry()">📂 Načítať databázu adries</button>
   <p class="note">Po načítaní sa pri rozpoznaných zastávkach zobrazí skupina / ulica. Databáza sa neukladá do zálohy trasy a neodosiela sa na internet.</p>
+ </section>
+ <section id="legalPane" class="hidden">
+  <div class="registry-status" style="margin-bottom:12px">
+   <strong>RoutePilot – vlastníctvo a autorské práva</strong>
+   <p>© 2026 RoutePilot. Všetky práva vyhradené.</p>
+   <p>RoutePilot vrátane jeho zdrojového kódu, programovej logiky, rozhrania, grafických prvkov, dokumentácie a názvu projektu je vlastným softvérovým dielom jeho autora. Vlastnícke a majetkové autorské práva zostávajú autorovi projektu; používanie aplikácie ich na používateľa neprevádza.</p>
+   <p><strong>Autor a vlastník práv:</strong> autor projektu RoutePilot. Identifikačné údaje držiteľa práv a prípadného prevádzkovateľa budú doplnené pred verejným komerčným uvedením.</p>
+  </div>
+  <div class="registry-status" style="margin-bottom:12px">
+   <strong>Licenčné podmienky testovacej verzie</strong>
+   <p>Táto verzia RoutePilot je určená na interné testovanie a osobné používanie autorom projektu, prípadne osobami, ktorým autor výslovne povolil prístup.</p>
+   <ul style="padding-left:20px;margin:8px 0">
+    <li>Používateľ získava iba obmedzené, nevýhradné a neprenosné oprávnenie používať aplikáciu na účely povoleného testovania.</li>
+    <li>Bez predchádzajúceho písomného súhlasu autora nie je povolené aplikáciu ani jej časti kopírovať, ďalej šíriť, poskytovať tretím osobám, predávať, prenajímať alebo komerčne využívať.</li>
+    <li>Nie je povolené vydávať aplikáciu alebo jej časti za vlastné dielo ani odstraňovať oznámenia o autorstve a právach.</li>
+    <li>Prípadné komponenty tretích strán sa riadia vlastnými licenciami a podmienkami ich autorov.</li>
+   </ul>
+   <p>Akékoľvek širšie oprávnenie na používanie bude upravené samostatnou licenciou alebo zmluvnými podmienkami pri komerčnom uvedení RoutePilot.</p>
+  </div>
+  <div class="registry-status" style="margin-bottom:12px">
+   <strong>Testovacia verzia a zodpovednosť</strong>
+   <p>RoutePilot je v tejto fáze vo vývoji a slúži na testovanie. Funkcie, výpočty trás, GPS údaje a odhadované časy môžu obsahovať nepresnosti. Používateľ je povinný výsledky primerane overovať a pri jazde dodržiavať dopravné predpisy. Aplikácia nenahrádza firemný skener, pokyny zamestnávateľa ani oficiálne systémy dopravcu.</p>
+  </div>
+  <div class="registry-status">
+   <strong>Ochrana údajov</strong>
+   <p>RoutePilot je navrhnutý tak, aby aktívne trasy, zákaznícke mená a adresy, história a ďalšie prevádzkové údaje zostávali uložené lokálne v zariadení používateľa a neukladali sa na vlastné servery RoutePilot. Niektoré funkcie však využívajú externé online služby, ktorým môžu byť pri ich použití odoslané potrebné adresy alebo súradnice. Podrobnosti o jednotlivých prenosoch a spracovaní údajov budú uvedené v samostatných zásadách ochrany súkromia pred verejným uvedením.</p>
+  </div>
+  <p class="note" style="margin-top:12px">Tieto informácie predstavujú základné oznámenie pre testovaciu verziu, nie úplnú licenčnú zmluvu ani právne stanovisko. Pred komerčným uvedením bude potrebné pripraviť finálne licenčné podmienky, zásady ochrany súkromia a identifikáciu prevádzkovateľa.</p>
  </section>
  <p class="note" style="margin-top:14px">Údaje sa ukladajú lokálne v tomto prehliadači. Zatiaľ sa automaticky nesynchronizujú medzi zariadeniami.</p>
 </div></div>
@@ -1257,7 +1285,7 @@ function classifyAddress(address){
 function addressGroupBadge(address){const group=classifyAddress(address);return group?'<span class="address-group" title="Skupina podľa Registra adries">'+esc(group)+'</span>':''}
 function openSettings(){document.getElementById('originInput').value=state.origin||'';showSettingsTab('customers');renderCustomers();renderHistory();openModal('settingsModal')}
 function saveSettings(){state.origin=document.getElementById('originInput').value.trim();persist();closeModal('settingsModal');renderPlanner();toast('Východiskový bod uložený')}
-function showSettingsTab(t){['customers','history','backup','registry'].forEach(k=>{document.getElementById(k+'Pane').classList.toggle('hidden',k!==t);document.getElementById('settings'+k[0].toUpperCase()+k.slice(1)+'Tab').classList.toggle('active',k===t)})}
+function showSettingsTab(t){['customers','history','backup','registry','legal'].forEach(k=>{document.getElementById(k+'Pane').classList.toggle('hidden',k!==t);document.getElementById('settings'+k[0].toUpperCase()+k.slice(1)+'Tab').classList.toggle('active',k===t)})}
 function addCustomer(){const name=document.getElementById('customerName').value.trim(),address=cleanAddress(document.getElementById('customerAddress').value);if(!name||!address){alert('Vyplň meno/názov aj adresu.');return}state.customers.push({id:uid(),name,address});document.getElementById('customerName').value='';document.getElementById('customerAddress').value='';persist();renderCustomers();toast('Zákazník uložený')}
 function renderCustomers(){const root=document.getElementById('customersList');root.innerHTML='';if(!state.customers.length){root.innerHTML='<p class="note">Databáza zákazníkov je zatiaľ prázdna.</p>';return}state.customers.forEach(c=>{const el=document.createElement('div');el.className='list-row';el.innerHTML=`<strong>${esc(c.name)}</strong><small>${esc(c.address)}</small><div style="display:flex;gap:6px;margin-top:7px"><button class="tab" onclick="addCustomerToRoute('${c.id}')">＋ Pridať zvoz</button><button class="tab" onclick="deleteCustomer('${c.id}')">Zmazať</button></div>`;root.appendChild(el)})}
 function addCustomerToRoute(id){const c=state.customers.find(x=>x.id===id);if(!c)return;state.stops.push({id:uid(),name:c.name,address:c.address,packages:'',hasCod:false,type:'zvoz',done:false,retry:false});persist();render();closeModal('settingsModal');toast('Zvoz pridaný do trasy')}
