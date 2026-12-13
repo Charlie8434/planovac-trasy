@@ -1,4 +1,4 @@
-/* TOPTRANS OCR module – version 0.4.2
+/* TOPTRANS OCR module – version 0.4.1
  * Extracted from Plánovač trás 2.1.16; parser improved after seven-photo field test.
    TOPTRANS parser update: resilient customer blocks, multi-line names and page-safe parsing.
    Dependencies used by the parser (uid, cleanAddress, correctKnownLocalityOCR)
@@ -178,23 +178,11 @@ function parseToptransOCR(raw){
    // truncated address on one page. Merge only when the customer name is
    // identical and the shorter address is a literal fragment of the longer
    // one; keep two complete, conflicting addresses as separate records.
-   const sameNamePartial=combined.find(x=>{
-    const existingName=normaliseDuplicateKey(x.name,'name');
-    const incomingName=nameKey;
-    const sameName=existingName===incomingName ||
-      stripToptransLeadingNoise(existingName)===stripToptransLeadingNoise(incomingName);
-    return sameName && (
-      addressesAreOverlappingPartial(x.address,row.address) ||
-      addressesHaveSameIdentity(x.address,row.address)
-    );
-   });
+   const sameNamePartial=combined.find(x=>
+    normaliseDuplicateKey(x.name,'name')===nameKey &&
+    addressesAreOverlappingPartial(x.address,row.address)
+   );
    if(sameNamePartial){
-    // Prefer the clean customer heading when another photo contains a noisy
-    // leading OCR fragment (for example "NE MABKA" versus "MABKA").
-    const oldName=normaliseDuplicateKey(sameNamePartial.name,'name');
-    if(stripToptransLeadingNoise(oldName)!==oldName && stripToptransLeadingNoise(nameKey)===nameKey){
-     sameNamePartial.name=row.name;
-    }
     if(row.address && (!sameNamePartial.address || (sameNamePartial.addressStatus!=='ok' && row.addressStatus==='ok'))){
      sameNamePartial.address=row.address;
      sameNamePartial.addressStatus=row.addressStatus;
@@ -228,25 +216,7 @@ function parseToptransOCR(raw){
  return combined;
 }
 function stripToptransLeadingNoise(value){
- return String(value||'').replace(/^(?:ne|[il1])\s+/,'').trim();
-}
-// Compare a complete address independently of OCR word order and punctuation.
-// A merge is allowed only when both rows have the same house number and the
-// same locality/street token set. This handles SELECT's reversed wrapped line
-// and MABKA's spacing/leading-glyph variants without merging nearby customers.
-function addressIdentity(value){
- const key=normaliseDuplicateKey(cleanAddressOCR(value),'address');
- if(!key)return null;
- const numbers=key.match(/\b\d+[a-z]?(?:\s*\/\s*\d+[a-z]?)?\b/gi)||[];
- if(!numbers.length)return null;
- const house=numbers[numbers.length-1].replace(/\s+/g,'');
- const tokens=key.replace(/\b\d+[a-z]?(?:\s*\/\s*\d+[a-z]?)?\b/gi,' ')
-   .split(/\s+/).filter(t=>t.length>1).sort();
- return {house,tokens,signature:house+'|'+tokens.join(' ')};
-}
-function addressesHaveSameIdentity(a,b){
- const aa=addressIdentity(a),bb=addressIdentity(b);
- return !!aa&&!!bb&&aa.signature===bb.signature;
+ return String(value||'').replace(/^ne\s+/,'').trim();
 }
 function addressesAreOverlappingPartial(a,b){
  const ka=normaliseDuplicateKey(a,'address'),kb=normaliseDuplicateKey(b,'address');
@@ -275,7 +245,7 @@ function normaliseDuplicateKey(value, kind){
 }
 function parseToptransOCRPage(raw){
  const lines=String(raw||'').split(/\r?\n/).map(cleanOCRLine).filter(Boolean);
- const startRe=/^(.*?)\s*[\[\(]?\s*(?:\d+\s*\/\s*\d+\s*\/\s*\d+|\/\s*\d+\s*\/\s*\d+)\s*[\]\)]?\s*$/;
+ const startRe=/^(.*?)\s*[\[\(]?\s*\d+\s*\/\s*\d+\s*\/\s*\d+\s*[\]\)]?\s*$/;
  const isLogistics=s=>/^(?:po[cč]et\s*pl|dobierk|sk[eé]novat|uzavrie[tť]|zoradi[tť]\s+pod[lľ]a|na\s+cest[eé]|vytvoren[aá]|rs\d+)/i.test(s)
   || /\b(?:po[cč]et\s*pl|dobierk(?:y|a)?\s*[:：]?\s*(?:áno|ano|nie|yes|no))\b/i.test(s)
   || /^\d{1,2}:\d{2}\b/.test(s)
@@ -303,7 +273,7 @@ function parseToptransOCRPage(raw){
   if(!s||s.length>90||isNoise(s)||isAddress(s)||s.includes(',')||/\d/.test(s))return false;
   if(/^(?:s\.?\s*r\.?\s*o\.?|a\.?\s*s\.?)$/i.test(s))return true;
   // A lower-case continuation commonly completes long company/institution names.
-  return s===s.toLocaleLowerCase('sk') && !/[.]/.test(s) && /[a-zá-ž]{3}/i.test(s) && s.split(/\s+/).length<=6;
+  return s===s.toLocaleLowerCase('sk') && /[a-zá-ž]{3}/i.test(s) && s.split(/\s+/).length<=6;
  };
  const starts=[];
  for(let i=0;i<lines.length;i++){
@@ -458,7 +428,7 @@ function toCanonicalRows(rows){
  })).filter(row=>row.name||row.address);
 }
 global.ToptransOCR={
- version:'0.4.2', contractVersion:'1.0', source:'TOPTRANS',
+ version:'0.4.1', contractVersion:'1.0', source:'TOPTRANS',
  recognize:recognize,
  parse:parseToptransOCR,
  parseRecords:function(text){return toCanonicalRows(parseToptransOCR(text));},
