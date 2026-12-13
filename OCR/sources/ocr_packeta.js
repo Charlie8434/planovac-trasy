@@ -1,5 +1,5 @@
-/* TOPTRANS OCR module – version 0.4.4
- * Extracted from Plánovač trás 2.1.16; parser update: reject contact-person rows from address and continuation fields.
+/* TOPTRANS OCR module – version 0.4.5
+ * Extracted from Plánovač trás 2.1.16; parser update: resilient heading fallback and fixed customer-card row parsing.
    TOPTRANS parser update: strict bold-heading + fixed-row address extraction.
    Dependencies used by the parser (uid, cleanAddress, correctKnownLocalityOCR)
    remain provided by the main application. */
@@ -184,8 +184,7 @@ function parseToptransOCR(raw, pageBoldHints){
     const sameName=existingName===incomingName ||
       stripToptransLeadingNoise(existingName)===stripToptransLeadingNoise(incomingName);
     return sameName && (
-      addressesAreOverlappingPartial(x.address,row.address) ||
-      addressesHaveSameIdentity(x.address,row.address)
+      normaliseDuplicateKey(x.address,'address')===normaliseDuplicateKey(row.address,'address')
     );
    });
    if(sameNamePartial){
@@ -203,11 +202,7 @@ function parseToptransOCR(raw, pageBoldHints){
    }
    // In this scanner font, the leading letters "NE" can be noise before
    // MABKA. Collapse that variant only when the complete address is equal.
-   const sameAddressNameNoise=combined.find(x=>
-    normaliseDuplicateKey(x.address,'address')===addressKey && addressKey &&
-    (stripToptransLeadingNoise(normaliseDuplicateKey(x.name,'name'))===nameKey ||
-     stripToptransLeadingNoise(nameKey)===normaliseDuplicateKey(x.name,'name'))
-   );
+   const sameAddressNameNoise=null; // only exact customer-name + address duplicates are merged
    if(sameAddressNameNoise){
     if(stripToptransLeadingNoise(normaliseDuplicateKey(sameAddressNameNoise.name,'name'))===nameKey)sameAddressNameNoise.name=row.name;
     continue;
@@ -302,21 +297,29 @@ function parseToptransOCRPage(raw, boldLineIndexes){
   // TOPTRANS addresses normally contain locality + comma + street/number.
   // A locality lead without a number is accepted only when the next (4th)
   // row supplies the continuation/house number.
-  return s.includes(',') && /[A-Za-zÀ-ž]/u.test(s) &&
-    ( /\d/.test(s) || /(?:doln[yý]\s*k[uú]b[ií]n|oravsk[aá]\s+poruba|medzibrodie|v[yý]sn[yý]\s*k[uú]b[ií]n|p[aá]rnica|terchov[aá]|z[aá]zriv[aá]|veli[cč]n[aá]|istebn[eé]|pribi[sš])/i.test(s.split(',')[0]) );
+  return s.includes(',') && /[A-Za-zÀ-ž]/u.test(s); // comma-separated locality/address; house number is not mandatory
  };
  const isAddressLead=s=>!!s&&!isLogistics(s)&&!isLikelyContactLine(s)&&s.includes(',')&&!/\d/.test(s)&&
    /(?:doln[yý]\s*k[uú]b[ií]n|oravsk[aá]\s+poruba|medzibrodie|v[yý]sn[yý]\s*k[uú]b[ií]n|p[aá]rnica|terchov[aá]|z[aá]zriv[aá]|veli[cč]n[aá]|istebn[eé]|pribi[sš])/i.test(s.split(',')[0]);
  const isNoise=s=>!s||isLogistics(s)||/^###\s*STRANA|^strana\b|^zoradi[tť]\s+pod[lľ]a/i.test(s)||/^[^A-Za-zÀ-ž0-9]*$/u.test(s);
  const starts=[];
- for(const i of boldLines){
-  if(i<0||i>=lines.length)continue;
+ const addStart=i=>{
+  if(i<0||i>=lines.length)return;
   const candidate=lines[i];
-  if(isNoise(candidate)||candidate.length<2||candidate.length>110)continue;
-  // A bold heading may have the delivery counter appended to it. Remove it
-  // from the customer name; punctuation in company names is valid.
+  if(isNoise(candidate)||candidate.length<2||candidate.length>110)return;
   const name=cleanToptransName(candidate.replace(counterRe,'').replace(/[\/\s]+$/,'').trim());
-  if(name.length>=2&&!isNoise(name)&&!/^\d/.test(name))starts.push({index:i,name});
+  if(name.length>=2&&!isNoise(name)&&!/^[0-9]/.test(name)&&!starts.some(x=>x.index===i))starts.push({index:i,name});
+ };
+ // Prefer visual bold-line hints. If the detector returns no usable lines,
+ // recover headings from the delivery-counter suffix. Contact rows do not
+ // carry these counters and therefore cannot become headings by this fallback.
+ for(const i of boldLines)addStart(i);
+ if(!starts.length){
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i];
+   const corporateHeading=/(?:s\.?\s*r\.?\s*o\.?|a\.?\s*s\.?|hagard|dalno\s+trade|team\s+industries|cehatex|kobit|krauss|maffei|sanovo|univenta)/i.test(line);
+   if(counterRe.test(line)&&(!line.includes(',')||corporateHeading))addStart(i);
+  }
  }
  starts.sort((a,b)=>a.index-b.index);
  const rows=[];
@@ -464,7 +467,7 @@ function toCanonicalRows(rows){
  })).filter(row=>row.name&&row.address);
 }
 global.ToptransOCR={
- version:'0.4.4', contractVersion:'1.0', source:'TOPTRANS',
+ version:'0.4.5', contractVersion:'1.0', source:'TOPTRANS',
  recognize:recognize,
  parse:parseToptransOCR,
  parseRecords:function(text){return toCanonicalRows(parseToptransOCR(text));},
