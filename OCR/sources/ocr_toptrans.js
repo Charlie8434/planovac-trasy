@@ -1,4 +1,4 @@
-/* RoutePilot TOPTRANS OCR 1.0.1 — contract 1.0 */
+/* RoutePilot TOPTRANS OCR 1.0.2 — contract 1.0 */
 (function(root){'use strict';
 const fold=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const clean=s=>String(s||'').trim().replace(/^[\s|:;,]+|[\s|:;]+$/g,'').replace(/^(?:i|I|fi|j)\s+(?=\p{Lu})/u,'').replace(/\s+/g,' ').trim();
@@ -9,12 +9,21 @@ const number=/\d+[a-z]?(?:\s*\/\s*\d+[a-z]?)?$/i;
 const noise=s=>!s||! /\p{L}/u.test(s)||/^(?:[a-z]{1,2}|[a-z]\s+[a-z])$/i.test(s)||/RS\d{6,}|\d{1,2}\.\d{1,2}\.\d{4}|\b\d{1,2}:\d{2}\b|%|zorad|skenov|uzavri/i.test(fold(s));
 const continuation=s=>/^\d+[a-z]?(?:\s*\/\s*\d+[a-z]?)?\s*\/?$/i.test(s);
 const nameClean=s=>clean(s.replace(counter,'').replace(/\s+(?:AV|ava)$/i,'')).replace(/\s+[ij]$/i,'').trim();
+// Remove separated OCR debris, never suffixes attached to a house number.
+function cleanAddress(s){
+ s=s.replace(/\s+/g,' ').trim();
+ s=s.replace(/(\d+[a-z]?(?:\/\d+[a-z]?)?)\s+(?:\p{L}{1,2}|\d)$/iu,'$1');
+ // A lone uppercase glyph after an unnumbered street is probable OCR noise.
+ if(!/\d/.test(s))s=s.replace(/\s+\p{Lu}$/u,'');
+ return s;
+}
 function parse(text){const result=[];
  for(const page of String(text||'').split(/^\s*###\s*STRANA\s+\d+\s*###\s*$/im)){
  let lines=page.split(/\r?\n/).map(clean);const start=lines.findIndex(s=>/zorad/i.test(fold(s)));if(start>=0)lines=lines.slice(start+1);
  let name='',body=[];
  function flush(){if(name){let a=[];for(let i=body.length-1;i>=0;i--){const s=body[i];if(addr(s)){a=[s];if(i+1<body.length&&continuation(body[i+1]))a.push(body[i+1]);break;}if(/,$/.test(s)&&i+1<body.length&&number.test(body[i+1])){a=[s,body[i+1]];break;}}
  let address=a.join(' ').replace(/\s*\/\s*/g,'/').replace(/,\s*(?=\d)/g,' ').replace(/\s+[a-z]$/i,'').replace(/\s+/g,' ').trim();
+ address=cleanAddress(address);
  if(address)result.push({name,address,addressStatus:number.test(address)&&address.includes(',')?'ok':'check'});}
  name='';body=[];}
  for(let i=0;i<lines.length;i++){const s=lines[i];if(/skenov|uzavri/i.test(fold(s))){flush();break;}if(footer(s)){flush();continue;}
@@ -28,5 +37,5 @@ function parse(text){const result=[];
  const out=[];const key=s=>fold(s).replace(/[^a-z0-9]/g,'');const base=s=>key(s.replace(/\s+\d+[a-z]?(?:\/\d+[a-z]?)?$/i,''));
  for(const r of result){const old=out.find(x=>key(x.name)===key(r.name)&&(key(x.address)===key(r.address)||base(x.address)===base(r.address)&&(!number.test(x.address)||!number.test(r.address))));if(!old)out.push(r);else if(r.address.length>old.address.length)Object.assign(old,r);}return out;}
 async function recognize(files,options){if(!root.OCREngine)throw Error('OCREngine nie je načítaný.');if(typeof root.OCREngine.getTesseract==='function')await root.OCREngine.getTesseract();const r=await root.OCREngine.recognize(files,options||{});const text=r.pages&&r.pages.length?r.pages.map((p,i)=>'### STRANA '+(i+1)+' ###\n'+p.text).join('\n\n'):r.text;return {text,pages:r.pages||[],rows:parse(text)};}
-root.ToptransOCR={version:'1.0.1',contractVersion:'1.0',source:'TOPTRANS',recognize,parse,parseRecords:parse,cleanLine:clean};
+root.ToptransOCR={version:'1.0.2',contractVersion:'1.0',source:'TOPTRANS',recognize,parse,parseRecords:parse,cleanLine:clean};
 })(typeof window!=='undefined'?window:globalThis);
