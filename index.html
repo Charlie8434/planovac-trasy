@@ -924,7 +924,32 @@ function render(){
  refreshEtaDisplay();
  renderPlanner();
 }
-function moveItem(from,to){if(from===to)return;const item=state.stops.splice(from,1)[0];state.stops.splice(to,0,item);persist();render();scheduleRouteTimesAfterReorder()}
+let reorderConfirmationBusy=false;
+async function moveItem(from,to){
+ if(from===to||reorderConfirmationBusy)return;
+ if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=state.stops.length||to>=state.stops.length)return;
+ const originalOrder=state.stops.slice();
+ const item=state.stops.splice(from,1)[0];
+ state.stops.splice(to,0,item);
+ render();
+ reorderConfirmationBusy=true;
+ const confirmed=await showResortConfirmation({
+  title:'Potvrdiť zmenu poradia?',
+  message:'Presunul si zastávku na nové miesto. Naozaj chceš vykonať túto zmenu poradia?',
+  icon:'⚠️',
+  confirmText:'Áno, zmeniť poradie'
+ });
+ if(confirmed){
+  persist();
+  scheduleRouteTimesAfterReorder();
+  toast('Nové poradie zastávok uložené');
+ }else{
+  state.stops=originalOrder;
+  render();
+  toast('Pôvodné poradie bolo obnovené');
+ }
+ reorderConfirmationBusy=false;
+}
 function refreshDeadlineSemaphores(){document.querySelectorAll('.stop-card[data-stop-id]').forEach(card=>{const stop=state.stops.find(x=>x.id===card.dataset.stopId);const badge=card.querySelector('.stop-deadline');if(!stop||!stop.deadline||!badge)return;const eta=routeEtaById&&routeEtaById[stop.id];badge.classList.remove('deadline-green','deadline-orange','deadline-red','deadline-pending');if(!eta){badge.classList.add('deadline-pending');badge.title='Najskôr treba vypočítať čas príchodu';return;}const [eh,em]=String(eta).split(':').map(Number),[dh,dm]=stop.deadline.split(':').map(Number);if(!Number.isFinite(eh)||!Number.isFinite(em)||!Number.isFinite(dh)||!Number.isFinite(dm)){badge.classList.add('deadline-pending');return;}const etaMinutes=eh*60+em,deadlineMinutes=dh*60+dm;let slack=deadlineMinutes-etaMinutes;if(slack < -720)slack+=1440;else if(slack>720)slack-=1440;const cls=slack<0?'deadline-red':slack<=15?'deadline-orange':'deadline-green';badge.classList.add(cls);badge.title='Odhadovaný príchod: '+eta+'. Termín: '+stop.deadline;});}
 setInterval(refreshDeadlineSemaphores,30000);
 function updateStats(){const total=state.stops.length,remaining=state.stops.filter(s=>!s.done).length,remCod=state.stops.filter(s=>s.hasCod&&!s.done).length,doneCod=state.stops.filter(s=>s.hasCod&&s.done).length;document.getElementById('statStops').textContent=remaining+' / '+total;const codStat=document.getElementById('statCod');if(codStat)codStat.textContent=remCod+' / '+doneCod}
