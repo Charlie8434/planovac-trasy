@@ -203,7 +203,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 .resort-confirm-actions button{margin:0;min-height:46px}
 
 </style>
- <script src="OCR/address_registry.js" defer></script>
+ <script src="OCR/address_registry.js?v=1.0.1" defer></script>
 <script src="OCR/ocr_engine.js" defer></script>
 <script src="OCR/ocr_parser.js" defer></script>
 <script src="OCR/sources/ocr_toptrans.js" defer></script>
@@ -215,7 +215,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.8</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.9</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -611,8 +611,8 @@ async function resolvePacketaStopPoint(stop){
  return null;
 }
 async function resolveRouteAddressPoint(address,name=''){
- try{const local=await lookupNationalAddress(address);if(local)return local;}catch(e){console.warn('Register SR lookup',e);}
- try{const googlePoint=await geocodeRouteAddressGoogle(address,name);if(googlePoint)return googlePoint;}catch(error){routeGeocoderFailures++;console.warn('Google geocoding unavailable for',address,error)}
+ let registryAmbiguous=false;try{const local=await lookupNationalAddress(address);if(local?.registryAmbiguous)registryAmbiguous=true;else if(local)return local;}catch(e){console.warn('Register SR lookup',e);}
+ try{const googlePoint=await geocodeRouteAddressGoogle(address,name);if(googlePoint)return registryAmbiguous?{...googlePoint,approx:true,quality:'nejednoznačná adresa v registri'}:googlePoint;}catch(error){routeGeocoderFailures++;console.warn('Google geocoding unavailable for',address,error)}
  const localExact=nationalRegistryReady?null:matchAddressPoint(address);if(localExact)return {...localExact,approx:!!localExact.approx,source:'adresný register',quality:localExact.approx?'približný bod registra':'adresný bod registra'};
  const fallback=fallbackAddressPoint(address);if(fallback)return {...fallback,approx:true,source:'záložný register',quality:fallback.source==='street'?'stred ulice':'stred obce'};
  return null;
@@ -1005,7 +1005,7 @@ function selectedDeadline(){const hour=document.getElementById('stopDeadlineHour
 function updateAddressCheckField(needsCheck){const field=document.getElementById('stopAddressField');if(field)field.classList.toggle('needs-check',!!needsCheck);}
 function openAdd(){editingId=null;document.getElementById('stopModalTitle').textContent='Pridať zastávku / zvoz';document.getElementById('stopId').value='';['stopName','stopAddress','stopPackages'].forEach(id=>document.getElementById(id).value='');setDeadlineValue('');updateAddressCheckField(false);setKind('dorucenie');setCod(false);fillPosition();document.getElementById('deleteStopBtn').classList.add('hidden');const b=document.querySelector('#stopModal .submit:not(.danger)');if(b)b.textContent='Uložiť zastávku';openModal('stopModal')}
 function editStop(id){const s=state.stops.find(x=>x.id===id);if(!s)return;editingId=id;document.getElementById('stopModalTitle').textContent='Upraviť zastávku';document.getElementById('stopId').value=id;document.getElementById('stopName').value=s.name;document.getElementById('stopAddress').value=s.address;document.getElementById('stopPackages').value=s.packages||'';setDeadlineValue(s.deadline||'');updateAddressCheckField(!!s.addressCheck);setKind(s.type||'dorucenie');setCod(!!s.hasCod);fillPosition();document.getElementById('deleteStopBtn').classList.remove('hidden');const b=document.querySelector('#stopModal .submit:not(.danger)');if(b)b.textContent='Potvrdiť zmeny a uložiť';openModal('stopModal')}
-async function saveStop(){const name=document.getElementById('stopName').value.trim(),address=cleanAddress(document.getElementById('stopAddress').value),packages=document.getElementById('stopPackages').value.trim(),deadline=selectedDeadline();if(!name||!address){alert('Vyplň názov aj adresu.');return}const button=document.querySelector('#stopModal .submit:not(.danger)');if(button){button.disabled=true;button.textContent='⏳ Vyhľadávam GPS súradnice…'}try{let s;if(editingId){s=state.stops.find(x=>x.id===editingId);if(!s)return;const addressChanged=address!==s.address;if(addressChanged){s.addressCheck=false;delete routeStopPointsById[s.id];}Object.assign(s,{name,address,packages,hasCod:selectedCod,type:selectedKind,deadline});}else{s={id:uid(),name,address,packages,hasCod:selectedCod,type:selectedKind,done:false,retry:false,deadline};const pos=document.getElementById('stopPosition').value;if(pos==='start')state.stops.unshift(s);else if(pos.startsWith('after:')){const idx=state.stops.findIndex(x=>x.id===pos.slice(6));state.stops.splice(idx+1,0,s)}else state.stops.push(s)}const point=await resolveRouteAddressPoint(address,name);if(point&&Number.isFinite(point.lat)&&Number.isFinite(point.lon)){routeStopPointsById[s.id]={lat:Number(point.lat),lon:Number(point.lon),approx:!!point.approx,source:point.source||'geokódovanie',quality:point.quality||''};s.geoStatus='ok';}else{s.geoStatus='missing';delete routeStopPointsById[s.id];}persist();render();closeModal('stopModal');if(!point)toast('Zastávka uložená, GPS sa nepodarilo určiť. Skontroluj adresu.');else toast(editingId?'Zmeny uložené aj s GPS':'Zastávka pridaná aj s GPS');if(routeTimingActive&&point)recalculateRouteTimes(false);}catch(e){persist();render();closeModal('stopModal');toast('Zastávka uložená, GPS sa nepodarilo načítať.')}finally{if(button){button.disabled=false;button.textContent=editingId?'Potvrdiť zmeny a uložiť':'Uložiť zastávku'}}}
+async function saveStop(){const name=document.getElementById('stopName').value.trim(),address=cleanAddress(document.getElementById('stopAddress').value),packages=document.getElementById('stopPackages').value.trim(),deadline=selectedDeadline();if(!name||!address){alert('Vyplň názov aj adresu.');return}const button=document.querySelector('#stopModal .submit:not(.danger)');if(button){button.disabled=true;button.textContent='⏳ Vyhľadávam GPS súradnice…'}try{let s;if(editingId){s=state.stops.find(x=>x.id===editingId);if(!s)return;const addressChanged=address!==s.address;if(addressChanged){s.addressCheck=true;delete routeStopPointsById[s.id];if(String(s.source||'').toLowerCase()==='packeta'){delete s.packetaGps;delete s.packetaGpsStatus;}}Object.assign(s,{name,address,packages,hasCod:selectedCod,type:selectedKind,deadline});}else{s={id:uid(),name,address,packages,hasCod:selectedCod,type:selectedKind,done:false,retry:false,deadline};const pos=document.getElementById('stopPosition').value;if(pos==='start')state.stops.unshift(s);else if(pos.startsWith('after:')){const idx=state.stops.findIndex(x=>x.id===pos.slice(6));state.stops.splice(idx+1,0,s)}else state.stops.push(s)}const point=await (String(s.source||'').toLowerCase()==='packeta'?resolvePacketaStopPoint(s):resolveRouteAddressPoint(address,name)).catch(()=>null);s.addressCheck=!point||!Number.isFinite(point.lat)||!Number.isFinite(point.lon)||!!point.approx||!!point.partialMatch;if(point&&Number.isFinite(point.lat)&&Number.isFinite(point.lon)){routeStopPointsById[s.id]={lat:Number(point.lat),lon:Number(point.lon),approx:!!point.approx,source:point.source||'geokódovanie',quality:point.quality||''};s.geoStatus=s.addressCheck?'review':'ok';}else{s.geoStatus='missing';delete routeStopPointsById[s.id];}persist();render();closeModal('stopModal');if(!point)toast('Zastávka uložená, GPS sa nepodarilo určiť. Skontroluj adresu.');else toast(editingId?'Zmeny uložené aj s GPS':'Zastávka pridaná aj s GPS');if(routeTimingActive&&point)recalculateRouteTimes(false);}catch(e){persist();render();closeModal('stopModal');toast('Zastávka uložená, GPS sa nepodarilo načítať.')}finally{if(button){button.disabled=false;button.textContent=editingId?'Potvrdiť zmeny a uložiť':'Uložiť zastávku'}}}
 async function deleteStop(){
  const id=editingId,stop=state.stops.find(s=>s.id===id);
  if(!id||!stop||resortConfirmationResolver)return;
@@ -1265,14 +1265,14 @@ async function initializeNationalRegistry(force=false){
 async function lookupNationalAddress(address){
  if(!nationalRegistryReady)return null;
  const text=String(address||'').trim();const parts=text.split(',').map(x=>x.trim()).filter(Boolean);
- if(parts.length<2)return null;
- const locality=parts.shift(),rest=parts.join(' ');
- const m=rest.match(/(?:^|\s)(\d+[a-z]?)(?:\s*\/\s*(\d+[a-z]?))?$/i);if(!m)return null;
- const street=rest.slice(0,m.index).trim();const api=window.RoutePilotAddressRegistry;
- const queries=m[2]?[{locality,street,houseNo:m[1],orientationNo:m[2]}]:[{locality,street,houseNo:m[1]},{locality,street,orientationNo:m[1]}];
- const results=await Promise.all(queries.map(q=>api.lookup(q)));
- if(results.some(r=>r.status==='ambiguous'))return null;
+ const api=window.RoutePilotAddressRegistry;
+ const candidates=[];
+ function add(locality,rest){const m=rest.match(/(?:^|\s)(\d+[a-z]?)(?:\s*\/\s*(\d+[a-z]?))?$/i);if(!m||!locality)return;const street=rest.slice(0,m.index).trim();candidates.push(...(m[2]?[{locality,street,houseNo:m[1],orientationNo:m[2]}]:[{locality,street,houseNo:m[1]},{locality,street,orientationNo:m[1]}]));}
+ if(parts.length>1){add(parts[0],parts.slice(1).join(' '));add(parts.at(-1),parts.slice(0,-1).join(' '));}
+ else {const words=text.split(/\s+/);for(let i=1;i<words.length;i++)add(words.slice(0,i).join(' '),words.slice(i).join(' '));}
+ const results=await Promise.all(candidates.map(q=>api.lookup(q)));
  const matches=[...new Map(results.flatMap(r=>r.matches||[]).map(x=>[JSON.stringify(x),x])).values()];
+ if(matches.length>1)return {registryAmbiguous:true};
  if(matches.length!==1||!matches[0].point)return null;
  const x=matches[0];return {...x.point,approx:false,source:'Register adries SR',quality:'presný adresný bod',formattedAddress:[x.municipality,x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(', ')};
 }
