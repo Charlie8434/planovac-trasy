@@ -1,6 +1,6 @@
 /*
  * PLÁNOVAČ TRÁS – UNIVERZÁLNE OCR JADRO
- * Verzia: 0.2.0
+ * Verzia: 1.1.1
  *
  * Úloha:
  *  - lokálne spracovať fotografie v prehliadači používateľa,
@@ -68,8 +68,9 @@
   async function preprocess(file, options) {
     const opts = Object.assign({}, settings, options || {});
     const image = await loadImage(file);
-    const width = Math.max(1, Math.round(image.naturalWidth * opts.upscale));
-    const height = Math.max(1, Math.round(image.naturalHeight * opts.upscale));
+    const scale = Math.min(Number(opts.upscale)||1, 3200/Math.max(image.naturalWidth,image.naturalHeight), Math.sqrt(6000000/(image.naturalWidth*image.naturalHeight)));
+    const width = Math.max(1, Math.round(image.naturalWidth * scale));
+    const height = Math.max(1, Math.round(image.naturalHeight * scale));
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -137,7 +138,7 @@
     return root.Tesseract;
   }
 
-  OCREngine.version = '1.1.0';
+  OCREngine.version = '1.1.1';
   OCREngine.contractVersion = '1.0';
 
   OCREngine.configure = function (options) {
@@ -196,7 +197,8 @@
             : await preprocess(file, opts);
         }
         report('recognizing', index / files.length, 'Rozpoznávam fotografiu ' + (index + 1) + ' z ' + files.length);
-        const result = await worker.recognize(imageCanvas);
+        let result;
+        try { result = await worker.recognize(imageCanvas); } finally { if(imageCanvas instanceof HTMLCanvasElement){imageCanvas.width=1;imageCanvas.height=1;} }
         const data = result && result.data ? result.data : {};
         const text = normalizeText(data.text || '');
         pages.push({
