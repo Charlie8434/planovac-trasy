@@ -203,7 +203,8 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 .resort-confirm-actions button{margin:0;min-height:46px}
 
 
-/* RoutePilot 2.3.14 tactile theme */
+#plannerWarningModal{align-items:center;padding:16px;z-index:110}#plannerWarningModal .modal{max-width:430px;border-radius:16px;padding:20px;box-shadow:0 18px 55px #0005}#plannerWarningModal .resort-confirm-icon{background:#f59e0b26}#plannerWarningModal .submit{margin:0}#importModal .import-check:disabled{background-color:#64748b;color:#fff;cursor:not-allowed;opacity:1}#importModal .import-check{background-color:var(--primary);box-shadow:inset 0 1px 2px #ffffff70,inset 0 -3px 0 #0003,0 2px 4px #0003}
+/* RoutePilot 2.3.15 tactile theme */
 .header{background:linear-gradient(180deg,#34465e,#101b2c 58%,#0b1422);box-shadow:0 3px 7px #0005}.stats{box-shadow:inset 0 2px 5px #0006,inset 0 -1px 1px #fff3}
 .planner-panel,.stop-card,.modal{box-shadow:inset 0 1px 1px #ffffff45,0 3px 6px #0003}
 .btn-sm,.tab,.submit,.choice button,.btn-action,.drag-grip,.btn-final-nav{background-image:linear-gradient(180deg,#ffffff38 0%,#ffffff12 45%,#00000012 55%,#00000025 100%);box-shadow:inset 0 1px 2px #ffffff70,inset 0 -3px 0 #0003,0 2px 4px #0003}
@@ -221,7 +222,7 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.14</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.15</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -244,7 +245,7 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
  </div>
  <div class="nav-layout"><div><button type="button" class="tab step-action" id="useLocationBtn" style="width:100%;margin-top:6px" onclick="useCurrentLocation(event)">📍 Použiť aktuálnu polohu <span class="step-state" aria-label="Nevykonané">□</span></button><button type="button" class="tab" style="width:100%;margin-top:6px" onclick="openOriginMap()">🗺️ Skontrolovať / vybrať na mape</button></div><div class="nav-picker"><button type="button" class="tab" id="navChoice" aria-expanded="false" onclick="toggleNavMenu()">Vybrať navigáciu ▾</button><div id="navMenu" hidden></div></div></div>
  <label class="planner-check"><input type="checkbox" id="routeReturn"> Táto adresa je zároveň konečnou zastávkou</label>
- <button class="submit step-action" id="planRouteBtn" onclick="planRouteFoundation()" disabled>🧭 Zoradiť trasu <span class="step-state" aria-label="Nevykonané">□</span></button>
+ <button class="submit step-action" id="planRouteBtn" onclick="planRouteFoundation()">🧭 Zoradiť trasu <span class="step-state" aria-label="Nevykonané">□</span></button>
  <div class="service-time-row"><label for="stopServiceMinutes">Priemerný čas na zastávke</label><select class="control" id="stopServiceMinutes"><option value="0">0 min</option><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="4">4 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="25">25 min</option><option value="30">30 min</option><option value="35">35 min</option><option value="40">40 min</option><option value="45">45 min</option><option value="50">50 min</option><option value="55">55 min</option><option value="60">60 min</option></select></div>
  <button class="submit secondary step-action" id="routeTimingBtn" onclick="handleRouteTimingButton()" disabled>⏱️ Štart trasy <span class="step-state" aria-label="Nevykonané">□</span></button>
  <div id="routeTimingProgress" class="route-timing-progress" hidden aria-live="polite"><div class="route-timing-progress-label" id="routeTimingProgressLabel">Pripravujem výpočet…</div><div class="route-timing-progress-track"><div class="route-timing-progress-bar"></div></div></div>
@@ -268,6 +269,7 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
  </div>
 </div>
 
+<div class="modal-backdrop" id="plannerWarningModal" role="alertdialog" aria-modal="true" aria-labelledby="plannerWarningTitle" aria-describedby="plannerWarningText"><div class="modal"><div class="resort-confirm-icon" aria-hidden="true">⚠️</div><div class="resort-confirm-title" id="plannerWarningTitle">Upozornenie</div><p class="resort-confirm-text" id="plannerWarningText"></p><button type="button" class="submit" id="plannerWarningOK" onclick="closePlannerWarning()">OK</button></div></div>
 <!-- Origin map picker -->
 <div class="modal-backdrop" id="originMapModal"><div class="modal" style="max-width:850px;width:100%">
  <div class="modal-header"><span class="modal-title">🗺️ Skontrolovať alebo vybrať počiatočný bod</span><button class="close" onclick="closeOriginMap()">×</button></div>
@@ -300,10 +302,8 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
  <div class="modal-header"><span class="modal-title">Import zastávok</span><button class="close" onclick="closeModal('importModal')">×</button></div>
  <div class="tabs"><button class="tab active" id="tabText" onclick="showImportTab('text')">Textový zoznam</button><button class="tab" id="tabPhoto" onclick="showImportTab('photo')">FOTO</button></div>
  <section id="importTextPane">
-  <div class="field"><label class="label">Vlož text zo skenera alebo rozvozového listu</label><textarea class="control" id="importText" placeholder="Názov @ Adresa&#10;Firma ABC @ Dolný Kubín, Hlavná 12"></textarea></div>
-  <div class="choice"><button id="modeReplace" class="active" onclick="setImportMode('replace')">Nahradiť trasu</button><button id="modeAppend" onclick="setImportMode('append')">Pridať na koniec</button></div>
-  <p class="note">Importované údaje sa najprv zobrazia na kontrolu. Skontroluj názvy a adresy pred uložením.</p>
-  <button type="button" class="submit" onclick="prepareImport()">Skontrolovať import</button>
+  <div class="field"><label class="label">Vlož text zo skenera alebo rozvozového listu</label><textarea class="control" id="importText" oninput="updateImportChecks()" placeholder="Názov @ Adresa&#10;Firma ABC @ Dolný Kubín, Hlavná 12"></textarea></div>
+  <button type="button" id="textImportCheck" class="submit import-check" disabled onclick="prepareImport()">Skontrolovať import</button>
  </section>
  <section id="importPhotoPane" class="hidden">
   <div class="field"><label class="label">Vyber spôsob pridania fotografie</label>
@@ -325,8 +325,8 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
   
   <button type="button" id="runOcrButton" class="submit" onclick="runOCR()">🔎 Načítať zastávky</button>
   <div id="ocrProgress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="ocrFill"></div><span id="ocrPercent">0 %</span></div><div id="ocrStatus" class="note"></div>
-  <div class="field"><label class="label">Rozpoznaný text – môžeš ho opraviť</label><textarea class="control" id="ocrText" placeholder="Tu sa zobrazí rozpoznaný text..."></textarea></div>
-  <button type="button" class="submit secondary" onclick="useToptransOCR()">Zobraziť zastávky na kontrolu</button>
+  <div class="field"><textarea class="control" id="ocrText" readonly aria-label="Rozpoznaný text" placeholder="Tu sa zobrazí rozpoznaný text..."></textarea></div>
+  <button type="button" id="photoImportCheck" class="submit import-check" disabled onclick="useToptransOCR()">Skontrolovať import</button>
  </section>
 </div></div>
 
@@ -409,7 +409,7 @@ const STORE='courier_planner_v20';
 const LEGACY_STORE='courier_planner_v01';
 let state={date:todayKey(),origin:'',originCoords:null,endAddress:'',returnToDepot:false,stops:[],customers:[],navigation:"",defaultNavigation:"",theme:'light',routeSortedOnce:false,stepStatus:{location:'idle',sort:'idle',start:'idle'}};
 let lastAlgoMatrix=null,lastAlgoStopIds=[],lastAlgoStartPoint=null,lastAlgoRoadDistances=false,lastAlgoIndexById=null;
-let selectedKind='dorucenie',selectedCod=false,editingId=null,importMode='replace',pendingImport=[];
+let selectedKind='dorucenie',selectedCod=false,editingId=null,pendingImport=[];
 let dragIndex=null,touchDragIndex=null,touchTargetIndex=null;
 let addressRegistry=null;
 const REGISTRY_DB='courier_address_registry_v20',REGISTRY_STORE='index';
@@ -459,7 +459,7 @@ function paintStepButton(id,status){
 function renderPlanner(){
  const btn=document.getElementById('planRouteBtn');
  if(!btn)return;
- btn.disabled=!state.stops.length||!NAV_APPS.includes(state.navigation);renderNavChoice();
+ btn.disabled=sortingRoute;renderNavChoice();
  const timingBtn=document.getElementById('routeTimingBtn');
  if(timingBtn){
   timingBtn.hidden=!state.stops.length;
@@ -746,10 +746,14 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&resortConfirmationResolver)resolveResortConfirmation(false);
 });
 
+function showPlannerWarning(message){document.getElementById('plannerWarningText').textContent=message;openModal('plannerWarningModal');document.getElementById('plannerWarningOK').focus();}
+function closePlannerWarning(){closeModal('plannerWarningModal');document.getElementById('planRouteBtn').focus();}
 let sortingRoute=false;async function planRouteFoundation(){if(sortingRoute)return;sortingRoute=true;try{await planRouteFoundationImpl()}finally{sortingRoute=false;renderPlanner()}}
 async function planRouteFoundationImpl(){
- if(!state.stops.length){toast('Najprv načítaj zastávky');return;}if(!NAV_APPS.includes(state.navigation)){toast('Najprv vyber navigáciu');return;}
  const enteredOrigin=document.getElementById('routeStart').value.trim();
+ const hasOrigin=!!enteredOrigin,hasNav=NAV_APPS.includes(state.navigation);
+ if(!hasOrigin||!hasNav){showPlannerWarning(!hasOrigin&&!hasNav?'Vyber východziu adresu a navigáciu.':!hasOrigin?'Vyber východziu adresu.':'Vyber navigáciu.');return;}
+ if(!state.stops.length){showPlannerWarning('Najprv načítaj zastávky.');return;}
  const isLiveOrigin=enteredOrigin==='Aktuálna poloha'||enteredOrigin==='📍 Aktuálna poloha';
  if(isLiveOrigin){state.origin='Aktuálna poloha';}
  else if(state.originCoords&&enteredOrigin===String(state.origin||'')){state.origin=cleanAddress(enteredOrigin);}
@@ -1022,9 +1026,10 @@ async function deleteStop(){
  if(!confirmed||editingId!==id)return;
  state.stops=state.stops.filter(s=>s.id!==id);persist();render();closeModal('stopModal');toast('Zastávka zmazaná');editingId=null;
 }
-function openImport(){document.getElementById('ocrProgress').hidden=true;document.getElementById('importText').value='';document.getElementById('ocrText').value='';['photoInput','galleryInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});selectedPhotoFiles=[];renderPhotoFilesLabel();document.getElementById('ocrStatus').textContent='';showImportTab('text');setImportMode('replace');openModal('importModal')}
+function openImport(){document.getElementById('ocrProgress').hidden=true;document.getElementById('importText').value='';document.getElementById('ocrText').value='';['photoInput','galleryInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});selectedPhotoFiles=[];renderPhotoFilesLabel();document.getElementById('ocrStatus').textContent='';showImportTab('text');updateImportChecks();openModal('importModal')}
 function showImportTab(t){document.getElementById('importTextPane').classList.toggle('hidden',t!=='text');document.getElementById('importPhotoPane').classList.toggle('hidden',t!=='photo');document.getElementById('tabText').classList.toggle('active',t==='text');document.getElementById('tabPhoto').classList.toggle('active',t==='photo')}
-function setImportMode(m){importMode=m;document.getElementById('modeReplace').classList.toggle('active',m==='replace');document.getElementById('modeAppend').classList.toggle('active',m==='append')}
+function updateImportChecks(){document.getElementById('textImportCheck').disabled=!document.getElementById('importText').value.trim();document.getElementById('photoImportCheck').disabled=ocrRunning||!document.getElementById('ocrText').value.trim();}
+function invalidateOCRResult(){document.getElementById('ocrText').value='';document.getElementById('ocrProgress').hidden=true;updateImportChecks();}
 function parseImport(raw){const rows=[];raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach((line,ix)=>{
  let s=line.replace(/^\s*(?:\d+[\.)\-:]|[-•])\s*/,'').trim();if(!s)return;
  const isPickup=/\bzvoz\b/i.test(s)||/^\s*(?:pickup|zvoz)\s*[:\-]/i.test(s);s=s.replace(/^\s*(?:zvoz|pickup)\s*[:\-]?\s*/i,'');
@@ -1041,7 +1046,8 @@ function useOCRText(){const recognized=document.getElementById('ocrText').value;
 function reviewRows(rows){if(!rows.length){alert('Nepodarilo sa rozpoznať zastávky. Skús formát: Názov @ Adresa.');return}pendingImport=rows;document.querySelector('#reviewModal .modal-title').textContent='Kontrola importu — '+rows.length+' zastávok';renderReview();closeModal('importModal');openModal('reviewModal')}
 function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const row=document.createElement('div');row.className='list-row';row.innerHTML=`<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button class="tab" onclick="removeReview(${i})">Odstrániť</button></div>`;root.appendChild(row)})}
 function removeReview(i){pendingImport.splice(i,1);renderReview()}
-async function confirmImport(){document.querySelectorAll('#reviewList [data-field]').forEach(el=>{const s=pendingImport[Number(el.dataset.i)];if(!s)return;s[el.dataset.field]=el.value.trim()});pendingImport=pendingImport.filter(s=>s.name&&s.address);if(!pendingImport.length){alert('Nie je čo vložiť.');return}const imported=pendingImport.slice();if(importMode==='replace'){resetActiveRoute();state.stops=imported;persist();}else state.stops.push(...imported);const packetStops=imported.filter(s=>String(s.source||'').toLowerCase()==='packeta');if(packetStops.length&&window.PacketaZboxLookup){try{let done=0;for(const stop of packetStops){try{await resolvePacketaStopPoint(stop)}catch(e){stop.geoStatus='missing';stop.packetaGpsStatus={status:'error',reason:String(e.message||e)}}done++;} }catch(e){console.warn('Packeta GPS import:',e)}}persist();render();closeModal('reviewModal');const matched=packetStops.filter(s=>s.packetaGps).length;const unresolved=packetStops.length-matched;toast('Vložených '+imported.length+' zastávok'+(packetStops.length?' • Packeta GPS: '+matched+'/'+packetStops.length+(unresolved?' • '+unresolved+' na kontrolu':''):''));pendingImport=[];clearImportData()}
+let importConfirmBusy=false;
+async function confirmImport(){if(importConfirmBusy)return;document.querySelectorAll('#reviewList [data-field]').forEach(el=>{const s=pendingImport[Number(el.dataset.i)];if(!s)return;s[el.dataset.field]=el.value.trim()});pendingImport=pendingImport.filter(s=>s.name&&s.address);if(!pendingImport.length){alert('Nie je čo vložiť.');return}const imported=pendingImport.slice();importConfirmBusy=true;document.getElementById('confirmImportBtn').disabled=true;try{resetActiveRoute();state.stops=imported;persist();const packetStops=imported.filter(s=>String(s.source||'').toLowerCase()==='packeta');if(packetStops.length&&window.PacketaZboxLookup){try{let done=0;for(const stop of packetStops){try{await resolvePacketaStopPoint(stop)}catch(e){stop.geoStatus='missing';stop.packetaGpsStatus={status:'error',reason:String(e.message||e)}}done++;} }catch(e){console.warn('Packeta GPS import:',e)}}persist();render();closeModal('reviewModal');const matched=packetStops.filter(s=>s.packetaGps).length;const unresolved=packetStops.length-matched;toast('Vložených '+imported.length+' zastávok'+(packetStops.length?' • Packeta GPS: '+matched+'/'+packetStops.length+(unresolved?' • '+unresolved+' na kontrolu':''):''));pendingImport=[];clearImportData()}finally{importConfirmBusy=false;document.getElementById('confirmImportBtn').disabled=false;}}
 // Store selected photos as data URLs immediately. Android gallery/camera
 // providers may expose a File object whose bytes become unavailable after
 // the picker closes; the data URL is stable for the whole OCR session.
@@ -1108,7 +1114,7 @@ function captureLivePhoto(){
 }
 function confirmLivePhoto(){
  if(!pendingLivePhoto)return;
- selectedPhotoFiles.push({name:'kamera-'+(selectedPhotoFiles.length+1)+'.jpg',dataUrl:pendingLivePhoto});
+ selectedPhotoFiles.push({name:'kamera-'+(selectedPhotoFiles.length+1)+'.jpg',dataUrl:pendingLivePhoto});invalidateOCRResult();
  pendingLivePhoto=null;document.getElementById('cameraPhotoPreview').removeAttribute('src');
  document.getElementById('liveCamera').classList.remove('reviewing');
  renderPhotoFilesLabel();document.getElementById('ocrStatus').textContent='Potvrdená fotografia '+selectedPhotoFiles.length+' — môžeš odfotiť ďalšiu alebo spustiť OCR.';toast('Fotografia potvrdená');
@@ -1128,7 +1134,7 @@ async function setPhotoFiles(source){
  const status=document.getElementById('ocrStatus');
  status.textContent='Pripájam '+picked.length+' fotografií…';
  const converted=picked.filter(file=>!file.type||file.type.startsWith('image/'));
- if(converted.length)selectedPhotoFiles=selectedPhotoFiles.concat(converted);
+ if(converted.length){selectedPhotoFiles=selectedPhotoFiles.concat(converted);invalidateOCRResult();}
  renderPhotoFilesLabel();
  status.textContent=converted.length?'Pridaných '+converted.length+' fotografií. Môžeš odfotiť alebo vybrať ďalšie.':'Fotografie sa nepodarilo načítať. Skús ich uložiť do zariadenia a vybrať znova.';
 }
@@ -1140,7 +1146,7 @@ function renderPhotoFilesLabel(){
 }
 function clearPhotoFiles(){
  if(ocrRunning)return;
- selectedPhotoFiles=[];
+ selectedPhotoFiles=[];invalidateOCRResult();
  ['galleryInput','photoInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
  renderPhotoFilesLabel();
  document.getElementById('ocrStatus').textContent='Fotografie vymazané.';
@@ -1151,7 +1157,7 @@ async function runOCR(){
  const files=selectedPhotoFiles.slice();
  if(!files.length){alert('Najprv odfoť alebo vyber fotografie skenera.');return}
  const status=document.getElementById('ocrStatus');
- ocrRunning=true;const runButton=document.getElementById('runOcrButton');runButton.disabled=true;
+ ocrRunning=true;invalidateOCRResult();const runButton=document.getElementById('runOcrButton');runButton.disabled=true;
  status.textContent='';setOCRPercent(0);
  try{
   if(!window.ToptransOCR||typeof window.ToptransOCR.recognize!=='function')
@@ -1182,7 +1188,7 @@ async function runOCR(){
   if(/fetch|network|load|failed|wasm|traineddata|worker/i.test(msg))
    status.textContent='OCR sa nepodarilo načítať potrebné súbory (knižnica/worker/jazyk). Skontroluj internet, prípadne otvor HTML v Chrome a skús znova. Detail: '+msg;
   else status.textContent='OCR chyba: '+msg;
- }finally{ocrRunning=false;runButton.disabled=false;}
+ }finally{ocrRunning=false;runButton.disabled=false;updateImportChecks();}
 }
 function sanitizeOCRRows(rows, source){
  // OCR odovzdá aplikácii iba meno/názov a adresu. Žiadny kontakt,
@@ -1345,7 +1351,7 @@ function toggleNavMenu(){const m=document.getElementById('navMenu');m.hidden=!m.
 document.addEventListener('click',e=>{if(!e.target.closest('.nav-picker'))closeNavMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNavMenu()});
 function resizeStopFields(){for(const id of ['stopName','stopAddress']){const el=document.getElementById(id);el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}}
 function setOCRPercent(n){const p=document.getElementById('ocrProgress');p.hidden=false;p.setAttribute('aria-valuenow',n);document.getElementById('ocrFill').style.width=n+'%';document.getElementById('ocrPercent').textContent=n+' %'}
-function clearImportData(){stopLiveCamera();selectedPhotoFiles=[];pendingImport=[];for(const id of ['importText','ocrText','galleryInput','photoInput'])document.getElementById(id).value='';document.getElementById('reviewList').replaceChildren();document.getElementById('ocrStatus').textContent='';document.getElementById('ocrProgress').hidden=true;renderPhotoFilesLabel()}
+function clearImportData(){stopLiveCamera();selectedPhotoFiles=[];pendingImport=[];for(const id of ['importText','ocrText','galleryInput','photoInput'])document.getElementById(id).value='';document.getElementById('reviewList').replaceChildren();document.getElementById('ocrStatus').textContent='';document.getElementById('ocrProgress').hidden=true;renderPhotoFilesLabel();updateImportChecks()}
 function resetActiveRoute(){state.stops=[];state.origin='';state.originCoords=null;state.endAddress='';state.returnToDepot=false;state.routeSortedOnce=false;state.navigation=state.defaultNavigation||'';state.stepStatus={location:'idle',sort:'idle',start:'idle'};state.date=todayKey();routeStopPointsById={};routeEtaById={};routeTimingActive=false;routeTimingCurrentPoint=null;window.routeFinalEta=null;lastAlgoMatrix=null;lastAlgoStopIds=[];lastAlgoStartPoint=null;lastAlgoRoadDistances=false;lastAlgoIndexById=null;sessionGeocodeCache={};syncPlannerInputs();document.getElementById('plannerStatus').textContent='';document.getElementById('statRouteDistance').textContent='Zostáva: — km';document.getElementById('statRouteEnd').textContent='—';setRouteTimingProgress('',false);closeNavMenu();}
 async function deleteRoute(){if(sortingRoute||routeTimingBusy||ocrRunning){toast('Počkaj na dokončenie spracovania.');return}if(!await showResortConfirmation({title:'Vymazať trasu?',message:'Všetky údaje aktuálnej trasy budú odstránené. Nastavenia a registre zostanú zachované.',icon:'🗑️',confirmText:'Áno, vymazať',danger:true}))return;if(sortingRoute||routeTimingBusy||ocrRunning)return;resetActiveRoute();clearImportData();persist();render();toast('Trasa vymazaná')}
 
