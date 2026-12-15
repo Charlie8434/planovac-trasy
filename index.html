@@ -215,7 +215,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.9</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.10</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -293,7 +293,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
  <div class="modal-header"><span class="modal-title">Import zastávok</span><button class="close" onclick="closeModal('importModal')">×</button></div>
  <div class="tabs"><button class="tab active" id="tabText" onclick="showImportTab('text')">Textový zoznam</button><button class="tab" id="tabPhoto" onclick="showImportTab('photo')">FOTO</button></div>
  <section id="importTextPane">
-  <div class="field"><label class="label">Vlož text zo skenera alebo rozvozového listu</label><textarea class="control" id="importText" placeholder="Názov / Adresa&#10;Firma ABC / Dolný Kubín, Hlavná 12"></textarea></div>
+  <div class="field"><label class="label">Vlož text zo skenera alebo rozvozového listu</label><textarea class="control" id="importText" placeholder="Názov @ Adresa&#10;Firma ABC @ Dolný Kubín, Hlavná 12"></textarea></div>
   <div class="choice"><button id="modeReplace" class="active" onclick="setImportMode('replace')">Nahradiť trasu</button><button id="modeAppend" onclick="setImportMode('append')">Pridať na koniec</button></div>
   <p class="note">Importované údaje sa najprv zobrazia na kontrolu. Skontroluj názvy a adresy pred uložením.</p>
   <button type="button" class="submit" onclick="prepareImport()">Skontrolovať import</button>
@@ -316,7 +316,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
   </div>
   <div class="field"><label class="label">Nahraté fotografie</label><div id="photoFilesLabel" class="photo-file-list">Zatiaľ nie sú nahraté žiadne fotografie.</div></div>
   
-  <button class="submit" onclick="runOCR()">🔎 Načítať zastávky</button>
+  <button type="button" id="runOcrButton" class="submit" onclick="runOCR()">🔎 Načítať zastávky</button>
   <div id="ocrStatus" class="note"></div>
   <div class="field"><label class="label">Rozpoznaný text – môžeš ho opraviť</label><textarea class="control" id="ocrText" placeholder="Tu sa zobrazí rozpoznaný text..."></textarea></div>
   <button type="button" class="submit secondary" onclick="useToptransOCR()">Zobraziť zastávky na kontrolu</button>
@@ -427,7 +427,7 @@ function load(){
 function restoreRouteRuntime(){routeStopPointsById=state.routeStopPointsById&&typeof state.routeStopPointsById==='object'?state.routeStopPointsById:{};routeEtaById=state.routeEtaById&&typeof state.routeEtaById==='object'?state.routeEtaById:{};routeTimingActive=!!state.routeTimingActive;routeTimingCurrentPoint=state.routeTimingCurrentPoint||null;window.routeFinalEta=state.routeFinalEta||null;const service=document.getElementById('stopServiceMinutes');if(service&&state.serviceMinutes!==undefined)service.value=String(state.serviceMinutes);}
 function daysAgo(key){const a=new Date(key+'T12:00:00'),b=new Date(todayKey()+'T12:00:00');return Math.floor((b-a)/86400000)}
 function archiveDay(){if(state.stops.length){state.history=state.history.filter(h=>h.date!==state.date);state.history.unshift({date:state.date,origin:state.origin,stops:JSON.parse(JSON.stringify(state.stops))});state.history=state.history.filter(h=>daysAgo(h.date)<=7).slice(0,7)}}
-function closeModal(id){document.getElementById(id).classList.remove('open');if(id==='importModal')stopLiveCamera()}
+function closeModal(id){if(id==='importModal'&&ocrRunning){toast('Počkaj na dokončenie OCR.');return;}document.getElementById(id).classList.remove('open');if(id==='importModal')stopLiveCamera()}
 function openModal(id){document.getElementById(id).classList.add('open')}
 function toggleTheme(){state.theme=state.theme==='dark'?'light':'dark';applyTheme();persist()}
 function applyTheme(){document.documentElement.dataset.theme=state.theme;document.getElementById('themeBtn').textContent=state.theme==='dark'?'☀️':'🌙'}
@@ -436,6 +436,7 @@ function packetaStopPoint(s){const p=s&&s.packetaGps;if(p&&Number.isFinite(Numbe
 // Navigation uses the exact same per-stop coordinates already used by route planning.
 // Packeta's registered Z-BOX pin has priority; otherwise use the route geocoder point.
 function navigationStopPoint(s){const packetaPoint=packetaStopPoint(s);if(packetaPoint)return packetaPoint;const point=s&&routeStopPointsById&&routeStopPointsById[s.id];if(point&&Number.isFinite(Number(point.lat))&&Number.isFinite(Number(point.lon)))return {lat:Number(point.lat),lon:Number(point.lon)};return null}
+function navigateFromGps(event,url){event.preventDefault();const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;getCurrentGps().then(point=>{const target=new URL(url);target.searchParams.set('origin',point.lat+','+point.lon);if(tab&&!tab.closed)tab.location.replace(target.href);else window.location.assign(target.href);}).catch(()=>{if(tab&&!tab.closed)tab.close();alert('Aktuálnu GPS polohu sa nepodarilo získať. Povoľ polohu a skús navigáciu znova.');});return false;}
 function mapsUrl(index){const s=state.stops[index];const point=navigationStopPoint(s);if(point){const coords=point.lat+','+point.lon;return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coords)+'&travelmode=driving'}let address=cleanAddress(s.address);const parts=address.split(',').map(x=>x.trim()).filter(Boolean);if(parts.length>1&&parts[1].toLocaleLowerCase('sk').startsWith(parts[0].toLocaleLowerCase('sk')+' ')){address=parts.slice(1).join(', ')}const destination=[address,'Slovensko'].filter(Boolean).join(', ');const dest=encodeURIComponent(destination);return 'https://www.google.com/maps/dir/?api=1&destination='+dest+'&travelmode=driving'}
 function mapsNameUrl(index){const s=state.stops[index];const point=navigationStopPoint(s);if(point){const coords=point.lat+','+point.lon;return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coords)+'&travelmode=driving'}const name=String(s.name||'').trim();const address=cleanAddress(s.address);const destination=[name,address,'Slovensko'].filter(Boolean).join(', ');return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving'}
 function handleNativeDrag(grip,card,index){grip.addEventListener('dragstart',e=>{dragIndex=index;card.classList.add('dragging');e.dataTransfer.effectAllowed='move'});grip.addEventListener('dragend',()=>{dragIndex=null;card.classList.remove('dragging')})}
@@ -513,7 +514,7 @@ async function searchOriginOnMap(){const query=document.getElementById('originMa
 async function confirmOriginMapPoint(){if(!originMapSelected){alert('Najprv vyber bod na mape alebo vyhľadaj adresu.');return;}const {lat,lon}=originMapSelected;state.originCoords={lat,lon};let address=await reverseOriginPoint(lat,lon);if(!address)address='Vybraný bod na mape ('+lat.toFixed(5)+', '+lon.toFixed(5)+')';state.origin=address;const input=document.getElementById('routeStart');input.value=address;persist();plannerInputChanged();closeOriginMap();renderFinalStop();toast('Počiatočný bod nastavený z mapy');}
 function closeOriginMap(){closeModal('originMapModal');}
 function finalDestination(){if(state.returnToDepot)return state.origin==='Aktuálna poloha'?'Aktuálna poloha':cleanAddress(state.origin);return cleanAddress(state.endAddress);}
-function renderFinalStop(){const root=document.getElementById('routeList');if(!root)return;const old=document.getElementById('fixedFinalStop');if(old)old.remove();const address=finalDestination();if(!address)return;const card=document.createElement('article');card.id='fixedFinalStop';card.className='stop-card is-final';const number=state.stops.length+1;const destination=(state.returnToDepot&&state.originCoords)?state.originCoords.lat+','+state.originCoords.lon:[address,'Slovensko'].filter(Boolean).join(', ');const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving';card.innerHTML=`<div class="drag-col"><span class="stop-num">${number}.</span></div><div class="info-col"><div class="top-row"><span class="final-label">🏁 KONEČNÁ ZASTÁVKA</span><span class="stop-name">${esc(state.returnToDepot?'Návrat do depa':'Konečná adresa')}</span></div><div class="bottom-row"><span class="stop-address">${esc(address)}</span></div></div><div class="actions"><a class="btn-final-nav" href="${url}" target="_blank" rel="noopener" title="Navigovať na konečnú zastávku">🧭</a></div>`;root.appendChild(card);}
+function renderFinalStop(){const root=document.getElementById('routeList');if(!root)return;const old=document.getElementById('fixedFinalStop');if(old)old.remove();const address=finalDestination();if(!address)return;const card=document.createElement('article');card.id='fixedFinalStop';card.className='stop-card is-final';const number=state.stops.length+1;const destination=(state.returnToDepot&&state.originCoords)?state.originCoords.lat+','+state.originCoords.lon:[address,'Slovensko'].filter(Boolean).join(', ');const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving';card.innerHTML=`<div class="drag-col"><span class="stop-num">${number}.</span></div><div class="info-col"><div class="top-row"><span class="final-label">🏁 KONEČNÁ ZASTÁVKA</span><span class="stop-name">${esc(state.returnToDepot?'Návrat do depa':'Konečná adresa')}</span></div><div class="bottom-row"><span class="stop-address">${esc(address)}</span></div></div><div class="actions"><a class="btn-final-nav" href="${url}" onclick="return navigateFromGps(event,this.href)" target="_blank" rel="noopener" title="Navigovať na konečnú zastávku">🧭</a></div>`;root.appendChild(card);}
 function haversineKm(a,b){const rad=x=>x*Math.PI/180,R=6371,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),la1=rad(a.lat),la2=rad(b.lat);const h=Math.sin(dLat/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
 function parseHouse(address){const m=String(address||'').match(/(?:^|\s)(\d{1,5})(?:\s*\/\s*(\d{1,5}[a-zA-Z]?))?\s*([a-zA-Z])?\s*$/);if(!m)return null;return {house:m[1],orientation:(m[2]||'').toLowerCase(),suffix:(m[3]||'').toLowerCase()}}
 function matchAddressPoint(address){
@@ -796,10 +797,11 @@ async function planRouteFoundation(){
    const url='https://router.project-osrm.org/table/v1/driving/'+coords+'?annotations=distance';
    const response=await fetch(url,{mode:'cors'});if(!response.ok)throw new Error('OSRM HTTP '+response.status);
    const data=await response.json();if(data.code!=='Ok'||!Array.isArray(data.distances)||data.distances.length!==points.length)throw new Error('OSRM matrix invalid');
-   matrix=data.distances.map((row,i)=>row.map((meters,j)=>Number.isFinite(meters)?meters/1000:haversineKm(points[i],points[j])));
+   if(data.distances.some(row=>!Array.isArray(row)||row.length!==points.length||row.some(m=>!Number.isFinite(m)||m<0)))throw new Error('OSRM vrátil neúplnú maticu');
+   matrix=data.distances.map(row=>row.map(meters=>meters/1000));
   }else throw new Error('Viac ako 99 zastávok – OSRM tabuľka je príliš veľká.');
  }catch(err){
-  road=false;const points=[startPoint,...located.map(x=>x.point)];matrix=points.map((a,i)=>points.map((b,j)=>i===j?0:haversineKm(a,b)));
+  road=false;const reason=String(err.message||err);if(!confirm('Cestné vzdialenosti nie sú dostupné: '+reason+'\nPoužiť iba približné vzdušné vzdialenosti?')){setStepStatus('sort','error');persist();render();if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}return;}const points=[startPoint,...located.map(x=>x.point)];matrix=points.map((a,i)=>points.map((b,j)=>i===j?0:haversineKm(a,b)));
  }
  const indexById=new Map(located.map((x,i)=>[x.stop.id,i+1]));
  const remaining=new Set(located.map(x=>x.stop.id));const byId=new Map(located.map(x=>[x.stop.id,x.stop]));
@@ -826,8 +828,8 @@ async function planRouteFoundation(){
  const googleExact=located.filter(x=>x.point.source&&x.point.source.startsWith('Google')&&!x.point.approx).length;
  const googleApprox=located.filter(x=>x.point.source&&x.point.source.startsWith('Google')&&x.point.approx).length;
  const localFallback=located.filter(x=>!x.point.source||!x.point.source.startsWith('Google')).length;
- const status=document.getElementById('plannerStatus');if(status)status.textContent='Testovací algoritmus 5 zastávok: '+method+'. Google: '+googleExact+' presných, '+googleApprox+' približných; register/záloha: '+localFallback+'. Google bez výsledku: '+routeGeocoderNoResults+', chyby spojenia: '+routeGeocoderFailures+'. Dĺžka: '+routeKm.toFixed(1)+' km. Bez návratu do depa.';
- if(status){const diagButton=document.createElement('button');diagButton.type='button';diagButton.className='submit secondary';diagButton.style.marginTop='8px';diagButton.textContent='🔎 Zobraziť výsledné Google adresy';diagButton.onclick=openGeocodeDiagnostics;status.appendChild(document.createElement('br'));status.appendChild(diagButton);}
+ const status=document.getElementById('plannerStatus');if(status)status.textContent='Algoritmus 4 kandidátov: '+method+'. Google: '+googleExact+' presných, '+googleApprox+' približných; register/záloha: '+localFallback+'. Google bez výsledku: '+routeGeocoderNoResults+', chyby spojenia: '+routeGeocoderFailures+'. Dĺžka: '+routeKm.toFixed(1)+' km. Bez návratu do depa.';
+ if(status){const diagButton=document.createElement('button');diagButton.type='button';diagButton.className='submit secondary';diagButton.style.marginTop='8px';diagButton.textContent='🔎 Zobraziť GPS a zdroje adries';diagButton.onclick=openGeocodeDiagnostics;status.appendChild(document.createElement('br'));status.appendChild(diagButton);}
  const approximateStops=located.filter(x=>x.point.approx||x.point.source==='záložný register');
  toast('Testovacie radenie dokončené · '+routeKm.toFixed(1)+' km');
  if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}
@@ -941,7 +943,7 @@ function render(){
   const card=document.createElement('article');card.className='stop-card'+(s.hasCod?' has-cod':'')+(s.type==='zvoz'?' is-zvoz':'')+(s.done?' done':'');card.dataset.index=i;card.dataset.stopId=s.id;card.draggable=false;
   card.innerHTML=`<div class="drag-col"><span class="drag-grip" draggable="true" aria-label="Uchopiť a presunúť zastávku" title="Uchopiť a presunúť">☰</span><span class="stop-num">${i+1}.</span></div>
    <div class="info-col" onclick="editStop('${s.id}')"><div class="top-row">${s.type==='zvoz'?'<span class="badge badge-zvoz">Zvoz</span>':''}${s.movedToEnd?'<span class="badge badge-moved">Presunuté</span>':(s.retry?'<span class="badge badge-retry">Opak.</span>':'')}<span class="stop-name">${esc(s.name)}</span></div><div class="bottom-row"><span class="stop-address" style="${s.addressCheck?'color:#dc2626;font-weight:900':''}">${esc(s.address)}</span>${s.addressCheck?'<span class="address-check">Skontroluj adresu</span>':''}${String(s.source||'').toLowerCase()==='packeta'?(s.packetaGps?'<span class="address-check" style="color:#15803d">📍 GPS Z-BOX</span>':'<span class="address-check">📍 GPS na kontrolu</span>'):''}</div></div>
-   <div class="actions"><button class="btn-action btn-end" title="Presunúť na koniec" onclick="moveToEnd(${i})">⤵</button><button class="btn-action btn-done" title="Vybavené / vrátiť" onclick="toggleDone('${s.id}')">${s.done?'↩':'✓'}</button><a class="btn-action btn-maps" href="${mapsUrl(i)}" target="_blank" rel="noopener" title="Packeta: navigovať na GPS Z-BOXu; ostatné zastávky podľa adresy">GPS / Adresa</a><a class="btn-action btn-maps-name" href="${mapsNameUrl(i)}" target="_blank" rel="noopener" title="Vyhľadať názov zastávky aj adresu">Názov</a></div>`;
+   <div class="actions"><button class="btn-action btn-end" title="Presunúť na koniec" onclick="moveToEnd(${i})">⤵</button><button class="btn-action btn-done" title="Vybavené / vrátiť" onclick="toggleDone('${s.id}')">${s.done?'↩':'✓'}</button><a class="btn-action btn-maps" href="${mapsUrl(i)}" onclick="return navigateFromGps(event,this.href)" target="_blank" rel="noopener" title="Packeta: navigovať na GPS Z-BOXu; ostatné zastávky podľa adresy">GPS / Adresa</a><a class="btn-action btn-maps-name" href="${mapsNameUrl(i)}" onclick="return navigateFromGps(event,this.href)" target="_blank" rel="noopener" title="Vyhľadať názov zastávky aj adresu">Názov</a></div>`;
   if(s.deadline){const badge=document.createElement('span');badge.className='stop-deadline deadline-pending';badge.textContent='⏱ '+s.deadline;const actions=card.querySelector('.actions'),endButton=actions.querySelector('.btn-end');actions.insertBefore(badge,endButton)}
   handleNativeDrag(card.querySelector('.drag-grip'),card,i);
   
@@ -1020,22 +1022,16 @@ function parseImport(raw){const rows=[];raw.split(/\r?\n/).map(x=>x.trim()).filt
  let s=line.replace(/^\s*(?:\d+[\.)\-:]|[-•])\s*/,'').trim();if(!s)return;
  const isPickup=/\bzvoz\b/i.test(s)||/^\s*(?:pickup|zvoz)\s*[:\-]/i.test(s);s=s.replace(/^\s*(?:zvoz|pickup)\s*[:\-]?\s*/i,'');
  let name='',address='';
- // Nový štandard je Názov / Adresa. Rozdeľujeme iba na prvej lomke,
- // aby prípadná ďalšia lomka v adrese zostala zachovaná.
- const slash=s.indexOf('/');
- if(slash>0){name=s.slice(0,slash).trim();address=s.slice(slash+1).trim();}
- else {
-  // Spätná kompatibilita so staršími zoznamami.
-  const parts=s.split(/\s*\|\s*|\t+|\s*;\s*/);
-  if(parts.length>=2){name=parts[0].trim();address=parts[1].trim();}
-  else {const split=s.split(/\s+[\-–—]\s+/);if(split.length>=2){name=split.shift().trim();address=split.join(', ').trim();}else{const comma=s.indexOf(',');if(comma>0){name=s.slice(0,comma).trim();address=s.slice(comma+1).trim();}else{name=s;address='';}}}
- }
+ // Jediný nový oddeľovač; lomky zostávajú súčasťou údajov.
+ const separator=s.indexOf('@');
+ if(separator>0){name=s.slice(0,separator).trim();address=s.slice(separator+1).trim();}
+ else {const parts=s.split(/\s*\|\s*|\t+|\s*;\s*/);if(parts.length>=2){name=parts.shift().trim();address=parts.join('; ').trim();}}
  name=name.replace(/^\d+[\.)]\s*/,'').trim();
  if(name&&address)rows.push({id:uid(),name,address,packages:'',hasCod:null,type:isPickup?'zvoz':'dorucenie',done:false,retry:false});
  });return rows}
-function prepareImport(){const rows=parseImport(document.getElementById('importText').value);reviewRows(rows)}
-function useOCRText(){const recognized=document.getElementById('ocrText').value;closeModal('importModal');reviewRows(parseImport(recognized))}
-function reviewRows(rows){if(!rows.length){alert('Nepodarilo sa rozpoznať zastávky. Skús formát: Názov / Adresa.');return}pendingImport=rows;document.querySelector('#reviewModal .modal-title').textContent='Kontrola importu — '+rows.length+' zastávok';renderReview();closeModal('importModal');openModal('reviewModal')}
+function prepareImport(){const raw=document.getElementById('importText').value;const rows=parseImport(raw);if(rows.length!==raw.split(/\r?\n/).filter(x=>x.trim()).length){alert('Každý riadok musí obsahovať názov @ adresu. Skontroluj zoznam.');return;}reviewRows(rows)}
+function useOCRText(){const recognized=document.getElementById('ocrText').value;reviewRows(parseImport(recognized))}
+function reviewRows(rows){if(!rows.length){alert('Nepodarilo sa rozpoznať zastávky. Skús formát: Názov @ Adresa.');return}pendingImport=rows;document.querySelector('#reviewModal .modal-title').textContent='Kontrola importu — '+rows.length+' zastávok';renderReview();closeModal('importModal');openModal('reviewModal')}
 function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const row=document.createElement('div');row.className='list-row';row.innerHTML=`<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button class="tab" onclick="removeReview(${i})">Odstrániť</button></div>`;root.appendChild(row)})}
 function removeReview(i){pendingImport.splice(i,1);renderReview()}
 async function confirmImport(){document.querySelectorAll('#reviewList [data-field]').forEach(el=>{const s=pendingImport[Number(el.dataset.i)];if(!s)return;s[el.dataset.field]=el.value.trim()});pendingImport=pendingImport.filter(s=>s.name&&s.address);if(!pendingImport.length){alert('Nie je čo vložiť.');return}const imported=pendingImport.slice();if(importMode==='replace'){state.stops=imported;state.routeSortedOnce=false;state.stepStatus={...(state.stepStatus||{}),sort:'idle',start:'idle'};routeStopPointsById={};}else state.stops.push(...imported);const packetStops=imported.filter(s=>String(s.source||'').toLowerCase()==='packeta');if(packetStops.length&&window.PacketaZboxLookup){try{let done=0;for(const stop of packetStops){try{await resolvePacketaStopPoint(stop)}catch(e){stop.geoStatus='missing';stop.packetaGpsStatus={status:'error',reason:String(e.message||e)}}done++;} }catch(e){console.warn('Packeta GPS import:',e)}}persist();render();closeModal('reviewModal');const matched=packetStops.filter(s=>s.packetaGps).length;const unresolved=packetStops.length-matched;toast('Vložených '+imported.length+' zastávok'+(packetStops.length?' • Packeta GPS: '+matched+'/'+packetStops.length+(unresolved?' • '+unresolved+' na kontrolu':''):''));pendingImport=[]}
@@ -1117,24 +1113,14 @@ function retakeLivePhoto(){
 
 document.addEventListener('DOMContentLoaded',()=>{const v=document.getElementById('cameraVideo');if(v){v.addEventListener('click',tryFocusLiveCamera);for(const event of ['playing','pause','loadeddata','emptied','resize'])v.addEventListener(event,updateCameraCapture)}});
 async function setPhotoFiles(source){
+ if(ocrRunning)return;
  const picked=Array.from(source.files||[]);
  // Allow selecting the same file again, and make the picker reusable.
  source.value='';
  if(!picked.length)return;
  const status=document.getElementById('ocrStatus');
  status.textContent='Pripájam '+picked.length+' fotografií…';
- const converted=[];
- for(const file of picked){
-  try{
-   const dataUrl=await new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onload=()=>resolve(String(reader.result||''));
-    reader.onerror=()=>reject(new Error('Nepodarilo sa načítať súbor '+(file.name||'')));
-    reader.readAsDataURL(file);
-   });
-   if(dataUrl.startsWith('data:image/'))converted.push({name:file.name||('foto-'+(selectedPhotoFiles.length+converted.length+1)),dataUrl});
-  }catch(e){console.warn('Foto sa nepodarilo pridať:',e)}
- }
+ const converted=picked.filter(file=>!file.type||file.type.startsWith('image/'));
  if(converted.length)selectedPhotoFiles=selectedPhotoFiles.concat(converted);
  renderPhotoFilesLabel();
  status.textContent=converted.length?'Pridaných '+converted.length+' fotografií. Môžeš odfotiť alebo vybrať ďalšie.':'Fotografie sa nepodarilo načítať. Skús ich uložiť do zariadenia a vybrať znova.';
@@ -1146,21 +1132,25 @@ function renderPhotoFilesLabel(){
  label.textContent=selectedPhotoFiles.length+' fotografií nahratých (v poradí): '+selectedPhotoFiles.map((f,i)=>(i+1)+'. '+f.name).join(' • ');
 }
 function clearPhotoFiles(){
+ if(ocrRunning)return;
  selectedPhotoFiles=[];
  ['galleryInput','photoInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
  renderPhotoFilesLabel();
  document.getElementById('ocrStatus').textContent='Fotografie vymazané.';
 }
+let ocrRunning=false;
 async function runOCR(){
+ if(ocrRunning)return;
  const files=selectedPhotoFiles.slice();
  if(!files.length){alert('Najprv odfoť alebo vyber fotografie skenera.');return}
  const status=document.getElementById('ocrStatus');
+ ocrRunning=true;const runButton=document.getElementById('runOcrButton');runButton.disabled=true;
  status.textContent='Načítavam OCR knižnicu a jazykové súbory…';
  try{
   if(!window.ToptransOCR||typeof window.ToptransOCR.recognize!=='function')
    throw new Error('TOPTRANS OCR modul nie je načítaný. Skontroluj ocr_toptrans.js.');
   const result=await window.ToptransOCR.recognize(files,{onProgress:m=>{
-   if(m&&m.status)status.textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'');
+   if(m)status.textContent=(m.detail||m.status||m.stage||'OCR')+(Number.isFinite(m.progress)?' '+Math.round(m.progress*100)+'%':'');
   }});
   const firstPassText=result.text||'';
   const packetScore=(firstPassText.match(/\bz\s*[-–—]?\s*box\b/gi)||[]).length;
@@ -1171,7 +1161,7 @@ async function runOCR(){
     throw new Error('Packeta OCR modul sa nenačítal. Skontroluj ocr_packeta.js.');
    status.textContent='Rozpoznaná Packeta. Spúšťam špecializované OCR Z-BOXov…';
    const packetResult=await window.PacketaOCR.recognize(files,{onProgress:m=>{
-    if(m&&m.status)status.textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'');
+    if(m)status.textContent=(m.detail||m.status||m.stage||'OCR')+(Number.isFinite(m.progress)?' '+Math.round(m.progress*100)+'%':'');
    }});
    document.getElementById('ocrText').value=packetResult.text||firstPassText;
    status.textContent='Rozpoznaná PACKETA. Nájdených '+(packetResult.rows||[]).length+' Z-BOXov. Skontroluj text a potom zobraz zastávky na kontrolu.';
@@ -1185,7 +1175,7 @@ async function runOCR(){
   if(/fetch|network|load|failed|wasm|traineddata|worker/i.test(msg))
    status.textContent='OCR sa nepodarilo načítať potrebné súbory (knižnica/worker/jazyk). Skontroluj internet, prípadne otvor HTML v Chrome a skús znova. Detail: '+msg;
   else status.textContent='OCR chyba: '+msg;
- }
+ }finally{ocrRunning=false;runButton.disabled=false;}
 }
 function sanitizeOCRRows(rows, source){
  // OCR odovzdá aplikácii iba meno/názov a adresu. Žiadny kontakt,
@@ -1200,6 +1190,7 @@ function sanitizeOCRRows(rows, source){
  })).filter(row=>row.name||row.address);
 }
 function useToptransOCR(){
+ if(ocrRunning){toast('Počkaj na dokončenie OCR.');return;}
  const recognized=document.getElementById('ocrText').value;
  if(detectedOCRSource==='packeta'){
   if(!window.PacketaOCR){alert('Packeta OCR modul nie je načítaný.');return}
