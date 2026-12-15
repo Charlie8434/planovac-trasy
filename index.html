@@ -203,7 +203,7 @@ hr{border:0;border-top:1px solid var(--border);margin:12px 0}
 .resort-confirm-actions button{margin:0;min-height:46px}
 
 
-/* RoutePilot 2.3.13 tactile theme */
+/* RoutePilot 2.3.14 tactile theme */
 .header{background:linear-gradient(180deg,#34465e,#101b2c 58%,#0b1422);box-shadow:0 3px 7px #0005}.stats{box-shadow:inset 0 2px 5px #0006,inset 0 -1px 1px #fff3}
 .planner-panel,.stop-card,.modal{box-shadow:inset 0 1px 1px #ffffff45,0 3px 6px #0003}
 .btn-sm,.tab,.submit,.choice button,.btn-action,.drag-grip,.btn-final-nav{background-image:linear-gradient(180deg,#ffffff38 0%,#ffffff12 45%,#00000012 55%,#00000025 100%);box-shadow:inset 0 1px 2px #ffffff70,inset 0 -3px 0 #0003,0 2px 4px #0003}
@@ -221,7 +221,7 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.13</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.14</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -819,7 +819,7 @@ async function planRouteFoundationImpl(){
  while(remaining.size){
   const candidates=[...remaining].map(id=>({id,idx:indexById.get(id),distance:matrix[currentIndex][indexById.get(id)]})).sort((a,b)=>a.distance-b.distance||a.idx-b.idx).slice(0,4);
   if(!candidates.length)break;
-  if(road && candidates[0].distance<=1.0){const chosen=candidates[0];ordered.push(byId.get(chosen.id));remaining.delete(chosen.id);currentIndex=chosen.idx;steps++;continue;}
+  if(road && candidates[0].distance<=0.5){const chosen=candidates[0];ordered.push(byId.get(chosen.id));remaining.delete(chosen.id);currentIndex=chosen.idx;steps++;continue;}
   let bestOrder=null,bestCost=Infinity;
   for(const perm of permutationsOf(candidates)){
    let cost=matrix[currentIndex][perm[0].idx];for(let k=0;k<perm.length-1;k++)cost+=matrix[perm[k].idx][perm[k+1].idx];
