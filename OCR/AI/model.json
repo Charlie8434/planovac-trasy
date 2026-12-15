@@ -1,0 +1,5072 @@
+{
+  "version": 2,
+  "classes": {
+    "N": {
+      "n": 16122,
+      "f": {
+        "bias": 16122,
+        "sdigit": 16058,
+        "sslash": 48,
+        "s:daniela": 5,
+        "send:ela": 5,
+        "s:vrablova": 5,
+        "send:ova": 5364,
+        "p:goraditpodta": 2,
+        "pend:dta": 2,
+        "p:nazov": 6,
+        "pend:zov": 6,
+        "p:a": 13,
+        "ndigit": 8086,
+        "n:zaskov": 4,
+        "nend:kov": 6,
+        "n:tepel": 4,
+        "nend:pel": 4,
+        "len:4": 10705,
+        "scompany": 10712,
+        "s:evel": 2,
+        "send:vel": 3,
+        "s:s": 10714,
+        "s:r": 5378,
+        "s:o": 5379,
+        "pdigit": 3268,
+        "nslash": 8038,
+        "n:dolny": 33,
+        "nend:lny": 34,
+        "n:kubin": 38,
+        "nend:bin": 38,
+        "n:ludovita": 4,
+        "nend:ita": 4,
+        "n:stura": 4,
+        "nend:ura": 4,
+        "s:hagard": 4,
+        "send:ard": 4,
+        "s:hal": 3,
+        "s:pobocka": 3,
+        "send:cka": 3,
+        "s:dolny": 4,
+        "send:lny": 4,
+        "s:kubin": 4,
+        "send:bin": 4,
+        "p:ne": 3,
+        "p:pocet": 13,
+        "pend:cet": 13,
+        "p:pl": 12,
+        "p:dobierky": 22,
+        "pend:rky": 22,
+        "p:nie": 39,
+        "n:aleja": 8,
+        "nend:eja": 8,
+        "n:slobody": 8,
+        "nend:ody": 8,
+        "len:5": 39,
+        "s:ing": 4,
+        "s:dominik": 3,
+        "send:nik": 4,
+        "s:olos": 3,
+        "send:los": 3,
+        "p:j": 2,
+        "n:olos": 2,
+        "nend:los": 2,
+        "n:olosova": 2,
+        "nend:ova": 4017,
+        "len:3": 5351,
+        "s:petra": 3,
+        "send:tra": 3,
+        "s:vassova": 3,
+        "p:zoradit": 4,
+        "pend:dit": 4,
+        "p:podla": 4,
+        "pend:dla": 4,
+        "p:o": 4,
+        "n:i": 14,
+        "n:oravska": 3,
+        "nend:ska": 4014,
+        "n:poruba": 3,
+        "nend:uba": 3,
+        "s:real": 3,
+        "send:eal": 4,
+        "s:simple": 3,
+        "send:ple": 3,
+        "p:pocetpl": 8,
+        "pend:tpl": 12,
+        "n:heinrich": 2,
+        "nend:ich": 2,
+        "n:real": 2,
+        "nend:eal": 2,
+        "s:sanovo": 3,
+        "send:ovo": 3,
+        "s:technology": 3,
+        "send:ogy": 3,
+        "s:nikro": 3,
+        "send:kro": 3,
+        "p:ano": 8,
+        "n:priemyselna": 8,
+        "nend:lna": 9,
+        "s:staton": 4,
+        "send:ton": 4,
+        "p:m": 3,
+        "p:dobierkynie": 3,
+        "pend:nie": 3,
+        "n:kondrk": 3,
+        "nend:drk": 3,
+        "n:daniel": 3,
+        "nend:iel": 3,
+        "s:team": 4,
+        "send:eam": 4,
+        "s:industries": 4,
+        "send:ies": 4,
+        "p:turany": 3,
+        "pend:any": 6,
+        "p:sadova": 2,
+        "pend:ova": 11,
+        "n:skenovat": 4,
+        "nend:vat": 4,
+        "n:uzavriet": 4,
+        "nend:iet": 4,
+        "s:margita": 3,
+        "send:ita": 3,
+        "s:ozaniakova": 3,
+        "p:tn": 2,
+        "p:on": 2,
+        "n:turany": 7,
+        "nend:any": 11,
+        "n:mladeze": 3,
+        "nend:eze": 3,
+        "s:maria": 7,
+        "send:ria": 7,
+        "s:gonsorova": 3,
+        "p:i": 8,
+        "n:gonsorova": 2,
+        "n:maria": 2,
+        "nend:ria": 2,
+        "s:huncagova": 3,
+        "p:rocetpl": 2,
+        "n:medzibrodie": 6,
+        "nend:die": 6,
+        "n:nad": 6,
+        "n:oravou": 6,
+        "nend:vou": 6,
+        "s:be": 2,
+        "s:marian": 3,
+        "send:ian": 3,
+        "s:caban": 3,
+        "send:ban": 3,
+        "n:lubochna": 3,
+        "nend:hna": 3,
+        "n:pila": 3,
+        "nend:ila": 3,
+        "s:fiktivna": 5334,
+        "send:vna": 5334,
+        "s:firma": 5335,
+        "send:rma": 5335,
+        "n:kontakt": 8000,
+        "nend:akt": 8000,
+        "n:testovacia": 8000,
+        "nend:cia": 8000,
+        "n:osoba": 8000,
+        "nend:oba": 8000,
+        "first": 12803,
+        "s:testovaci": 5334,
+        "send:aci": 5334,
+        "s:odberatel": 5334,
+        "send:tel": 5334,
+        "n:javorova": 4000,
+        "s:modelova": 5332,
+        "s:spolocnost": 5332,
+        "send:ost": 5332,
+        "s:a": 5336,
+        "p:objednavka": 3200,
+        "pend:vka": 3200,
+        "n:skolska": 4000,
+        "s:areal": 1,
+        "s:agropodnik": 1,
+        "s:woodecor": 1,
+        "send:cor": 1,
+        "s:cehatex": 3,
+        "send:tex": 3,
+        "p:medzibrodie": 2,
+        "pend:die": 2,
+        "p:nad": 2,
+        "p:oravou": 2,
+        "pend:vou": 2,
+        "len:2": 27,
+        "s:dalno": 4,
+        "send:lno": 4,
+        "s:trade": 4,
+        "send:ade": 4,
+        "pslash": 20,
+        "p:dolny": 14,
+        "pend:lny": 14,
+        "p:kubin": 18,
+        "pend:bin": 18,
+        "p:aleja": 4,
+        "pend:eja": 4,
+        "p:slobody": 4,
+        "pend:ody": 4,
+        "s:dolnooravska": 1,
+        "send:ska": 7,
+        "s:nemocnica": 1,
+        "send:ica": 2,
+        "s:poliklinikou": 1,
+        "send:kou": 1,
+        "n:nemocnicna": 4,
+        "nend:cna": 6,
+        "s:elbek": 1,
+        "send:bek": 1,
+        "p:nemocnicna": 3,
+        "pend:cna": 4,
+        "n:sucany": 2,
+        "n:stara": 1,
+        "nend:ara": 1,
+        "n:prefa": 1,
+        "nend:efa": 1,
+        "n:priem": 1,
+        "nend:iem": 1,
+        "n:park": 1,
+        "nend:ark": 1,
+        "p:sucany": 2,
+        "p:stara": 1,
+        "pend:ara": 1,
+        "p:prefa": 1,
+        "pend:efa": 1,
+        "p:priem": 1,
+        "pend:iem": 1,
+        "p:park": 1,
+        "pend:ark": 1,
+        "n:a": 5,
+        "s:inovel": 1,
+        "n:vysny": 4,
+        "nend:sny": 4,
+        "n:mjr": 3,
+        "n:archipova": 3,
+        "s:jan": 2,
+        "s:cisarik": 1,
+        "send:rik": 1,
+        "p:vysny": 4,
+        "pend:sny": 4,
+        "p:mjr": 2,
+        "p:archipova": 3,
+        "s:jaroslav": 1,
+        "send:lav": 1,
+        "s:babusiak": 1,
+        "send:iak": 1,
+        "p:ludovita": 1,
+        "pend:ita": 1,
+        "p:stura": 1,
+        "pend:ura": 1,
+        "s:katarina": 1,
+        "send:ina": 21,
+        "s:molikova": 1,
+        "n:martina": 1,
+        "nend:ina": 21,
+        "n:hamuljaka": 1,
+        "nend:aka": 5,
+        "s:katka": 1,
+        "send:tka": 1,
+        "s:janikova": 1,
+        "p:martina": 1,
+        "pend:ina": 20,
+        "p:hamuljaka": 1,
+        "pend:aka": 5,
+        "n:oravsky": 1,
+        "nend:sky": 2,
+        "n:podzamok": 1,
+        "nend:mok": 1,
+        "s:lenka": 1,
+        "send:nka": 2,
+        "s:hegyiova": 1,
+        "p:oravsky": 1,
+        "pend:sky": 1,
+        "p:podzamok": 1,
+        "pend:mok": 1,
+        "n:istebne": 1,
+        "nend:bne": 1,
+        "s:mabka": 3,
+        "send:bka": 3,
+        "p:istebne": 1,
+        "pend:bne": 1,
+        "n:m": 3,
+        "n:r": 3,
+        "n:stefanika": 3,
+        "nend:ika": 3,
+        "s:stefkova": 1,
+        "p:r": 1,
+        "p:stefanika": 1,
+        "pend:ika": 1,
+        "n:na": 2,
+        "n:oznici": 1,
+        "nend:ici": 1,
+        "s:matus": 1,
+        "send:tus": 1,
+        "s:barbuscak": 1,
+        "send:cak": 1,
+        "p:na": 1,
+        "p:oznici": 1,
+        "pend:ici": 1,
+        "n:nolcovo": 1,
+        "nend:ovo": 1,
+        "s:mgr": 1,
+        "s:blanka": 1,
+        "s:adamcova": 1,
+        "s:pav": 1,
+        "p:nolcovo": 1,
+        "pend:ovo": 1,
+        "n:samuela": 1,
+        "nend:ela": 1,
+        "n:novaka": 1,
+        "s:miba": 1,
+        "send:iba": 1,
+        "s:sinter": 1,
+        "send:ter": 4,
+        "s:slovakia": 4,
+        "send:kia": 4,
+        "p:samuela": 1,
+        "pend:ela": 1,
+        "p:novaka": 1,
+        "s:milan": 3,
+        "send:lan": 3,
+        "s:jakubec": 1,
+        "send:bec": 1,
+        "p:priemyselna": 5,
+        "pend:lna": 6,
+        "n:krpelany": 2,
+        "n:ceskoslovenskej": 1,
+        "nend:kej": 1,
+        "n:armady": 1,
+        "nend:ady": 1,
+        "s:oravtech": 1,
+        "send:ech": 2,
+        "p:krpelany": 1,
+        "p:ceskoslovenskej": 1,
+        "pend:kej": 1,
+        "p:armady": 1,
+        "pend:ady": 1,
+        "s:pavol": 1,
+        "send:vol": 1,
+        "s:had": 1,
+        "n:velicna": 2,
+        "n:revisne": 1,
+        "nend:sne": 1,
+        "s:peter": 3,
+        "s:karc": 3,
+        "send:arc": 3,
+        "p:velicna": 1,
+        "p:revisne": 1,
+        "pend:sne": 1,
+        "s:rolam": 1,
+        "send:lam": 1,
+        "s:simona": 1,
+        "send:ona": 4,
+        "s:krasulova": 1,
+        "n:komenskeho": 1,
+        "nend:eho": 1,
+        "s:stefan": 1,
+        "send:fan": 1,
+        "s:svitko": 1,
+        "send:tko": 1,
+        "p:komenskeho": 1,
+        "pend:eho": 1,
+        "n:vysnokubinska": 1,
+        "s:technotherm": 1,
+        "send:erm": 1,
+        "s:k": 1,
+        "p:vysnokubinska": 1,
+        "pend:ska": 7,
+        "s:volkswagen": 2,
+        "send:gen": 2,
+        "n:martin": 3,
+        "nend:tin": 3,
+        "p:martin": 3,
+        "pend:tin": 3,
+        "s:amj": 1,
+        "s:tech": 1,
+        "s:prevadzka": 1,
+        "send:zka": 1,
+        "n:sucianska": 1,
+        "p:sucianska": 1,
+        "s:metal": 1,
+        "send:tal": 1,
+        "s:steel": 1,
+        "send:eel": 1,
+        "s:industry": 1,
+        "send:try": 1,
+        "s:spol": 1,
+        "send:pol": 1,
+        "p:zaskov": 1,
+        "pend:kov": 3,
+        "p:tepel": 1,
+        "pend:pel": 1,
+        "s:znacky": 1,
+        "send:cky": 1,
+        "s:nakladka": 1,
+        "send:dka": 1,
+        "szip": 6004,
+        "pzip": 1201,
+        "s:z": 20,
+        "s:box": 20,
+        "s:zilina": 20,
+        "s:vysokoskolakov": 1,
+        "send:kov": 1,
+        "s:lidl": 1,
+        "send:idl": 1,
+        "n:zilina": 20,
+        "n:vysokoskolakov": 2,
+        "s:oc": 1,
+        "s:duben": 1,
+        "send:ben": 1,
+        "p:zilina": 19,
+        "p:vysokoskolakov": 2,
+        "s:polna": 1,
+        "send:lna": 1,
+        "n:polna": 1,
+        "s:ruzova": 1,
+        "p:polna": 1,
+        "n:ruzova": 1,
+        "s:osikova": 1,
+        "s:ulica": 1,
+        "p:ruzova": 1,
+        "n:osikova": 1,
+        "n:ulica": 2,
+        "nend:ica": 2,
+        "s:salezianska": 1,
+        "p:osikova": 1,
+        "p:ulica": 2,
+        "pend:ica": 2,
+        "n:salezianska": 1,
+        "s:alexandra": 1,
+        "send:dra": 1,
+        "s:rudnaya": 1,
+        "send:aya": 1,
+        "p:salezianska": 1,
+        "n:alexandra": 1,
+        "nend:dra": 1,
+        "n:rudnaya": 1,
+        "nend:aya": 1,
+        "s:hlinska": 2,
+        "p:alexandra": 1,
+        "pend:dra": 1,
+        "p:rudnaya": 1,
+        "pend:aya": 1,
+        "n:hlinska": 2,
+        "p:hlinska": 2,
+        "s:antona": 3,
+        "s:bernolaka": 3,
+        "send:aka": 3,
+        "n:antona": 3,
+        "nend:ona": 3,
+        "n:bernolaka": 3,
+        "p:antona": 3,
+        "pend:ona": 3,
+        "p:bernolaka": 3,
+        "s:billa": 1,
+        "send:lla": 1,
+        "s:nesporova": 1,
+        "n:nesporova": 1,
+        "s:coop": 1,
+        "send:oop": 1,
+        "s:jednota": 1,
+        "send:ota": 1,
+        "s:daxnerova": 1,
+        "p:nesporova": 1,
+        "n:daxnerova": 1,
+        "s:f": 1,
+        "s:mraza": 1,
+        "send:aza": 1,
+        "p:daxnerova": 1,
+        "n:f": 1,
+        "n:mraza": 1,
+        "nend:aza": 1,
+        "s:orolska": 1,
+        "p:f": 1,
+        "p:mraza": 1,
+        "pend:aza": 1,
+        "n:orolska": 1,
+        "s:halkova": 1,
+        "p:orolska": 1,
+        "n:halkova": 1,
+        "s:gabajova": 1,
+        "p:halkova": 1,
+        "n:gabajova": 1,
+        "s:zavodska": 1,
+        "s:cesta": 1,
+        "send:sta": 1,
+        "p:gabajova": 1,
+        "n:zavodska": 1,
+        "n:cesta": 1,
+        "nend:sta": 1,
+        "s:kragujevska": 1,
+        "p:zavodska": 1,
+        "p:cesta": 1,
+        "pend:sta": 1,
+        "n:kragujevska": 1,
+        "s:krauss": 2,
+        "send:uss": 2,
+        "s:maffei": 2,
+        "send:fei": 2,
+        "s:stefanides": 1,
+        "send:des": 1,
+        "p:dobierka": 25,
+        "pend:rka": 25,
+        "s:kondrk": 1,
+        "send:drk": 1,
+        "s:daniel": 1,
+        "send:iel": 1,
+        "n:sadova": 1,
+        "n:vanovska": 1,
+        "s:mazan": 2,
+        "send:zan": 2,
+        "n:pri": 1,
+        "n:mlyne": 1,
+        "nend:yne": 1,
+        "n:hubova": 1,
+        "n:kostoliky": 1,
+        "nend:iky": 1,
+        "s:heinrich": 1,
+        "send:ich": 1,
+        "s:baz": 2,
+        "n:sihoti": 1,
+        "nend:oti": 1,
+        "s:cernak": 1,
+        "send:nak": 1,
+        "s:zavodsky": 1,
+        "send:sky": 1,
+        "s:kobit": 2,
+        "send:bit": 2,
+        "s:sk": 2,
+        "s:kecera": 1,
+        "send:era": 1,
+        "s:nabytkar": 2,
+        "send:kar": 2,
+        "s:kramar": 1,
+        "send:mar": 1,
+        "n:nabrezie": 1,
+        "nend:zie": 1,
+        "n:oravy": 1,
+        "nend:avy": 1,
+        "n:b": 1,
+        "s:bernatak": 1,
+        "send:tak": 1,
+        "n:bziny": 2,
+        "nend:iny": 2,
+        "s:ivana": 3,
+        "send:ana": 3,
+        "s:jurigova": 3,
+        "n:druzstevna": 1,
+        "nend:vna": 1,
+        "s:michal": 2,
+        "send:hal": 2,
+        "s:mudr": 4,
+        "send:udr": 4,
+        "s:machaj": 2,
+        "send:haj": 2,
+        "n:matuskova": 1,
+        "s:evei": 1,
+        "send:vei": 1,
+        "s:vladimir": 2,
+        "send:mir": 2,
+        "s:hruda": 2,
+        "send:uda": 2,
+        "s:hamed": 2,
+        "send:med": 2,
+        "n:lopusna": 2,
+        "nend:sna": 2,
+        "n:jelsavska": 1,
+        "s:univenta": 2,
+        "send:nta": 2,
+        "s:robert": 1,
+        "send:ert": 1,
+        "s:fejfar": 1,
+        "send:far": 1,
+        "s:om": 1,
+        "s:g": 1,
+        "n:rs": 1,
+        "n:vytvorena": 1,
+        "nend:ena": 1,
+        "p:potetpl": 2,
+        "n:pi": 1,
+        "p:be": 1,
+        "n:vankovska": 1,
+        "p:plt": 1,
+        "n:ing": 1,
+        "n:robert": 1,
+        "nend:ert": 1,
+        "n:fejfar": 1,
+        "nend:far": 1,
+        "p:mir": 1,
+        "s:j": 1,
+        "p:kn": 1,
+        "p:ran": 1,
+        "n:karc": 1,
+        "nend:arc": 1,
+        "n:mazan": 1,
+        "nend:zan": 1,
+        "n:milan": 1,
+        "nend:lan": 1,
+        "p:zi": 1,
+        "n:kramar": 1,
+        "nend:mar": 1,
+        "p:ee": 1,
+        "n:jurigova": 1,
+        "n:ivana": 1,
+        "nend:ana": 1,
+        "p:potetplil": 1,
+        "pend:lil": 1,
+        "p:dobierkyano": 1,
+        "pend:ano": 2,
+        "n:kecera": 1,
+        "nend:era": 1,
+        "s:i": 1,
+        "p:er": 1,
+        "p:dobierkyiniech": 1,
+        "pend:ech": 1,
+        "p:sug": 1,
+        "n:stefanides": 1,
+        "nend:des": 1,
+        "n:jan": 1,
+        "n:zavodsky": 1,
+        "n:cernak": 1,
+        "nend:nak": 1,
+        "n:olny": 1,
+        "p:se": 1,
+        "p:no": 1,
+        "p:uodietkyiano": 1,
+        "p:et": 1,
+        "n:bernatdk": 1,
+        "nend:tdk": 1,
+        "p:s": 1,
+        "p:c": 1,
+        "p:rasa": 1,
+        "pend:asa": 1,
+        "p:k": 1,
+        "p:an": 1
+      }
+    },
+    "A": {
+      "n": 32121,
+      "f": {
+        "bias": 32121,
+        "sdigit": 16108,
+        "s:zaskov": 4,
+        "send:kov": 6,
+        "s:tepel": 4,
+        "send:pel": 4,
+        "pdigit": 24032,
+        "pslash": 16021,
+        "p:daniela": 4,
+        "pend:ela": 4,
+        "p:vrablova": 4,
+        "pend:ova": 10697,
+        "n:pocet": 10688,
+        "nend:cet": 10688,
+        "n:pl": 10687,
+        "n:dobierky": 31,
+        "nend:rky": 31,
+        "n:nie": 23,
+        "len:4": 39,
+        "sslash": 16046,
+        "s:dolny": 4043,
+        "send:lny": 4043,
+        "s:kubin": 4048,
+        "send:bin": 4048,
+        "s:ludovita": 4,
+        "send:ita": 4,
+        "s:stura": 4,
+        "send:ura": 4,
+        "pcompany": 5362,
+        "p:evel": 2,
+        "pend:vel": 3,
+        "p:s": 5364,
+        "p:r": 2695,
+        "p:o": 2694,
+        "n:ne": 3,
+        "len:5": 41,
+        "s:aleja": 9,
+        "send:eja": 9,
+        "s:slobody": 9,
+        "send:ody": 9,
+        "p:hagard": 4,
+        "pend:ard": 4,
+        "p:hal": 3,
+        "p:pobocka": 3,
+        "pend:cka": 3,
+        "p:dolny": 6,
+        "pend:lny": 7,
+        "p:kubin": 7,
+        "pend:bin": 7,
+        "ndigit": 10739,
+        "n:j": 2,
+        "s:hubova": 3,
+        "send:ova": 8019,
+        "s:kostoliky": 3,
+        "send:iky": 3,
+        "p:olos": 3,
+        "pend:los": 3,
+        "p:olosova": 2,
+        "s:i": 9,
+        "s:oravska": 3,
+        "send:ska": 4016,
+        "s:poruba": 3,
+        "send:uba": 3,
+        "p:petra": 3,
+        "pend:tra": 3,
+        "p:vassova": 3,
+        "n:pocetpl": 8,
+        "nend:tpl": 11,
+        "n:a": 7,
+        "s:velicna": 4,
+        "send:cna": 8,
+        "p:i": 10,
+        "p:heinrich": 3,
+        "pend:ich": 3,
+        "p:real": 3,
+        "pend:eal": 4,
+        "n:ano": 8,
+        "n:o": 16,
+        "s:priemyselna": 4009,
+        "send:lna": 4010,
+        "p:sanovo": 3,
+        "pend:ovo": 3,
+        "p:technology": 3,
+        "pend:ogy": 3,
+        "p:nikro": 3,
+        "pend:kro": 3,
+        "n:m": 2,
+        "n:dobierkynie": 2,
+        "nend:nie": 2,
+        "s:turany": 10,
+        "send:any": 16,
+        "s:sadova": 4,
+        "p:kondrk": 4,
+        "pend:drk": 4,
+        "p:daniel": 4,
+        "pend:iel": 4,
+        "nslash": 9,
+        "ncompany": 16,
+        "n:team": 2,
+        "nend:eam": 2,
+        "n:industries": 2,
+        "nend:ies": 2,
+        "n:s": 18,
+        "n:r": 14,
+        "len:3": 29,
+        "s:mladeze": 3,
+        "send:eze": 3,
+        "p:margita": 3,
+        "pend:ita": 3,
+        "p:ozaniakova": 3,
+        "n:i": 5,
+        "s:jelsavska": 3,
+        "p:gonsorova": 3,
+        "p:maria": 6,
+        "pend:ria": 6,
+        "n:rocetpl": 2,
+        "s:medzibrodie": 9,
+        "send:die": 9,
+        "s:nad": 9,
+        "s:oravou": 9,
+        "send:vou": 9,
+        "p:medzibrodie": 3,
+        "pend:die": 3,
+        "p:nad": 3,
+        "p:oravou": 3,
+        "pend:vou": 3,
+        "s:lubochna": 3,
+        "send:hna": 3,
+        "s:pila": 3,
+        "send:ila": 3,
+        "p:be": 2,
+        "p:marian": 3,
+        "pend:ian": 3,
+        "p:caban": 3,
+        "pend:ban": 3,
+        "p:kontakt": 8000,
+        "pend:akt": 8000,
+        "p:testovacia": 8000,
+        "pend:cia": 8000,
+        "p:osoba": 8000,
+        "pend:oba": 8000,
+        "n:nitra": 4000,
+        "nend:tra": 4000,
+        "len:2": 20011,
+        "s:nitra": 4000,
+        "send:tra": 4000,
+        "p:priemyselna": 4000,
+        "pend:lna": 4001,
+        "len:1": 12001,
+        "s:javorova": 4000,
+        "p:testovaci": 2668,
+        "pend:aci": 2668,
+        "p:odberatel": 2668,
+        "pend:tel": 2668,
+        "n:zilina": 4019,
+        "nend:ina": 4020,
+        "s:zilina": 4020,
+        "send:ina": 4021,
+        "p:javorova": 4000,
+        "s:lipova": 4000,
+        "n:dolny": 4001,
+        "nend:lny": 4001,
+        "n:kubin": 4001,
+        "nend:bin": 4001,
+        "p:lipova": 4000,
+        "s:skolska": 4000,
+        "p:fiktivna": 2666,
+        "pend:vna": 2666,
+        "p:firma": 2667,
+        "pend:rma": 2667,
+        "n:trencin": 4000,
+        "nend:cin": 4000,
+        "s:trencin": 4000,
+        "send:cin": 4000,
+        "p:skolska": 4000,
+        "pend:ska": 4007,
+        "p:modelova": 2666,
+        "p:spolocnost": 2666,
+        "pend:ost": 2666,
+        "p:a": 2671,
+        "p:areal": 1,
+        "p:agropodnik": 1,
+        "pend:nik": 2,
+        "p:woodecor": 1,
+        "pend:cor": 1,
+        "n:cehatex": 1,
+        "nend:tex": 1,
+        "p:cehatex": 2,
+        "pend:tex": 2,
+        "n:dalno": 1,
+        "nend:lno": 1,
+        "n:trade": 1,
+        "nend:ade": 1,
+        "p:dalno": 2,
+        "pend:lno": 2,
+        "p:trade": 2,
+        "pend:ade": 2,
+        "n:dolnooravska": 1,
+        "nend:ska": 7,
+        "n:nemocnica": 1,
+        "nend:ica": 2,
+        "n:poliklinikou": 1,
+        "nend:kou": 1,
+        "s:nemocnicna": 4,
+        "p:dolnooravska": 1,
+        "p:nemocnica": 1,
+        "pend:ica": 2,
+        "p:poliklinikou": 1,
+        "pend:kou": 1,
+        "n:elbek": 1,
+        "nend:bek": 1,
+        "s:sucany": 3,
+        "s:stara": 1,
+        "send:ara": 1,
+        "s:prefa": 1,
+        "send:efa": 1,
+        "s:priem": 1,
+        "send:iem": 1,
+        "s:park": 1,
+        "send:ark": 1,
+        "p:elbek": 1,
+        "pend:bek": 1,
+        "n:hagard": 1,
+        "nend:ard": 1,
+        "s:a": 4,
+        "n:inovel": 1,
+        "nend:vel": 1,
+        "s:vysny": 5,
+        "send:sny": 5,
+        "s:mjr": 3,
+        "s:archipova": 4,
+        "p:inovel": 1,
+        "n:jan": 1,
+        "n:cisarik": 1,
+        "nend:rik": 1,
+        "p:jan": 3,
+        "p:cisarik": 1,
+        "pend:rik": 1,
+        "n:jaroslav": 1,
+        "nend:lav": 1,
+        "n:babusiak": 1,
+        "nend:iak": 1,
+        "p:jaroslav": 1,
+        "pend:lav": 1,
+        "p:babusiak": 1,
+        "pend:iak": 1,
+        "n:katarina": 1,
+        "n:molikova": 1,
+        "nend:ova": 13,
+        "s:martina": 1,
+        "s:hamuljaka": 1,
+        "send:aka": 5,
+        "p:katarina": 1,
+        "pend:ina": 21,
+        "p:molikova": 1,
+        "n:katka": 1,
+        "nend:tka": 1,
+        "n:janikova": 1,
+        "s:oravsky": 1,
+        "send:sky": 1,
+        "s:podzamok": 1,
+        "send:mok": 1,
+        "p:katka": 1,
+        "pend:tka": 1,
+        "p:janikova": 1,
+        "n:lenka": 1,
+        "nend:nka": 2,
+        "n:hegyiova": 1,
+        "s:istebne": 1,
+        "send:bne": 1,
+        "p:lenka": 1,
+        "pend:nka": 2,
+        "p:hegyiova": 1,
+        "n:mabka": 2,
+        "nend:bka": 2,
+        "s:m": 5,
+        "s:r": 5,
+        "s:stefanika": 5,
+        "send:ika": 5,
+        "p:mabka": 2,
+        "pend:bka": 2,
+        "n:maria": 1,
+        "nend:ria": 1,
+        "n:stefkova": 1,
+        "s:na": 3,
+        "s:oznici": 1,
+        "send:ici": 1,
+        "p:stefkova": 1,
+        "n:matus": 1,
+        "nend:tus": 1,
+        "n:barbuscak": 1,
+        "nend:cak": 1,
+        "s:nolcovo": 1,
+        "send:ovo": 1,
+        "p:matus": 1,
+        "pend:tus": 1,
+        "p:barbuscak": 1,
+        "pend:cak": 1,
+        "n:mgr": 1,
+        "n:blanka": 1,
+        "n:adamcova": 1,
+        "n:pav": 1,
+        "s:samuela": 1,
+        "send:ela": 1,
+        "s:novaka": 1,
+        "p:mgr": 1,
+        "p:blanka": 1,
+        "p:adamcova": 1,
+        "p:pav": 1,
+        "n:miba": 1,
+        "nend:iba": 1,
+        "n:sinter": 1,
+        "nend:ter": 2,
+        "n:slovakia": 4,
+        "nend:kia": 4,
+        "p:miba": 1,
+        "pend:iba": 1,
+        "p:sinter": 1,
+        "pend:ter": 3,
+        "p:slovakia": 4,
+        "pend:kia": 4,
+        "n:milan": 1,
+        "nend:lan": 1,
+        "n:jakubec": 1,
+        "nend:bec": 1,
+        "s:krpelany": 3,
+        "s:ceskoslovenskej": 1,
+        "send:kej": 1,
+        "s:armady": 1,
+        "send:ady": 1,
+        "p:milan": 3,
+        "pend:lan": 3,
+        "p:jakubec": 1,
+        "pend:bec": 1,
+        "n:oravtech": 1,
+        "nend:ech": 3,
+        "p:oravtech": 1,
+        "pend:ech": 2,
+        "n:pavol": 1,
+        "nend:vol": 1,
+        "n:had": 1,
+        "s:revisne": 1,
+        "send:sne": 1,
+        "p:pavol": 1,
+        "pend:vol": 1,
+        "p:had": 1,
+        "n:peter": 1,
+        "n:karc": 1,
+        "nend:arc": 1,
+        "p:peter": 2,
+        "p:karc": 3,
+        "pend:arc": 3,
+        "n:rolam": 1,
+        "nend:lam": 1,
+        "p:rolam": 1,
+        "pend:lam": 1,
+        "n:simona": 1,
+        "nend:ona": 4,
+        "n:krasulova": 1,
+        "s:komenskeho": 1,
+        "send:eho": 1,
+        "p:simona": 1,
+        "pend:ona": 4,
+        "p:krasulova": 1,
+        "n:stefan": 1,
+        "nend:fan": 1,
+        "n:svitko": 1,
+        "nend:tko": 1,
+        "s:vysnokubinska": 1,
+        "p:stefan": 1,
+        "pend:fan": 1,
+        "p:svitko": 1,
+        "pend:tko": 1,
+        "n:technotherm": 1,
+        "nend:erm": 1,
+        "n:k": 1,
+        "p:technotherm": 1,
+        "pend:erm": 1,
+        "p:k": 1,
+        "n:volkswagen": 2,
+        "nend:gen": 2,
+        "s:martin": 3,
+        "send:tin": 3,
+        "p:volkswagen": 2,
+        "pend:gen": 2,
+        "n:amj": 1,
+        "n:tech": 1,
+        "n:prevadzka": 1,
+        "nend:zka": 1,
+        "s:sucianska": 1,
+        "p:amj": 1,
+        "p:tech": 1,
+        "p:prevadzka": 1,
+        "pend:zka": 1,
+        "n:daniela": 1,
+        "nend:ela": 1,
+        "n:vrablova": 1,
+        "n:metal": 1,
+        "nend:tal": 1,
+        "n:steel": 1,
+        "nend:eel": 1,
+        "n:industry": 1,
+        "nend:try": 1,
+        "n:spol": 1,
+        "nend:pol": 1,
+        "p:metal": 1,
+        "pend:tal": 1,
+        "p:steel": 1,
+        "pend:eel": 1,
+        "p:industry": 1,
+        "pend:try": 1,
+        "p:spol": 1,
+        "pend:pol": 1,
+        "n:znacky": 1,
+        "nend:cky": 1,
+        "n:nakladka": 1,
+        "nend:dka": 1,
+        "p:znacky": 1,
+        "pend:cky": 1,
+        "p:nakladka": 1,
+        "pend:dka": 1,
+        "pzip": 3002,
+        "s:vysokoskolakov": 2,
+        "p:z": 20,
+        "p:box": 20,
+        "p:zilina": 20,
+        "p:vysokoskolakov": 1,
+        "pend:kov": 1,
+        "p:lidl": 1,
+        "pend:idl": 1,
+        "n:z": 19,
+        "n:box": 19,
+        "n:oc": 1,
+        "n:duben": 1,
+        "nend:ben": 1,
+        "p:oc": 1,
+        "p:duben": 1,
+        "pend:ben": 1,
+        "n:polna": 1,
+        "nend:lna": 1,
+        "s:polna": 1,
+        "p:polna": 1,
+        "n:ruzova": 1,
+        "s:ruzova": 1,
+        "p:ruzova": 1,
+        "n:osikova": 1,
+        "n:ulica": 1,
+        "s:osikova": 1,
+        "s:ulica": 3,
+        "send:ica": 3,
+        "p:osikova": 1,
+        "p:ulica": 1,
+        "n:salezianska": 1,
+        "s:salezianska": 1,
+        "p:salezianska": 1,
+        "n:alexandra": 1,
+        "nend:dra": 1,
+        "n:rudnaya": 1,
+        "nend:aya": 1,
+        "s:alexandra": 1,
+        "send:dra": 1,
+        "s:rudnaya": 1,
+        "send:aya": 1,
+        "p:alexandra": 1,
+        "pend:dra": 1,
+        "p:rudnaya": 1,
+        "pend:aya": 1,
+        "n:hlinska": 2,
+        "s:hlinska": 2,
+        "p:hlinska": 2,
+        "n:antona": 3,
+        "n:bernolaka": 3,
+        "nend:aka": 3,
+        "s:antona": 3,
+        "send:ona": 3,
+        "s:bernolaka": 3,
+        "p:antona": 3,
+        "p:bernolaka": 3,
+        "pend:aka": 3,
+        "n:billa": 1,
+        "nend:lla": 1,
+        "n:nesporova": 1,
+        "s:nesporova": 1,
+        "p:billa": 1,
+        "pend:lla": 1,
+        "p:nesporova": 1,
+        "n:coop": 1,
+        "nend:oop": 1,
+        "n:jednota": 1,
+        "nend:ota": 1,
+        "n:daxnerova": 1,
+        "s:daxnerova": 1,
+        "p:coop": 1,
+        "pend:oop": 1,
+        "p:jednota": 1,
+        "pend:ota": 1,
+        "p:daxnerova": 1,
+        "n:f": 1,
+        "n:mraza": 1,
+        "nend:aza": 1,
+        "s:f": 1,
+        "s:mraza": 1,
+        "send:aza": 1,
+        "p:f": 1,
+        "p:mraza": 1,
+        "pend:aza": 1,
+        "n:orolska": 1,
+        "s:orolska": 1,
+        "p:orolska": 1,
+        "n:halkova": 1,
+        "s:halkova": 1,
+        "p:halkova": 1,
+        "n:gabajova": 1,
+        "s:gabajova": 1,
+        "p:gabajova": 1,
+        "n:zavodska": 1,
+        "n:cesta": 1,
+        "nend:sta": 1,
+        "s:zavodska": 1,
+        "s:cesta": 1,
+        "send:sta": 1,
+        "p:zavodska": 1,
+        "p:cesta": 1,
+        "pend:sta": 1,
+        "n:kragujevska": 1,
+        "s:kragujevska": 1,
+        "p:kragujevska": 1,
+        "p:krauss": 1,
+        "pend:uss": 1,
+        "p:maffei": 1,
+        "pend:fei": 1,
+        "p:stefanides": 2,
+        "pend:des": 2,
+        "n:balik": 15,
+        "nend:lik": 15,
+        "p:staton": 1,
+        "pend:ton": 1,
+        "n:baliky": 11,
+        "nend:iky": 11,
+        "s:vanovska": 1,
+        "p:team": 2,
+        "pend:eam": 2,
+        "p:industries": 2,
+        "pend:ies": 2,
+        "s:pri": 2,
+        "s:mlyne": 2,
+        "send:yne": 2,
+        "p:mazan": 2,
+        "pend:zan": 2,
+        "p:ing": 3,
+        "p:dominik": 1,
+        "p:simple": 1,
+        "pend:ple": 1,
+        "s:sihoti": 2,
+        "send:oti": 2,
+        "p:baz": 1,
+        "p:cernak": 2,
+        "pend:nak": 2,
+        "p:zavodsky": 2,
+        "pend:sky": 2,
+        "p:kobit": 1,
+        "pend:bit": 1,
+        "p:sk": 1,
+        "p:kecera": 2,
+        "pend:era": 2,
+        "s:nabrezie": 2,
+        "send:zie": 2,
+        "s:oravy": 2,
+        "send:avy": 2,
+        "s:b": 2,
+        "p:nabytkar": 1,
+        "pend:kar": 1,
+        "p:kramar": 2,
+        "pend:mar": 2,
+        "s:bziny": 5,
+        "send:iny": 5,
+        "p:bernatak": 1,
+        "pend:tak": 1,
+        "n:spolu": 1,
+        "nend:olu": 1,
+        "s:druzstevna": 2,
+        "send:vna": 2,
+        "p:ivana": 2,
+        "pend:ana": 2,
+        "p:jurigova": 2,
+        "p:huncagova": 2,
+        "p:michal": 1,
+        "pend:hal": 1,
+        "s:matuskova": 2,
+        "p:mudr": 3,
+        "pend:udr": 3,
+        "p:machaj": 1,
+        "pend:haj": 1,
+        "p:evei": 1,
+        "pend:vei": 1,
+        "s:lopusna": 2,
+        "send:sna": 2,
+        "p:vladimir": 2,
+        "pend:mir": 2,
+        "p:hruda": 2,
+        "pend:uda": 2,
+        "p:hamed": 2,
+        "pend:med": 2,
+        "p:univenta": 1,
+        "pend:nta": 1,
+        "p:robert": 2,
+        "pend:ert": 2,
+        "p:fejfar": 2,
+        "pend:far": 2,
+        "n:medzibrodie": 2,
+        "nend:die": 2,
+        "n:nad": 2,
+        "n:oravou": 2,
+        "nend:vou": 2,
+        "s:fi": 1,
+        "p:pi": 1,
+        "n:be": 1,
+        "s:vankovska": 1,
+        "n:plt": 1,
+        "s:mir": 1,
+        "n:vladimir": 1,
+        "nend:mir": 1,
+        "n:hruda": 1,
+        "nend:uda": 1,
+        "n:mudr": 1,
+        "nend:udr": 1,
+        "n:hamed": 1,
+        "nend:med": 1,
+        "n:zi": 1,
+        "n:b": 1,
+        "p:nabrezie": 1,
+        "pend:zie": 1,
+        "p:oravy": 1,
+        "pend:avy": 1,
+        "n:potetplil": 1,
+        "nend:lil": 1,
+        "n:dobierkyano": 1,
+        "nend:ano": 1,
+        "p:m": 1,
+        "p:stefanika": 1,
+        "pend:ika": 1,
+        "n:er": 1,
+        "n:dobierkyiniech": 1,
+        "n:sug": 1,
+        "n:skenovat": 1,
+        "nend:vat": 1,
+        "n:uzavriet": 1,
+        "nend:iet": 1,
+        "n:potetpl": 1,
+        "p:olny": 1,
+        "s:be": 1,
+        "p:bernatdk": 1,
+        "pend:tdk": 1
+      }
+    },
+    "I": {
+      "n": 32723,
+      "f": {
+        "bias": 32723,
+        "sdigit": 24629,
+        "s:strana": 10,
+        "send:ana": 12,
+        "len:4": 41,
+        "first": 3204,
+        "pdigit": 18828,
+        "p:strana": 10,
+        "pend:ana": 13,
+        "n:k": 5,
+        "n:i": 18,
+        "len:2": 13943,
+        "s:k": 5,
+        "s:i": 27,
+        "ndigit": 21966,
+        "n:wom": 2,
+        "n:wy": 2,
+        "s:wom": 2,
+        "s:wy": 2,
+        "p:k": 4,
+        "p:i": 19,
+        "n:rs": 9,
+        "n:vyworeni": 2,
+        "nend:eni": 2,
+        "len:5": 39,
+        "s:rs": 10,
+        "s:vyworeni": 2,
+        "send:eni": 2,
+        "p:wom": 2,
+        "p:wy": 2,
+        "nslash": 8058,
+        "n:oe": 2,
+        "n:so": 10,
+        "sslash": 11,
+        "s:oe": 2,
+        "s:so": 10,
+        "p:rs": 10,
+        "p:vyworeni": 2,
+        "pend:eni": 2,
+        "n:goraditpodta": 2,
+        "nend:dta": 2,
+        "n:nazov": 10,
+        "nend:zov": 10,
+        "n:a": 1074,
+        "s:goraditpodta": 2,
+        "send:dta": 2,
+        "s:nazov": 10,
+        "send:zov": 10,
+        "s:a": 11,
+        "pslash": 64,
+        "p:oe": 2,
+        "p:so": 10,
+        "n:daniela": 4,
+        "nend:ela": 4,
+        "n:vrablova": 4,
+        "nend:ova": 5094,
+        "s:pocet": 10688,
+        "send:cet": 10688,
+        "s:pl": 10687,
+        "s:dobierky": 31,
+        "send:rky": 31,
+        "s:nie": 43,
+        "p:zaskov": 3,
+        "pend:kov": 3,
+        "p:tepel": 3,
+        "pend:pel": 3,
+        "p:pocet": 10675,
+        "pend:cet": 10675,
+        "p:pl": 10675,
+        "p:dobierky": 9,
+        "pend:rky": 9,
+        "p:nie": 3,
+        "ncompany": 2163,
+        "n:evel": 2,
+        "nend:vel": 2,
+        "n:s": 2164,
+        "n:r": 1100,
+        "n:o": 1100,
+        "s:ne": 3,
+        "p:dolny": 2692,
+        "pend:lny": 2692,
+        "p:kubin": 2693,
+        "pend:bin": 2693,
+        "p:ludovita": 3,
+        "pend:ita": 3,
+        "p:stura": 3,
+        "pend:ura": 3,
+        "n:hagard": 3,
+        "nend:ard": 3,
+        "n:hal": 3,
+        "n:pobocka": 3,
+        "nend:cka": 3,
+        "n:dolny": 13,
+        "nend:lny": 13,
+        "n:kubin": 14,
+        "nend:bin": 14,
+        "s:j": 2,
+        "p:aleja": 5,
+        "pend:eja": 5,
+        "p:slobody": 5,
+        "pend:ody": 5,
+        "n:ing": 4,
+        "n:dominik": 3,
+        "nend:nik": 3,
+        "n:olos": 3,
+        "nend:los": 3,
+        "s:olos": 2,
+        "send:los": 2,
+        "s:olosova": 2,
+        "send:ova": 6,
+        "p:ing": 2,
+        "p:dominik": 2,
+        "pend:nik": 2,
+        "p:olos": 2,
+        "pend:los": 2,
+        "n:hubova": 2,
+        "n:kostoliky": 2,
+        "nend:iky": 2,
+        "len:1": 7,
+        "p:hubova": 3,
+        "pend:ova": 2681,
+        "p:kostoliky": 3,
+        "pend:iky": 14,
+        "n:ivana": 4,
+        "nend:ana": 10,
+        "n:jurigova": 4,
+        "s:ivana": 2,
+        "s:jurigova": 2,
+        "n:skenovat": 4,
+        "nend:vat": 4,
+        "n:uzavriet": 4,
+        "nend:iet": 4,
+        "s:skenovat": 9,
+        "send:vat": 9,
+        "s:uzavriet": 9,
+        "send:iet": 9,
+        "p:ivana": 3,
+        "p:jurigova": 3,
+        "n:v": 2,
+        "n:ar": 2,
+        "s:v": 2,
+        "s:ar": 2,
+        "n:sg": 2,
+        "n:m": 7,
+        "len:3": 18693,
+        "s:sg": 2,
+        "s:m": 7,
+        "p:v": 2,
+        "p:ar": 2,
+        "n:c": 3,
+        "n:vytvorena": 7,
+        "nend:ena": 7,
+        "s:c": 3,
+        "s:vytvorena": 8,
+        "send:ena": 8,
+        "p:sg": 2,
+        "p:m": 8,
+        "s:r": 2,
+        "p:c": 2,
+        "p:vytvorena": 8,
+        "pend:ena": 8,
+        "n:zoradit": 8,
+        "nend:dit": 8,
+        "n:podla": 8,
+        "nend:dla": 8,
+        "s:zoradit": 8,
+        "send:dit": 8,
+        "s:podla": 8,
+        "send:dla": 8,
+        "s:o": 5,
+        "p:r": 2689,
+        "n:petra": 3,
+        "nend:tra": 3,
+        "n:vassova": 3,
+        "s:pocetpl": 8,
+        "send:tpl": 12,
+        "p:oravska": 3,
+        "pend:ska": 8,
+        "p:poruba": 3,
+        "pend:uba": 3,
+        "n:real": 3,
+        "nend:eal": 3,
+        "n:simple": 3,
+        "nend:ple": 3,
+        "s:heinrich": 2,
+        "send:ich": 2,
+        "s:real": 2,
+        "send:eal": 2,
+        "pcompany": 5350,
+        "p:real": 2,
+        "pend:eal": 2,
+        "p:simple": 2,
+        "pend:ple": 2,
+        "p:s": 5350,
+        "p:o": 2686,
+        "n:velicna": 2,
+        "nend:cna": 2,
+        "s:ano": 14,
+        "p:velicna": 3,
+        "pend:cna": 3,
+        "n:sanovo": 3,
+        "nend:ovo": 3,
+        "n:technology": 3,
+        "nend:ogy": 3,
+        "n:nikro": 3,
+        "nend:kro": 3,
+        "s:dobierkynie": 3,
+        "send:nie": 3,
+        "p:priemyselna": 4,
+        "pend:lna": 4,
+        "n:staton": 4,
+        "nend:ton": 4,
+        "s:kondrk": 3,
+        "send:drk": 3,
+        "s:daniel": 3,
+        "send:iel": 3,
+        "p:staton": 3,
+        "pend:ton": 3,
+        "n:turany": 3,
+        "nend:any": 5,
+        "n:sadova": 3,
+        "p:team": 2,
+        "pend:eam": 2,
+        "p:industries": 2,
+        "pend:ies": 2,
+        "n:tn": 2,
+        "n:on": 2,
+        "s:tn": 2,
+        "s:on": 2,
+        "p:zoradit": 4,
+        "pend:dit": 4,
+        "p:podla": 4,
+        "pend:dla": 4,
+        "p:nazov": 4,
+        "pend:zov": 4,
+        "n:margita": 3,
+        "nend:ita": 3,
+        "n:ozaniakova": 3,
+        "p:turany": 7,
+        "pend:any": 10,
+        "p:mladeze": 3,
+        "pend:eze": 3,
+        "n:maria": 6,
+        "nend:ria": 6,
+        "n:gonsorova": 3,
+        "s:gonsorova": 2,
+        "s:maria": 2,
+        "send:ria": 2,
+        "p:maria": 3,
+        "pend:ria": 3,
+        "p:gonsorova": 2,
+        "n:jelsavska": 2,
+        "nend:ska": 2,
+        "s:rocetpl": 2,
+        "p:jelsavska": 3,
+        "n:huncagova": 3,
+        "s:medzibrodie": 1,
+        "send:die": 1,
+        "s:nad": 1,
+        "s:oravou": 1,
+        "send:vou": 1,
+        "p:huncagova": 1,
+        "n:medzibrodie": 2,
+        "nend:die": 2,
+        "n:nad": 2,
+        "n:oravou": 2,
+        "nend:vou": 2,
+        "p:medzibrodie": 5,
+        "pend:die": 5,
+        "p:nad": 5,
+        "p:oravou": 5,
+        "pend:vou": 5,
+        "n:be": 3,
+        "n:marian": 3,
+        "nend:ian": 3,
+        "n:caban": 3,
+        "nend:ban": 3,
+        "p:lubochna": 3,
+        "pend:hna": 3,
+        "p:pila": 3,
+        "pend:ila": 3,
+        "p:ano": 6,
+        "s:kontakt": 8000,
+        "send:akt": 8000,
+        "s:testovacia": 8000,
+        "send:cia": 8000,
+        "s:osoba": 8000,
+        "send:oba": 8000,
+        "p:fiktivna": 2668,
+        "pend:vna": 2670,
+        "p:firma": 2668,
+        "pend:rma": 2668,
+        "n:priemyselna": 4001,
+        "nend:lna": 4001,
+        "p:zilina": 2667,
+        "pend:ina": 2667,
+        "n:dobierka": 10692,
+        "nend:rka": 10692,
+        "s:dobierka": 10692,
+        "send:rka": 10692,
+        "s:objednavka": 3200,
+        "send:vka": 3200,
+        "n:modelova": 1067,
+        "n:spolocnost": 1067,
+        "nend:ost": 1067,
+        "p:modelova": 2666,
+        "p:spolocnost": 2666,
+        "pend:ost": 2666,
+        "p:a": 2667,
+        "n:lipova": 4000,
+        "p:testovaci": 2666,
+        "pend:aci": 2666,
+        "p:odberatel": 2666,
+        "pend:tel": 2666,
+        "p:nitra": 2666,
+        "pend:tra": 2666,
+        "n:testovaci": 1066,
+        "nend:aci": 1066,
+        "n:odberatel": 1066,
+        "nend:tel": 1066,
+        "p:trencin": 2667,
+        "pend:cin": 2667,
+        "n:fiktivna": 1067,
+        "nend:vna": 1068,
+        "n:firma": 1067,
+        "nend:rma": 1067,
+        "szip": 1202,
+        "nzip": 1202,
+        "pzip": 3003,
+        "s:balik": 15,
+        "send:lik": 15,
+        "p:sucany": 1,
+        "p:ulica": 1,
+        "pend:ica": 1,
+        "n:nie": 20,
+        "p:balik": 15,
+        "pend:lik": 15,
+        "n:kondrk": 1,
+        "nend:drk": 1,
+        "n:daniel": 1,
+        "nend:iel": 1,
+        "s:baliky": 11,
+        "send:iky": 11,
+        "p:sadova": 2,
+        "p:baliky": 11,
+        "n:team": 2,
+        "nend:eam": 2,
+        "n:industries": 2,
+        "nend:ies": 2,
+        "p:vanovska": 1,
+        "n:milan": 2,
+        "nend:lan": 2,
+        "n:mazan": 2,
+        "nend:zan": 2,
+        "p:krpelany": 2,
+        "p:pri": 2,
+        "p:mlyne": 2,
+        "pend:yne": 2,
+        "n:ano": 6,
+        "n:heinrich": 1,
+        "nend:ich": 1,
+        "n:baz": 2,
+        "p:na": 2,
+        "p:sihoti": 2,
+        "pend:oti": 2,
+        "n:cehatex": 2,
+        "nend:tex": 2,
+        "n:cernak": 1,
+        "nend:nak": 1,
+        "n:mabka": 1,
+        "nend:bka": 1,
+        "n:zavodsky": 1,
+        "nend:sky": 1,
+        "p:stefanika": 3,
+        "pend:ika": 3,
+        "n:kobit": 2,
+        "nend:bit": 2,
+        "n:sk": 2,
+        "n:kecera": 1,
+        "nend:era": 1,
+        "n:nabytkar": 2,
+        "nend:kar": 2,
+        "n:kramar": 1,
+        "nend:mar": 1,
+        "p:nabrezie": 1,
+        "pend:zie": 1,
+        "p:oravy": 1,
+        "pend:avy": 1,
+        "p:b": 2,
+        "n:dalno": 3,
+        "nend:lno": 3,
+        "n:trade": 3,
+        "nend:ade": 3,
+        "n:bernatak": 1,
+        "nend:tak": 1,
+        "s:spolu": 1,
+        "send:olu": 1,
+        "p:bziny": 5,
+        "pend:iny": 5,
+        "p:spolu": 1,
+        "pend:olu": 1,
+        "p:druzstevna": 2,
+        "n:michal": 2,
+        "nend:hal": 2,
+        "n:karc": 2,
+        "nend:arc": 2,
+        "n:mudr": 3,
+        "nend:udr": 3,
+        "n:machaj": 2,
+        "nend:haj": 2,
+        "n:peter": 2,
+        "nend:ter": 2,
+        "p:matuskova": 2,
+        "n:evei": 1,
+        "nend:vei": 1,
+        "n:vladimir": 1,
+        "nend:mir": 1,
+        "n:hruda": 1,
+        "nend:uda": 1,
+        "n:hamed": 1,
+        "nend:med": 1,
+        "p:lopusna": 2,
+        "pend:sna": 2,
+        "n:univenta": 2,
+        "nend:nta": 2,
+        "n:robert": 1,
+        "nend:ert": 1,
+        "n:fejfar": 1,
+        "nend:far": 1,
+        "p:vysny": 1,
+        "pend:sny": 1,
+        "p:mjr": 1,
+        "p:archipova": 1,
+        "n:strana": 6,
+        "p:skenovat": 5,
+        "pend:vat": 5,
+        "p:uzavriet": 5,
+        "pend:iet": 5,
+        "n:om": 1,
+        "n:g": 2,
+        "p:om": 1,
+        "p:g": 2,
+        "n:es": 1,
+        "s:es": 1,
+        "p:es": 1,
+        "n:potetpl": 1,
+        "nend:tpl": 1,
+        "n:dobierkynie": 1,
+        "nend:nie": 1,
+        "s:potetpl": 2,
+        "s:pi": 1,
+        "n:fi": 1,
+        "s:be": 1,
+        "p:fi": 1,
+        "s:plt": 1,
+        "p:vankovska": 1,
+        "s:ing": 1,
+        "s:robert": 1,
+        "send:ert": 1,
+        "s:fejfar": 1,
+        "send:far": 1,
+        "p:univenta": 1,
+        "pend:nta": 1,
+        "n:vysny": 1,
+        "nend:sny": 1,
+        "n:mir": 1,
+        "n:archipova": 1,
+        "n:do": 1,
+        "s:do": 1,
+        "s:g": 1,
+        "n:z": 1,
+        "s:z": 1,
+        "p:do": 1,
+        "n:sala": 1,
+        "nend:ala": 1,
+        "s:sala": 1,
+        "send:ala": 1,
+        "p:z": 1,
+        "p:sala": 1,
+        "pend:ala": 1,
+        "n:kn": 1,
+        "n:ran": 1,
+        "s:kn": 1,
+        "s:ran": 1,
+        "n:j": 1,
+        "s:karc": 1,
+        "send:arc": 1,
+        "p:michal": 1,
+        "pend:hal": 1,
+        "p:karc": 1,
+        "pend:arc": 1,
+        "p:j": 1,
+        "s:mazan": 1,
+        "send:zan": 1,
+        "s:milan": 1,
+        "send:lan": 1,
+        "p:milan": 1,
+        "pend:lan": 1,
+        "p:mazan": 1,
+        "pend:zan": 1,
+        "n:krpelany": 1,
+        "n:pri": 1,
+        "n:mlyne": 1,
+        "nend:yne": 1,
+        "p:mudr": 1,
+        "pend:udr": 1,
+        "p:machaj": 1,
+        "pend:haj": 1,
+        "p:peter": 1,
+        "pend:ter": 1,
+        "n:matuskova": 1,
+        "s:zi": 1,
+        "s:kramar": 1,
+        "send:mar": 1,
+        "p:nabytkar": 1,
+        "pend:kar": 1,
+        "n:nabrezie": 1,
+        "nend:zie": 1,
+        "n:oravy": 1,
+        "nend:avy": 1,
+        "n:sl": 1,
+        "s:sl": 1,
+        "p:sl": 1,
+        "n:ee": 1,
+        "s:ee": 1,
+        "n:bziny": 3,
+        "nend:iny": 3,
+        "n:druzstevna": 1,
+        "s:potetplil": 1,
+        "send:lil": 1,
+        "s:dobierkyano": 1,
+        "send:ano": 2,
+        "s:kecera": 1,
+        "send:era": 1,
+        "p:kobit": 1,
+        "pend:bit": 1,
+        "p:sk": 1,
+        "n:stefanika": 2,
+        "nend:ika": 2,
+        "s:er": 1,
+        "s:dobierkyiniech": 1,
+        "send:ech": 1,
+        "s:sug": 1,
+        "n:krauss": 1,
+        "nend:uss": 1,
+        "n:maffei": 1,
+        "nend:fei": 1,
+        "s:stefanides": 1,
+        "send:des": 1,
+        "s:jan": 1,
+        "p:krauss": 1,
+        "pend:uss": 1,
+        "p:maffei": 1,
+        "pend:fei": 1,
+        "n:sucany": 1,
+        "n:ulica": 1,
+        "nend:ica": 1,
+        "s:zavodsky": 1,
+        "send:sky": 1,
+        "p:mabka": 1,
+        "pend:bka": 1,
+        "n:t": 1,
+        "s:t": 1,
+        "p:t": 1,
+        "p:baz": 1,
+        "n:na": 1,
+        "n:sihoti": 1,
+        "nend:oti": 1,
+        "s:cernak": 1,
+        "send:nak": 1,
+        "p:cehatex": 1,
+        "pend:tex": 1,
+        "n:aleja": 1,
+        "nend:eja": 1,
+        "n:slobody": 1,
+        "nend:ody": 1,
+        "s:olny": 1,
+        "send:lny": 1,
+        "s:kubin": 1,
+        "send:bin": 1,
+        "p:dalno": 2,
+        "pend:lno": 2,
+        "p:trade": 2,
+        "pend:ade": 2,
+        "n:se": 1,
+        "n:no": 1,
+        "n:uodietkyiano": 1,
+        "nend:ano": 1,
+        "n:et": 1,
+        "s:se": 1,
+        "s:no": 1,
+        "s:uodietkyiano": 1,
+        "s:et": 1,
+        "s:bernatdk": 1,
+        "send:tdk": 1,
+        "p:be": 1,
+        "n:rasa": 1,
+        "nend:asa": 1,
+        "n:an": 1,
+        "s:s": 1,
+        "s:rasa": 1,
+        "send:asa": 1,
+        "s:an": 1,
+        "p:daniela": 1,
+        "pend:ela": 1,
+        "p:vrablova": 1
+      }
+    }
+  },
+  "cleaner": {
+    "f": {
+      "N|token:|": [
+        1,
+        16
+      ],
+      "N|shape:|": [
+        1,
+        16
+      ],
+      "N|left:^||": [
+        1,
+        11
+      ],
+      "N|right:||Ul": [
+        0,
+        7
+      ],
+      "N|position:0|3||": [
+        1,
+        11
+      ],
+      "N|near:^|||daniela": [
+        0,
+        1
+      ],
+      "N|token:daniela": [
+        2,
+        0
+      ],
+      "N|shape:Ul": [
+        42,
+        0
+      ],
+      "N|left:||Ul": [
+        7,
+        0
+      ],
+      "N|right:Ul|Ul": [
+        17,
+        0
+      ],
+      "N|position:1|3|Ul": [
+        14,
+        0
+      ],
+      "N|near:||daniela|vrablova": [
+        1,
+        0
+      ],
+      "N|token:vrablova": [
+        2,
+        0
+      ],
+      "N|left:Ul|Ul": [
+        17,
+        0
+      ],
+      "N|right:Ul|/": [
+        4,
+        0
+      ],
+      "N|position:2|3|Ul": [
+        9,
+        0
+      ],
+      "N|near:daniela|vrablova|/": [
+        1,
+        0
+      ],
+      "N|token:/": [
+        0,
+        60
+      ],
+      "N|shape:/": [
+        0,
+        60
+      ],
+      "N|left:Ul|/": [
+        0,
+        4
+      ],
+      "N|right:/|d": [
+        0,
+        60
+      ],
+      "N|position:3|3|/": [
+        0,
+        26
+      ],
+      "N|near:vrablova|/|1": [
+        0,
+        1
+      ],
+      "N|token:1": [
+        0,
+        36
+      ],
+      "N|shape:d": [
+        2,
+        76
+      ],
+      "N|left:/|d": [
+        0,
+        60
+      ],
+      "N|right:d|/": [
+        0,
+        45
+      ],
+      "N|position:3|2|d": [
+        0,
+        21
+      ],
+      "N|near:/|1|/": [
+        0,
+        18
+      ],
+      "N|left:d|/": [
+        0,
+        45
+      ],
+      "N|position:3|1|/": [
+        0,
+        21
+      ],
+      "N|near:1|/|1": [
+        0,
+        18
+      ],
+      "N|right:d|$": [
+        1,
+        21
+      ],
+      "N|position:3|0|d": [
+        1,
+        21
+      ],
+      "N|near:/|1|$": [
+        0,
+        11
+      ],
+      "A|token:|": [
+        0,
+        13
+      ],
+      "A|shape:|": [
+        0,
+        13
+      ],
+      "A|left:^||": [
+        0,
+        8
+      ],
+      "A|right:||Ul": [
+        0,
+        8
+      ],
+      "A|position:0|3||": [
+        0,
+        8
+      ],
+      "A|near:^|||zaskov": [
+        0,
+        1
+      ],
+      "A|token:zaskov": [
+        1,
+        0
+      ],
+      "A|shape:Ul": [
+        78,
+        0
+      ],
+      "A|left:||Ul": [
+        8,
+        0
+      ],
+      "A|right:Ul|,": [
+        30,
+        0
+      ],
+      "A|position:1|3|Ul": [
+        22,
+        0
+      ],
+      "A|near:||zaskov|,": [
+        1,
+        0
+      ],
+      "A|token:,": [
+        30,
+        1
+      ],
+      "A|shape:,": [
+        30,
+        1
+      ],
+      "A|left:Ul|,": [
+        30,
+        0
+      ],
+      "A|right:,|Ul": [
+        21,
+        1
+      ],
+      "A|position:2|2|,": [
+        1,
+        0
+      ],
+      "A|near:zaskov|,|tepel": [
+        1,
+        0
+      ],
+      "A|token:tepel": [
+        1,
+        0
+      ],
+      "A|left:,|Ul": [
+        22,
+        0
+      ],
+      "A|right:Ul|d": [
+        20,
+        0
+      ],
+      "A|position:3|1|Ul": [
+        7,
+        0
+      ],
+      "A|near:,|tepel|4": [
+        1,
+        0
+      ],
+      "A|token:4": [
+        3,
+        0
+      ],
+      "A|shape:d": [
+        37,
+        1
+      ],
+      "A|left:Ul|d": [
+        20,
+        0
+      ],
+      "A|right:d|$": [
+        19,
+        1
+      ],
+      "A|position:3|0|d": [
+        19,
+        1
+      ],
+      "A|near:tepel|4|$": [
+        1,
+        0
+      ],
+      "N|token:evel": [
+        1,
+        0
+      ],
+      "N|left:^|Ul": [
+        13,
+        0
+      ],
+      "N|right:Ul|l": [
+        2,
+        0
+      ],
+      "N|position:0|3|Ul": [
+        13,
+        0
+      ],
+      "N|near:^|evel|s": [
+        1,
+        0
+      ],
+      "N|token:s": [
+        16,
+        0
+      ],
+      "N|shape:l": [
+        45,
+        2
+      ],
+      "N|left:Ul|l": [
+        2,
+        0
+      ],
+      "N|right:l|.": [
+        40,
+        0
+      ],
+      "N|position:1|3|l": [
+        3,
+        0
+      ],
+      "N|near:evel|s|.": [
+        1,
+        0
+      ],
+      "N|token:.": [
+        51,
+        0
+      ],
+      "N|shape:.": [
+        51,
+        0
+      ],
+      "N|left:l|.": [
+        40,
+        0
+      ],
+      "N|right:.|l": [
+        32,
+        0
+      ],
+      "N|position:2|3|.": [
+        4,
+        0
+      ],
+      "N|near:s|.|r": [
+        16,
+        0
+      ],
+      "N|token:r": [
+        16,
+        0
+      ],
+      "N|left:.|l": [
+        32,
+        0
+      ],
+      "N|position:3|3|l": [
+        37,
+        0
+      ],
+      "N|near:.|r|.": [
+        16,
+        0
+      ],
+      "N|position:3|3|.": [
+        45,
+        0
+      ],
+      "N|near:r|.|o": [
+        16,
+        0
+      ],
+      "N|token:o": [
+        17,
+        0
+      ],
+      "N|right:l|/": [
+        2,
+        0
+      ],
+      "N|near:.|o|/": [
+        2,
+        0
+      ],
+      "N|left:l|/": [
+        0,
+        2
+      ],
+      "N|near:o|/|1": [
+        0,
+        2
+      ],
+      "N|position:3|3|d": [
+        0,
+        23
+      ],
+      "N|position:3|2|/": [
+        0,
+        10
+      ],
+      "N|right:d||": [
+        0,
+        5
+      ],
+      "N|position:3|1|d": [
+        0,
+        10
+      ],
+      "N|near:/|1||": [
+        0,
+        4
+      ],
+      "N|left:d||": [
+        0,
+        5
+      ],
+      "N|right:||$": [
+        0,
+        5
+      ],
+      "N|position:3|0||": [
+        0,
+        5
+      ],
+      "N|near:1|||$": [
+        0,
+        4
+      ],
+      "A|near:^|||dolny": [
+        0,
+        4
+      ],
+      "A|token:dolny": [
+        13,
+        0
+      ],
+      "A|right:Ul|Ul": [
+        22,
+        0
+      ],
+      "A|near:||dolny|kubin": [
+        4,
+        0
+      ],
+      "A|token:kubin": [
+        14,
+        0
+      ],
+      "A|left:Ul|Ul": [
+        22,
+        0
+      ],
+      "A|position:2|3|Ul": [
+        11,
+        0
+      ],
+      "A|near:dolny|kubin|,": [
+        13,
+        0
+      ],
+      "A|position:3|3|,": [
+        6,
+        0
+      ],
+      "A|near:kubin|,|ludovita": [
+        1,
+        0
+      ],
+      "A|token:ludovita": [
+        1,
+        0
+      ],
+      "A|position:3|3|Ul": [
+        15,
+        0
+      ],
+      "A|near:,|ludovita|stura": [
+        1,
+        0
+      ],
+      "A|token:stura": [
+        1,
+        0
+      ],
+      "A|near:ludovita|stura|2296": [
+        1,
+        0
+      ],
+      "A|token:2296": [
+        1,
+        0
+      ],
+      "A|right:d|/": [
+        11,
+        0
+      ],
+      "A|position:3|2|d": [
+        7,
+        0
+      ],
+      "A|near:stura|2296|/": [
+        1,
+        0
+      ],
+      "A|token:/": [
+        11,
+        0
+      ],
+      "A|shape:/": [
+        11,
+        0
+      ],
+      "A|left:d|/": [
+        11,
+        0
+      ],
+      "A|right:/|d": [
+        10,
+        0
+      ],
+      "A|position:3|1|/": [
+        7,
+        0
+      ],
+      "A|near:2296|/|4": [
+        1,
+        0
+      ],
+      "A|left:/|d": [
+        10,
+        0
+      ],
+      "A|near:/|4|$": [
+        1,
+        0
+      ],
+      "N|token:hagard": [
+        1,
+        0
+      ],
+      "N|shape:U": [
+        22,
+        1
+      ],
+      "N|left:^|U": [
+        4,
+        1
+      ],
+      "N|right:U|:": [
+        1,
+        0
+      ],
+      "N|position:0|3|U": [
+        4,
+        1
+      ],
+      "N|near:^|hagard|:": [
+        1,
+        0
+      ],
+      "N|token::": [
+        2,
+        1
+      ],
+      "N|shape::": [
+        2,
+        1
+      ],
+      "N|left:U|:": [
+        1,
+        0
+      ],
+      "N|right::|U": [
+        1,
+        0
+      ],
+      "N|position:1|3|:": [
+        1,
+        0
+      ],
+      "N|near:hagard|:|hal": [
+        1,
+        0
+      ],
+      "N|token:hal": [
+        1,
+        0
+      ],
+      "N|left::|U": [
+        1,
+        0
+      ],
+      "N|right:U|,": [
+        5,
+        0
+      ],
+      "N|position:2|3|U": [
+        5,
+        0
+      ],
+      "N|near::|hal|,": [
+        1,
+        0
+      ],
+      "N|token:,": [
+        10,
+        0
+      ],
+      "N|shape:,": [
+        10,
+        0
+      ],
+      "N|left:U|,": [
+        5,
+        0
+      ],
+      "N|right:,|Ul": [
+        2,
+        0
+      ],
+      "N|position:3|3|,": [
+        5,
+        0
+      ],
+      "N|near:hal|,|pobocka": [
+        1,
+        0
+      ],
+      "N|token:pobocka": [
+        1,
+        0
+      ],
+      "N|left:,|Ul": [
+        2,
+        0
+      ],
+      "N|position:3|3|Ul": [
+        6,
+        0
+      ],
+      "N|near:,|pobocka|dolny": [
+        1,
+        0
+      ],
+      "N|token:dolny": [
+        1,
+        0
+      ],
+      "N|near:pobocka|dolny|kubin": [
+        1,
+        0
+      ],
+      "N|token:kubin": [
+        1,
+        0
+      ],
+      "N|right:Ul|)": [
+        2,
+        0
+      ],
+      "N|near:dolny|kubin|)": [
+        1,
+        0
+      ],
+      "N|token:)": [
+        0,
+        3
+      ],
+      "N|shape:)": [
+        0,
+        3
+      ],
+      "N|left:Ul|)": [
+        0,
+        2
+      ],
+      "N|right:)|/": [
+        0,
+        3
+      ],
+      "N|position:3|3|)": [
+        0,
+        3
+      ],
+      "N|near:kubin|)|/": [
+        0,
+        1
+      ],
+      "N|left:)|/": [
+        0,
+        3
+      ],
+      "N|near:)|/|2": [
+        0,
+        2
+      ],
+      "N|token:2": [
+        0,
+        25
+      ],
+      "N|near:/|2|/": [
+        0,
+        11
+      ],
+      "N|near:2|/|2": [
+        0,
+        12
+      ],
+      "N|near:/|2|$": [
+        0,
+        9
+      ],
+      "A|near:kubin|,|aleja": [
+        2,
+        0
+      ],
+      "A|token:aleja": [
+        2,
+        0
+      ],
+      "A|position:3|2|Ul": [
+        6,
+        0
+      ],
+      "A|near:,|aleja|slobody": [
+        2,
+        0
+      ],
+      "A|token:slobody": [
+        2,
+        0
+      ],
+      "A|near:aleja|slobody|15": [
+        1,
+        0
+      ],
+      "A|token:15": [
+        1,
+        0
+      ],
+      "A|near:slobody|15|$": [
+        1,
+        0
+      ],
+      "N|token:ing": [
+        1,
+        0
+      ],
+      "N|right:Ul|.": [
+        4,
+        0
+      ],
+      "N|near:^|ing|.": [
+        1,
+        0
+      ],
+      "N|left:Ul|.": [
+        4,
+        0
+      ],
+      "N|position:1|3|.": [
+        2,
+        0
+      ],
+      "N|near:ing|.|dominik": [
+        1,
+        0
+      ],
+      "N|token:dominik": [
+        1,
+        0
+      ],
+      "N|right:l|Ul": [
+        1,
+        1
+      ],
+      "N|position:2|3|l": [
+        5,
+        0
+      ],
+      "N|near:.|dominik|olos": [
+        1,
+        0
+      ],
+      "N|token:olos": [
+        1,
+        0
+      ],
+      "N|left:l|Ul": [
+        2,
+        0
+      ],
+      "N|right:Ul|d": [
+        4,
+        0
+      ],
+      "N|near:dominik|olos|0": [
+        1,
+        0
+      ],
+      "N|token:0": [
+        0,
+        14
+      ],
+      "N|left:Ul|d": [
+        0,
+        4
+      ],
+      "N|near:olos|0|/": [
+        0,
+        1
+      ],
+      "N|near:0|/|1": [
+        0,
+        6
+      ],
+      "A|near:^|||hubova": [
+        0,
+        1
+      ],
+      "A|token:hubova": [
+        1,
+        0
+      ],
+      "A|near:||hubova|,": [
+        1,
+        0
+      ],
+      "A|position:2|3|,": [
+        10,
+        0
+      ],
+      "A|near:hubova|,|kostoliky": [
+        1,
+        0
+      ],
+      "A|token:kostoliky": [
+        1,
+        0
+      ],
+      "A|near:,|kostoliky|359": [
+        1,
+        0
+      ],
+      "A|token:359": [
+        1,
+        0
+      ],
+      "A|near:kostoliky|359|/": [
+        1,
+        0
+      ],
+      "A|near:359|/|9": [
+        1,
+        0
+      ],
+      "A|token:9": [
+        1,
+        0
+      ],
+      "A|near:/|9|$": [
+        1,
+        0
+      ],
+      "N|near:^|||ivana": [
+        0,
+        1
+      ],
+      "N|token:ivana": [
+        2,
+        0
+      ],
+      "N|near:||ivana|jurigova": [
+        1,
+        0
+      ],
+      "N|token:jurigova": [
+        2,
+        0
+      ],
+      "N|near:ivana|jurigova|0": [
+        1,
+        0
+      ],
+      "N|near:jurigova|0|/": [
+        0,
+        1
+      ],
+      "N|token:petra": [
+        1,
+        0
+      ],
+      "N|near:^|petra|vassova": [
+        1,
+        0
+      ],
+      "N|token:vassova": [
+        1,
+        0
+      ],
+      "N|right:Ul|[": [
+        1,
+        0
+      ],
+      "N|near:petra|vassova|[": [
+        1,
+        0
+      ],
+      "N|token:[": [
+        0,
+        2
+      ],
+      "N|shape:[": [
+        0,
+        2
+      ],
+      "N|left:Ul|[": [
+        0,
+        1
+      ],
+      "N|right:[|d": [
+        0,
+        2
+      ],
+      "N|position:2|3|[": [
+        0,
+        1
+      ],
+      "N|near:vassova|[|2": [
+        0,
+        1
+      ],
+      "N|left:[|d": [
+        0,
+        2
+      ],
+      "N|near:[|2|/": [
+        0,
+        2
+      ],
+      "N|right:d|]": [
+        0,
+        2
+      ],
+      "N|near:/|2|]": [
+        0,
+        1
+      ],
+      "N|token:]": [
+        0,
+        2
+      ],
+      "N|shape:]": [
+        0,
+        2
+      ],
+      "N|left:d|]": [
+        0,
+        2
+      ],
+      "N|right:]|$": [
+        0,
+        2
+      ],
+      "N|position:3|0|]": [
+        0,
+        2
+      ],
+      "N|near:2|]|$": [
+        0,
+        1
+      ],
+      "A|token:i": [
+        0,
+        8
+      ],
+      "A|shape:l": [
+        5,
+        6
+      ],
+      "A|left:^|l": [
+        0,
+        4
+      ],
+      "A|right:l|Ul": [
+        4,
+        4
+      ],
+      "A|position:0|3|l": [
+        0,
+        4
+      ],
+      "A|near:^|i|oravska": [
+        0,
+        1
+      ],
+      "A|token:oravska": [
+        2,
+        0
+      ],
+      "A|left:l|Ul": [
+        8,
+        0
+      ],
+      "A|near:i|oravska|poruba": [
+        1,
+        0
+      ],
+      "A|token:poruba": [
+        2,
+        0
+      ],
+      "A|near:oravska|poruba|,": [
+        1,
+        0
+      ],
+      "A|near:poruba|,|oravska": [
+        1,
+        0
+      ],
+      "A|near:,|oravska|poruba": [
+        1,
+        0
+      ],
+      "A|near:oravska|poruba|207": [
+        1,
+        0
+      ],
+      "A|token:207": [
+        1,
+        0
+      ],
+      "A|right:d|l": [
+        1,
+        0
+      ],
+      "A|position:3|1|d": [
+        7,
+        0
+      ],
+      "A|near:poruba|207|i": [
+        1,
+        0
+      ],
+      "A|left:d|l": [
+        0,
+        1
+      ],
+      "A|right:l|$": [
+        0,
+        2
+      ],
+      "A|position:3|0|l": [
+        0,
+        2
+      ],
+      "A|near:207|i|$": [
+        0,
+        1
+      ],
+      "N|token:real": [
+        1,
+        0
+      ],
+      "N|near:^|real|simple": [
+        1,
+        0
+      ],
+      "N|token:simple": [
+        1,
+        0
+      ],
+      "N|right:l|l": [
+        1,
+        0
+      ],
+      "N|near:real|simple|s": [
+        1,
+        0
+      ],
+      "N|left:l|l": [
+        1,
+        0
+      ],
+      "N|near:simple|s|.": [
+        1,
+        0
+      ],
+      "N|near:.|o|.": [
+        14,
+        0
+      ],
+      "N|right:.|/": [
+        3,
+        0
+      ],
+      "N|near:o|.|/": [
+        3,
+        0
+      ],
+      "N|left:.|/": [
+        0,
+        3
+      ],
+      "N|near:.|/|1": [
+        0,
+        2
+      ],
+      "A|token:velicna": [
+        2,
+        0
+      ],
+      "A|left:^|Ul": [
+        13,
+        0
+      ],
+      "A|position:0|3|Ul": [
+        13,
+        0
+      ],
+      "A|near:^|velicna|,": [
+        1,
+        0
+      ],
+      "A|position:1|3|,": [
+        4,
+        0
+      ],
+      "A|near:velicna|,|velicna": [
+        1,
+        0
+      ],
+      "A|near:,|velicna|,": [
+        1,
+        0
+      ],
+      "A|right:,|d": [
+        2,
+        0
+      ],
+      "A|position:3|2|,": [
+        4,
+        0
+      ],
+      "A|near:velicna|,|1077": [
+        1,
+        0
+      ],
+      "A|token:1077": [
+        1,
+        0
+      ],
+      "A|left:,|d": [
+        2,
+        0
+      ],
+      "A|right:d||": [
+        4,
+        0
+      ],
+      "A|near:,|1077||": [
+        1,
+        0
+      ],
+      "A|left:d||": [
+        0,
+        4
+      ],
+      "A|right:||$": [
+        0,
+        5
+      ],
+      "A|position:3|0||": [
+        0,
+        5
+      ],
+      "A|near:1077|||$": [
+        0,
+        1
+      ],
+      "N|token:sanovo": [
+        1,
+        0
+      ],
+      "N|near:^|sanovo|technology": [
+        1,
+        0
+      ],
+      "N|token:technology": [
+        1,
+        0
+      ],
+      "N|near:sanovo|technology|nikro": [
+        1,
+        0
+      ],
+      "N|token:nikro": [
+        1,
+        0
+      ],
+      "N|near:technology|nikro|)": [
+        1,
+        0
+      ],
+      "N|near:nikro|)|/": [
+        0,
+        1
+      ],
+      "N|near:)|/|1": [
+        0,
+        1
+      ],
+      "A|near:kubin|,|priemyselna": [
+        1,
+        0
+      ],
+      "A|token:priemyselna": [
+        2,
+        0
+      ],
+      "A|near:,|priemyselna|3084": [
+        1,
+        0
+      ],
+      "A|token:3084": [
+        1,
+        0
+      ],
+      "A|near:priemyselna|3084|$": [
+        1,
+        0
+      ],
+      "N|near:^|||staton": [
+        0,
+        1
+      ],
+      "N|token:staton": [
+        2,
+        0
+      ],
+      "N|right:Ul|,": [
+        4,
+        0
+      ],
+      "N|near:||staton|,": [
+        1,
+        0
+      ],
+      "N|left:Ul|,": [
+        4,
+        0
+      ],
+      "N|right:,|l": [
+        7,
+        0
+      ],
+      "N|position:2|3|,": [
+        3,
+        0
+      ],
+      "N|near:staton|,|s": [
+        2,
+        0
+      ],
+      "N|left:,|l": [
+        7,
+        0
+      ],
+      "N|near:,|s|.": [
+        8,
+        0
+      ],
+      "N|right:.|d": [
+        9,
+        0
+      ],
+      "N|near:o|.|0": [
+        9,
+        0
+      ],
+      "N|left:.|d": [
+        0,
+        9
+      ],
+      "N|near:.|0|/": [
+        0,
+        9
+      ],
+      "N|near:0|/|2": [
+        0,
+        8
+      ],
+      "A|token:turany": [
+        4,
+        0
+      ],
+      "A|near:^|turany|,": [
+        3,
+        0
+      ],
+      "A|position:1|2|,": [
+        2,
+        0
+      ],
+      "A|near:turany|,|sadova": [
+        2,
+        0
+      ],
+      "A|token:sadova": [
+        2,
+        0
+      ],
+      "A|position:2|1|Ul": [
+        2,
+        0
+      ],
+      "A|near:,|sadova|1148": [
+        2,
+        0
+      ],
+      "A|token:1148": [
+        2,
+        0
+      ],
+      "A|near:sadova|1148|$": [
+        1,
+        0
+      ],
+      "N|token:team": [
+        2,
+        0
+      ],
+      "N|near:^|team|industries": [
+        1,
+        0
+      ],
+      "N|token:industries": [
+        2,
+        0
+      ],
+      "N|right:Ul|U": [
+        2,
+        0
+      ],
+      "N|near:team|industries|s": [
+        2,
+        0
+      ],
+      "N|left:Ul|U": [
+        2,
+        0
+      ],
+      "N|right:U|.": [
+        6,
+        0
+      ],
+      "N|near:industries|s|.": [
+        2,
+        0
+      ],
+      "N|left:U|.": [
+        6,
+        0
+      ],
+      "N|right:||U": [
+        0,
+        4
+      ],
+      "N|near:^|||margita": [
+        0,
+        1
+      ],
+      "N|token:margita": [
+        1,
+        0
+      ],
+      "N|left:||U": [
+        4,
+        0
+      ],
+      "N|right:U|U": [
+        6,
+        1
+      ],
+      "N|position:1|3|U": [
+        7,
+        0
+      ],
+      "N|near:||margita|ozaniakova": [
+        1,
+        0
+      ],
+      "N|token:ozaniakova": [
+        1,
+        0
+      ],
+      "N|left:U|U": [
+        7,
+        0
+      ],
+      "N|right:U|/": [
+        2,
+        0
+      ],
+      "N|near:margita|ozaniakova|/": [
+        1,
+        0
+      ],
+      "N|left:U|/": [
+        0,
+        2
+      ],
+      "N|near:ozaniakova|/|1": [
+        0,
+        1
+      ],
+      "N|near:/|1|]": [
+        0,
+        1
+      ],
+      "N|near:1|]|$": [
+        0,
+        1
+      ],
+      "A|shape:U": [
+        9,
+        4
+      ],
+      "A|left:^|U": [
+        0,
+        2
+      ],
+      "A|right:U|Ul": [
+        0,
+        3
+      ],
+      "A|position:0|3|U": [
+        0,
+        2
+      ],
+      "A|near:^|i|turany": [
+        0,
+        1
+      ],
+      "A|left:U|Ul": [
+        3,
+        0
+      ],
+      "A|near:i|turany|,": [
+        1,
+        0
+      ],
+      "A|near:turany|,|mladeze": [
+        1,
+        0
+      ],
+      "A|token:mladeze": [
+        1,
+        0
+      ],
+      "A|near:,|mladeze|596": [
+        1,
+        0
+      ],
+      "A|token:596": [
+        1,
+        0
+      ],
+      "A|position:3|3|d": [
+        2,
+        0
+      ],
+      "A|near:mladeze|596|/": [
+        1,
+        0
+      ],
+      "A|position:3|2|/": [
+        2,
+        0
+      ],
+      "A|near:596|/|4": [
+        1,
+        0
+      ],
+      "A|near:/|4||": [
+        1,
+        0
+      ],
+      "A|near:4|||$": [
+        0,
+        1
+      ],
+      "N|token:maria": [
+        2,
+        0
+      ],
+      "N|right:Ul|UlUl": [
+        1,
+        0
+      ],
+      "N|near:^|maria|gonsorova": [
+        1,
+        0
+      ],
+      "N|token:gonsorova": [
+        1,
+        0
+      ],
+      "N|shape:UlUl": [
+        2,
+        0
+      ],
+      "N|left:Ul|UlUl": [
+        1,
+        0
+      ],
+      "N|right:UlUl|/": [
+        1,
+        0
+      ],
+      "N|position:1|3|UlUl": [
+        1,
+        0
+      ],
+      "N|near:maria|gonsorova|/": [
+        1,
+        0
+      ],
+      "N|left:UlUl|/": [
+        0,
+        1
+      ],
+      "N|position:2|3|/": [
+        0,
+        3
+      ],
+      "N|near:gonsorova|/|1": [
+        0,
+        1
+      ],
+      "A|near:^|dolny|kubin": [
+        6,
+        0
+      ],
+      "A|near:kubin|,|jelsavska": [
+        1,
+        0
+      ],
+      "A|token:jelsavska": [
+        1,
+        0
+      ],
+      "A|near:,|jelsavska|409": [
+        1,
+        0
+      ],
+      "A|token:409": [
+        1,
+        0
+      ],
+      "A|near:jelsavska|409|/": [
+        1,
+        0
+      ],
+      "A|near:409|/|8": [
+        1,
+        0
+      ],
+      "A|token:8": [
+        2,
+        0
+      ],
+      "A|near:/|8|$": [
+        2,
+        0
+      ],
+      "N|near:^|||maria": [
+        0,
+        1
+      ],
+      "N|near:||maria|huncagova": [
+        1,
+        0
+      ],
+      "N|token:huncagova": [
+        1,
+        0
+      ],
+      "N|near:maria|huncagova|0": [
+        1,
+        0
+      ],
+      "N|near:huncagova|0|/": [
+        0,
+        1
+      ],
+      "A|near:^|||medzibrodie": [
+        0,
+        1
+      ],
+      "A|token:medzibrodie": [
+        4,
+        0
+      ],
+      "A|right:Ul|l": [
+        5,
+        0
+      ],
+      "A|near:||medzibrodie|nad": [
+        1,
+        0
+      ],
+      "A|token:nad": [
+        4,
+        0
+      ],
+      "A|left:Ul|l": [
+        5,
+        0
+      ],
+      "A|position:2|2|l": [
+        2,
+        0
+      ],
+      "A|near:medzibrodie|nad|oravou": [
+        4,
+        0
+      ],
+      "A|token:oravou": [
+        4,
+        0
+      ],
+      "A|near:nad|oravou|,": [
+        2,
+        0
+      ],
+      "A|right:,|$": [
+        1,
+        0
+      ],
+      "A|position:3|0|,": [
+        1,
+        0
+      ],
+      "A|near:oravou|,|$": [
+        1,
+        0
+      ],
+      "A|near:^|i|medzibrodie": [
+        0,
+        2
+      ],
+      "A|near:i|medzibrodie|nad": [
+        2,
+        0
+      ],
+      "A|near:nad|oravou|150": [
+        1,
+        0
+      ],
+      "A|token:150": [
+        1,
+        0
+      ],
+      "A|near:oravou|150|$": [
+        1,
+        0
+      ],
+      "N|token:be": [
+        0,
+        1
+      ],
+      "N|near:^|be|marian": [
+        0,
+        1
+      ],
+      "N|token:marian": [
+        1,
+        0
+      ],
+      "N|near:be|marian|caban": [
+        1,
+        0
+      ],
+      "N|token:caban": [
+        1,
+        0
+      ],
+      "N|right:U|d": [
+        1,
+        0
+      ],
+      "N|near:marian|caban|0": [
+        1,
+        0
+      ],
+      "N|left:U|d": [
+        0,
+        1
+      ],
+      "N|near:caban|0|/": [
+        0,
+        1
+      ],
+      "A|token:lubochna": [
+        1,
+        0
+      ],
+      "A|near:^|lubochna|,": [
+        1,
+        0
+      ],
+      "A|near:lubochna|,|pila": [
+        1,
+        0
+      ],
+      "A|token:pila": [
+        1,
+        0
+      ],
+      "A|near:,|pila|385": [
+        1,
+        0
+      ],
+      "A|token:385": [
+        1,
+        0
+      ],
+      "A|near:pila|385|/": [
+        1,
+        0
+      ],
+      "A|near:385|/|25": [
+        1,
+        0
+      ],
+      "A|token:25": [
+        1,
+        0
+      ],
+      "A|near:/|25|$": [
+        1,
+        0
+      ],
+      "N|right:||d": [
+        1,
+        0
+      ],
+      "N|near:^|||16": [
+        1,
+        0
+      ],
+      "N|token:16": [
+        1,
+        0
+      ],
+      "N|left:||d": [
+        1,
+        0
+      ],
+      "N|right:d|:": [
+        1,
+        1
+      ],
+      "N|position:1|3|d": [
+        1,
+        0
+      ],
+      "N|near:||16|:": [
+        1,
+        0
+      ],
+      "N|left:d|:": [
+        1,
+        1
+      ],
+      "N|right::|.": [
+        1,
+        0
+      ],
+      "N|position:2|3|:": [
+        1,
+        0
+      ],
+      "N|near:16|:|.": [
+        1,
+        0
+      ],
+      "N|left::|.": [
+        1,
+        0
+      ],
+      "N|right:.|U": [
+        3,
+        0
+      ],
+      "N|near::|.|o": [
+        1,
+        0
+      ],
+      "N|left:.|U": [
+        3,
+        0
+      ],
+      "N|position:3|3|U": [
+        5,
+        0
+      ],
+      "N|near:.|o|om": [
+        1,
+        0
+      ],
+      "N|token:om": [
+        1,
+        0
+      ],
+      "N|right:U|dU": [
+        1,
+        0
+      ],
+      "N|position:3|2|U": [
+        1,
+        0
+      ],
+      "N|near:o|om|41g": [
+        1,
+        0
+      ],
+      "N|token:41g": [
+        1,
+        0
+      ],
+      "N|shape:dU": [
+        1,
+        0
+      ],
+      "N|left:U|dU": [
+        1,
+        0
+      ],
+      "N|right:dU|d": [
+        1,
+        0
+      ],
+      "N|position:3|1|dU": [
+        1,
+        0
+      ],
+      "N|near:om|41g|5": [
+        1,
+        0
+      ],
+      "N|token:5": [
+        1,
+        0
+      ],
+      "N|left:dU|d": [
+        1,
+        0
+      ],
+      "N|near:41g|5|$": [
+        1,
+        0
+      ],
+      "N|near:^|staton|,": [
+        1,
+        0
+      ],
+      "N|position:1|3|,": [
+        2,
+        0
+      ],
+      "N|near:.|/|2": [
+        0,
+        1
+      ],
+      "N|near:/|2|:": [
+        0,
+        1
+      ],
+      "N|right::|$": [
+        0,
+        1
+      ],
+      "N|position:3|0|:": [
+        0,
+        1
+      ],
+      "N|near:2|:|$": [
+        0,
+        1
+      ],
+      "A|position:2|2|Ul": [
+        2,
+        0
+      ],
+      "A|right:d|U": [
+        1,
+        0
+      ],
+      "A|near:sadova|1148|fi": [
+        1,
+        0
+      ],
+      "A|token:fi": [
+        0,
+        1
+      ],
+      "A|left:d|U": [
+        0,
+        1
+      ],
+      "A|right:U|$": [
+        1,
+        1
+      ],
+      "A|position:3|0|U": [
+        1,
+        1
+      ],
+      "A|near:1148|fi|$": [
+        0,
+        1
+      ],
+      "N|near:^|||team": [
+        0,
+        1
+      ],
+      "N|near:||team|industries": [
+        1,
+        0
+      ],
+      "N|right:.|[": [
+        1,
+        0
+      ],
+      "N|near:o|.|[": [
+        1,
+        0
+      ],
+      "N|left:.|[": [
+        0,
+        1
+      ],
+      "N|position:3|3|[": [
+        0,
+        1
+      ],
+      "N|near:.|[|2": [
+        0,
+        1
+      ],
+      "N|near:/|2||": [
+        0,
+        1
+      ],
+      "N|near:2|||$": [
+        0,
+        1
+      ],
+      "A|right:,|U": [
+        5,
+        0
+      ],
+      "A|near:turany|,|vankovska": [
+        1,
+        0
+      ],
+      "A|token:vankovska": [
+        1,
+        0
+      ],
+      "A|left:,|U": [
+        5,
+        0
+      ],
+      "A|right:U|d": [
+        3,
+        0
+      ],
+      "A|position:2|1|U": [
+        1,
+        0
+      ],
+      "A|near:,|vankovska|1189": [
+        1,
+        0
+      ],
+      "A|token:1189": [
+        1,
+        0
+      ],
+      "A|left:U|d": [
+        3,
+        0
+      ],
+      "A|near:vankovska|1189|$": [
+        1,
+        0
+      ],
+      "N|near:^|||univenta": [
+        0,
+        1
+      ],
+      "N|token:univenta": [
+        1,
+        0
+      ],
+      "N|near:||univenta|,": [
+        1,
+        0
+      ],
+      "N|near:univenta|,|s": [
+        1,
+        0
+      ],
+      "A|token:(": [
+        0,
+        1
+      ],
+      "A|shape:(": [
+        0,
+        1
+      ],
+      "A|left:^|(": [
+        0,
+        1
+      ],
+      "A|right:(|U": [
+        0,
+        1
+      ],
+      "A|position:0|3|(": [
+        0,
+        1
+      ],
+      "A|near:^|(|i": [
+        0,
+        1
+      ],
+      "A|left:(|U": [
+        0,
+        1
+      ],
+      "A|position:1|3|U": [
+        0,
+        1
+      ],
+      "A|near:(|i|vysny": [
+        0,
+        1
+      ],
+      "A|token:vysny": [
+        1,
+        0
+      ],
+      "A|near:i|vysny|kubin": [
+        1,
+        0
+      ],
+      "A|near:vysny|kubin|,": [
+        1,
+        0
+      ],
+      "A|near:kubin|,|mir": [
+        1,
+        0
+      ],
+      "A|token:mir": [
+        1,
+        0
+      ],
+      "A|right:Ul|.": [
+        1,
+        0
+      ],
+      "A|near:,|mir|.": [
+        1,
+        0
+      ],
+      "A|token:.": [
+        5,
+        0
+      ],
+      "A|shape:.": [
+        5,
+        0
+      ],
+      "A|left:Ul|.": [
+        1,
+        0
+      ],
+      "A|right:.|Ul": [
+        1,
+        0
+      ],
+      "A|position:3|2|.": [
+        3,
+        0
+      ],
+      "A|near:mir|.|archipova": [
+        1,
+        0
+      ],
+      "A|token:archipova": [
+        1,
+        0
+      ],
+      "A|left:.|Ul": [
+        1,
+        0
+      ],
+      "A|near:.|archipova|405": [
+        1,
+        0
+      ],
+      "A|token:405": [
+        1,
+        0
+      ],
+      "A|near:archipova|405|$": [
+        1,
+        0
+      ],
+      "N|near:^|||vladimir": [
+        0,
+        1
+      ],
+      "N|token:vladimir": [
+        1,
+        0
+      ],
+      "N|near:||vladimir|hruda": [
+        1,
+        0
+      ],
+      "N|token:hruda": [
+        1,
+        0
+      ],
+      "N|near:vladimir|hruda|,": [
+        1,
+        0
+      ],
+      "N|near:hruda|,|mudr": [
+        1,
+        0
+      ],
+      "N|token:mudr": [
+        2,
+        0
+      ],
+      "N|near:,|mudr|.": [
+        1,
+        0
+      ],
+      "N|right:.|UlUl": [
+        1,
+        0
+      ],
+      "N|near:mudr|.|hamed": [
+        1,
+        0
+      ],
+      "N|token:hamed": [
+        1,
+        0
+      ],
+      "N|left:.|UlUl": [
+        1,
+        0
+      ],
+      "N|right:UlUl|l": [
+        1,
+        0
+      ],
+      "N|position:3|3|UlUl": [
+        1,
+        0
+      ],
+      "N|near:.|hamed|s": [
+        1,
+        0
+      ],
+      "N|left:UlUl|l": [
+        1,
+        0
+      ],
+      "N|near:hamed|s|.": [
+        1,
+        0
+      ],
+      "A|near:kubin|,|lopusna": [
+        1,
+        0
+      ],
+      "A|token:lopusna": [
+        1,
+        0
+      ],
+      "A|near:,|lopusna|894": [
+        1,
+        0
+      ],
+      "A|token:894": [
+        1,
+        0
+      ],
+      "A|near:lopusna|894|/": [
+        1,
+        0
+      ],
+      "A|near:894|/|8": [
+        1,
+        0
+      ],
+      "N|near:^|||michal": [
+        0,
+        1
+      ],
+      "N|token:michal": [
+        1,
+        0
+      ],
+      "N|near:||michal|karc": [
+        1,
+        0
+      ],
+      "N|token:karc": [
+        1,
+        0
+      ],
+      "N|near:michal|karc|/": [
+        1,
+        0
+      ],
+      "N|near:karc|/|1": [
+        0,
+        1
+      ],
+      "N|right:d|l": [
+        0,
+        1
+      ],
+      "N|near:/|1|j": [
+        0,
+        1
+      ],
+      "N|token:j": [
+        0,
+        1
+      ],
+      "N|left:d|l": [
+        0,
+        1
+      ],
+      "N|right:l|$": [
+        0,
+        1
+      ],
+      "N|position:3|0|l": [
+        0,
+        1
+      ],
+      "N|near:1|j|$": [
+        0,
+        1
+      ],
+      "A|position:2|3|l": [
+        1,
+        0
+      ],
+      "A|right:,|l": [
+        1,
+        0
+      ],
+      "A|position:3|1|,": [
+        2,
+        0
+      ],
+      "A|near:oravou|,|i": [
+        1,
+        0
+      ],
+      "A|left:,|l": [
+        0,
+        1
+      ],
+      "A|near:,|i|$": [
+        0,
+        1
+      ],
+      "A|near:^|medzibrodie|nad": [
+        1,
+        0
+      ],
+      "A|position:1|2|l": [
+        1,
+        0
+      ],
+      "A|near:nad|oravou|151": [
+        1,
+        0
+      ],
+      "A|token:151": [
+        1,
+        0
+      ],
+      "A|near:oravou|151|$": [
+        1,
+        0
+      ],
+      "N|token:milan": [
+        1,
+        0
+      ],
+      "N|near:^|milan|mazan": [
+        1,
+        0
+      ],
+      "N|token:mazan": [
+        1,
+        0
+      ],
+      "N|near:milan|mazan|/": [
+        1,
+        0
+      ],
+      "N|near:mazan|/|1": [
+        0,
+        1
+      ],
+      "A|token:krpelany": [
+        1,
+        0
+      ],
+      "A|near:^|krpelany|,": [
+        1,
+        0
+      ],
+      "A|near:krpelany|,|pri": [
+        1,
+        0
+      ],
+      "A|token:pri": [
+        1,
+        0
+      ],
+      "A|near:,|pri|mlyne": [
+        1,
+        0
+      ],
+      "A|token:mlyne": [
+        1,
+        0
+      ],
+      "A|near:pri|mlyne|340": [
+        1,
+        0
+      ],
+      "A|token:340": [
+        1,
+        0
+      ],
+      "A|near:mlyne|340|/": [
+        1,
+        0
+      ],
+      "A|near:340|/|1": [
+        1,
+        0
+      ],
+      "A|token:1": [
+        1,
+        1
+      ],
+      "A|near:/|1|$": [
+        1,
+        0
+      ],
+      "N|near:^|mudr|.": [
+        1,
+        0
+      ],
+      "N|right:.|Ul": [
+        1,
+        0
+      ],
+      "N|near:mudr|.|machaj": [
+        1,
+        0
+      ],
+      "N|token:machaj": [
+        1,
+        0
+      ],
+      "N|left:.|Ul": [
+        1,
+        0
+      ],
+      "N|near:.|machaj|peter": [
+        1,
+        0
+      ],
+      "N|token:peter": [
+        1,
+        0
+      ],
+      "N|near:machaj|peter|,": [
+        1,
+        0
+      ],
+      "N|near:peter|,|s": [
+        1,
+        0
+      ],
+      "A|left:^|,": [
+        0,
+        1
+      ],
+      "A|position:0|3|,": [
+        0,
+        1
+      ],
+      "A|near:^|,|dolny": [
+        0,
+        1
+      ],
+      "A|near:,|dolny|kubin": [
+        1,
+        0
+      ],
+      "A|near:kubin|,|matuskova": [
+        1,
+        0
+      ],
+      "A|token:matuskova": [
+        1,
+        0
+      ],
+      "A|near:,|matuskova|2576": [
+        1,
+        0
+      ],
+      "A|token:2576": [
+        1,
+        0
+      ],
+      "A|near:matuskova|2576|$": [
+        1,
+        0
+      ],
+      "N|token:nabytkar": [
+        1,
+        0
+      ],
+      "N|near:^|nabytkar|,": [
+        1,
+        0
+      ],
+      "N|near:nabytkar|,|s": [
+        1,
+        0
+      ],
+      "A|near:kubin|,|nabrezie": [
+        1,
+        0
+      ],
+      "A|token:nabrezie": [
+        1,
+        0
+      ],
+      "A|near:,|nabrezie|oravy": [
+        1,
+        0
+      ],
+      "A|token:oravy": [
+        1,
+        0
+      ],
+      "A|near:nabrezie|oravy|2909": [
+        1,
+        0
+      ],
+      "A|token:2909": [
+        1,
+        0
+      ],
+      "A|near:oravy|2909|/": [
+        1,
+        0
+      ],
+      "A|right:/|$": [
+        1,
+        0
+      ],
+      "A|position:3|0|/": [
+        1,
+        0
+      ],
+      "A|near:2909|/|$": [
+        1,
+        0
+      ],
+      "A|token:5b": [
+        1,
+        0
+      ],
+      "A|shape:dU": [
+        1,
+        0
+      ],
+      "A|left:^|dU": [
+        1,
+        0
+      ],
+      "A|right:dU|$": [
+        1,
+        0
+      ],
+      "A|position:0|0|dU": [
+        1,
+        0
+      ],
+      "A|near:^|5b|$": [
+        1,
+        0
+      ],
+      "N|near:^|ivana|jurigova": [
+        1,
+        0
+      ],
+      "N|near:ivana|jurigova|/": [
+        1,
+        0
+      ],
+      "N|near:jurigova|/|1": [
+        0,
+        1
+      ],
+      "A|token::": [
+        0,
+        1
+      ],
+      "A|shape::": [
+        0,
+        1
+      ],
+      "A|left:^|:": [
+        0,
+        1
+      ],
+      "A|right::|Ul": [
+        0,
+        1
+      ],
+      "A|position:0|3|:": [
+        0,
+        1
+      ],
+      "A|near:^|:|bziny": [
+        0,
+        1
+      ],
+      "A|token:bziny": [
+        3,
+        0
+      ],
+      "A|left::|Ul": [
+        1,
+        0
+      ],
+      "A|near::|bziny|,": [
+        1,
+        0
+      ],
+      "A|near:bziny|,|druzstevna": [
+        1,
+        0
+      ],
+      "A|token:druzstevna": [
+        1,
+        0
+      ],
+      "A|near:,|druzstevna|,": [
+        1,
+        0
+      ],
+      "A|near:druzstevna|,|97": [
+        1,
+        0
+      ],
+      "A|token:97": [
+        1,
+        0
+      ],
+      "A|near:,|97|/": [
+        1,
+        0
+      ],
+      "A|near:97|/|24": [
+        1,
+        0
+      ],
+      "A|token:24": [
+        1,
+        0
+      ],
+      "A|right:d|d": [
+        1,
+        0
+      ],
+      "A|near:/|24|1": [
+        1,
+        0
+      ],
+      "A|left:d|d": [
+        0,
+        1
+      ],
+      "A|near:24|1|$": [
+        0,
+        1
+      ],
+      "N|token:kobit": [
+        1,
+        0
+      ],
+      "N|right:Ul|-": [
+        1,
+        0
+      ],
+      "N|near:^|kobit|-": [
+        1,
+        0
+      ],
+      "N|token:-": [
+        1,
+        0
+      ],
+      "N|shape:-": [
+        1,
+        0
+      ],
+      "N|left:Ul|-": [
+        1,
+        0
+      ],
+      "N|right:-|l": [
+        1,
+        0
+      ],
+      "N|position:1|3|-": [
+        1,
+        0
+      ],
+      "N|near:kobit|-|sk": [
+        1,
+        0
+      ],
+      "N|token:sk": [
+        1,
+        0
+      ],
+      "N|left:-|l": [
+        1,
+        0
+      ],
+      "N|right:l|,": [
+        1,
+        0
+      ],
+      "N|near:-|sk|,": [
+        1,
+        0
+      ],
+      "N|left:l|,": [
+        1,
+        0
+      ],
+      "N|right:,|U": [
+        1,
+        0
+      ],
+      "N|near:sk|,|s": [
+        1,
+        0
+      ],
+      "N|left:,|U": [
+        1,
+        0
+      ],
+      "A|near:kubin|,|m": [
+        2,
+        0
+      ],
+      "A|token:m": [
+        2,
+        0
+      ],
+      "A|right:U|.": [
+        4,
+        0
+      ],
+      "A|position:3|3|U": [
+        4,
+        0
+      ],
+      "A|near:,|m|.": [
+        2,
+        0
+      ],
+      "A|left:U|.": [
+        4,
+        0
+      ],
+      "A|right:.|U": [
+        4,
+        0
+      ],
+      "A|position:3|3|.": [
+        2,
+        0
+      ],
+      "A|near:m|.|r": [
+        2,
+        0
+      ],
+      "A|token:r": [
+        2,
+        0
+      ],
+      "A|left:.|U": [
+        4,
+        0
+      ],
+      "A|near:.|r|.": [
+        2,
+        0
+      ],
+      "A|near:r|.|stefanika": [
+        2,
+        0
+      ],
+      "A|token:stefanika": [
+        2,
+        0
+      ],
+      "A|right:U||": [
+        1,
+        0
+      ],
+      "A|position:3|1|U": [
+        3,
+        0
+      ],
+      "A|near:.|stefanika||": [
+        1,
+        0
+      ],
+      "A|left:U||": [
+        0,
+        1
+      ],
+      "A|near:stefanika|||$": [
+        0,
+        1
+      ],
+      "A|token:2970": [
+        1,
+        0
+      ],
+      "A|left:^|d": [
+        1,
+        0
+      ],
+      "A|position:0|3|d": [
+        1,
+        0
+      ],
+      "A|near:^|2970|/": [
+        1,
+        0
+      ],
+      "A|position:1|2|/": [
+        1,
+        0
+      ],
+      "A|near:2970|/|48": [
+        1,
+        0
+      ],
+      "A|token:48": [
+        1,
+        0
+      ],
+      "A|position:2|1|d": [
+        1,
+        0
+      ],
+      "A|near:/|48||": [
+        1,
+        0
+      ],
+      "A|near:48|||$": [
+        0,
+        1
+      ],
+      "N|token:i": [
+        0,
+        1
+      ],
+      "N|left:^|l": [
+        0,
+        1
+      ],
+      "N|position:0|3|l": [
+        0,
+        1
+      ],
+      "N|near:^|i|krauss": [
+        0,
+        1
+      ],
+      "N|token:krauss": [
+        1,
+        0
+      ],
+      "N|near:i|krauss|maffei": [
+        1,
+        0
+      ],
+      "N|token:maffei": [
+        1,
+        0
+      ],
+      "N|near:krauss|maffei|/": [
+        1,
+        0
+      ],
+      "N|near:maffei|/|1": [
+        0,
+        1
+      ],
+      "A|near:^|||sucany": [
+        0,
+        1
+      ],
+      "A|token:sucany": [
+        1,
+        0
+      ],
+      "A|near:||sucany|,": [
+        1,
+        0
+      ],
+      "A|near:sucany|,|ulica": [
+        1,
+        0
+      ],
+      "A|token:ulica": [
+        1,
+        0
+      ],
+      "A|near:,|ulica|priemyselna": [
+        1,
+        0
+      ],
+      "A|right:l|d": [
+        1,
+        0
+      ],
+      "A|position:3|1|l": [
+        1,
+        0
+      ],
+      "A|near:ulica|priemyselna|6": [
+        1,
+        0
+      ],
+      "A|token:6": [
+        1,
+        0
+      ],
+      "A|left:l|d": [
+        1,
+        0
+      ],
+      "A|near:priemyselna|6|$": [
+        1,
+        0
+      ],
+      "N|token:mabka": [
+        1,
+        0
+      ],
+      "N|near:^|mabka|s": [
+        1,
+        0
+      ],
+      "N|near:mabka|s|.": [
+        1,
+        0
+      ],
+      "A|near:.|stefanika|1832": [
+        1,
+        0
+      ],
+      "A|token:1832": [
+        1,
+        0
+      ],
+      "A|near:stefanika|1832|$": [
+        1,
+        0
+      ],
+      "N|near:^|||baz": [
+        0,
+        1
+      ],
+      "N|token:baz": [
+        1,
+        0
+      ],
+      "N|near:||baz|,": [
+        1,
+        0
+      ],
+      "N|near:baz|,|s": [
+        1,
+        0
+      ],
+      "N|right:d|}": [
+        0,
+        1
+      ],
+      "N|near:/|1|}": [
+        0,
+        1
+      ],
+      "N|token:}": [
+        0,
+        1
+      ],
+      "N|shape:}": [
+        0,
+        1
+      ],
+      "N|left:d|}": [
+        0,
+        1
+      ],
+      "N|right:}|$": [
+        0,
+        1
+      ],
+      "N|position:3|0|}": [
+        0,
+        1
+      ],
+      "N|near:1|}|$": [
+        0,
+        1
+      ],
+      "A|near:^|i|dolny": [
+        0,
+        1
+      ],
+      "A|near:i|dolny|kubin": [
+        1,
+        0
+      ],
+      "A|near:kubin|,|na": [
+        1,
+        0
+      ],
+      "A|token:na": [
+        1,
+        0
+      ],
+      "A|near:,|na|sihoti": [
+        1,
+        0
+      ],
+      "A|token:sihoti": [
+        1,
+        0
+      ],
+      "A|near:na|sihoti|1168": [
+        1,
+        0
+      ],
+      "A|token:1168": [
+        1,
+        0
+      ],
+      "A|near:sihoti|1168||": [
+        1,
+        0
+      ],
+      "A|near:1168|||$": [
+        0,
+        1
+      ],
+      "N|token:cehatex": [
+        1,
+        0
+      ],
+      "N|shape:UlUlUl": [
+        1,
+        0
+      ],
+      "N|left:^|UlUlUl": [
+        1,
+        0
+      ],
+      "N|right:UlUlUl|l": [
+        1,
+        0
+      ],
+      "N|position:0|3|UlUlUl": [
+        1,
+        0
+      ],
+      "N|near:^|cehatex|s": [
+        1,
+        0
+      ],
+      "N|left:UlUlUl|l": [
+        1,
+        0
+      ],
+      "N|near:cehatex|s|.": [
+        1,
+        0
+      ],
+      "N|right:.|)": [
+        1,
+        0
+      ],
+      "N|near:o|.|)": [
+        1,
+        0
+      ],
+      "N|left:.|)": [
+        0,
+        1
+      ],
+      "N|near:.|)|/": [
+        0,
+        1
+      ],
+      "N|near:2|/|25": [
+        0,
+        1
+      ],
+      "N|token:25": [
+        0,
+        1
+      ],
+      "N|near:/|25|$": [
+        0,
+        1
+      ],
+      "A|near:aleja|slobody|2245": [
+        1,
+        0
+      ],
+      "A|token:2245": [
+        1,
+        0
+      ],
+      "A|near:slobody|2245|/": [
+        1,
+        0
+      ],
+      "A|near:2245|/|7": [
+        1,
+        0
+      ],
+      "A|token:7": [
+        1,
+        0
+      ],
+      "A|near:/|7|$": [
+        1,
+        0
+      ],
+      "N|token:dalno": [
+        2,
+        0
+      ],
+      "N|near:^|dalno|trade": [
+        1,
+        0
+      ],
+      "N|token:trade": [
+        2,
+        0
+      ],
+      "N|near:dalno|trade|.": [
+        1,
+        0
+      ],
+      "N|near:trade|.|s": [
+        1,
+        0
+      ],
+      "N|near:.|s|.": [
+        1,
+        0
+      ],
+      "A|near:kubin|,|bziny": [
+        2,
+        0
+      ],
+      "A|near:,|bziny|$": [
+        1,
+        0
+      ],
+      "N|near:^|||dalno": [
+        0,
+        1
+      ],
+      "N|near:||dalno|trade": [
+        1,
+        0
+      ],
+      "N|near:dalno|trade|,": [
+        1,
+        0
+      ],
+      "N|near:trade|,|s": [
+        1,
+        0
+      ],
+      "A|token:be": [
+        0,
+        1
+      ],
+      "A|near:^|be|dolny": [
+        0,
+        1
+      ],
+      "A|near:be|dolny|kubin": [
+        1,
+        0
+      ],
+      "A|near:,|bziny|219": [
+        1,
+        0
+      ],
+      "A|token:219": [
+        1,
+        0
+      ],
+      "A|near:bziny|219|$": [
+        1,
+        0
+      ],
+      "N|near:^|daniela|vrablova": [
+        1,
+        0
+      ],
+      "N|near:daniela|vrablova|0": [
+        1,
+        0
+      ],
+      "N|position:2|3|d": [
+        0,
+        1
+      ],
+      "N|near:vrablova|0|/": [
+        0,
+        1
+      ]
+    },
+    "rows": 64,
+    "skipped": 0
+  }
+}
