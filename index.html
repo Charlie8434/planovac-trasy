@@ -216,7 +216,14 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 .route-nav-choice .nav-address{background-color:#0f766e}
 #stopRouteTimingBtn{background-color:var(--danger);color:#fff}
 #stopRouteTimingBtn[hidden]{display:none!important}
-#plannedStart:disabled{opacity:.7;cursor:not-allowed}
+.planned-start-field{margin:12px 0 4px;min-width:0}
+.planned-start-field>label{display:block;font-size:16px;font-weight:800;margin-bottom:6px}
+.planned-start-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.planned-start-controls input[type=date]{flex:1 1 125px;width:auto;min-width:0;font-size:16px;min-height:44px}
+.planned-start-controls select{flex:0 0 66px;width:66px;min-height:44px;font-size:16px;font-weight:800;padding:8px 4px;text-align:center}
+.planned-start-controls #confirmPlannedStart{flex:1 1 106px;min-height:44px;width:auto;margin:0;padding:9px 10px}
+.planned-start-controls #confirmPlannedStart:disabled{background:#64748b;opacity:.7}
+.planned-start-controls .control:disabled{opacity:.7;cursor:not-allowed}
 </style>
  <script src="OCR/address_registry.js?v=1.0.1" defer></script>
 <script src="OCR/ocr_engine.js" defer></script>
@@ -231,7 +238,7 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.20</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.21</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -256,7 +263,7 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
  <label class="planner-check"><input type="checkbox" id="routeReturn"> Táto adresa je zároveň konečnou zastávkou</label>
  <button class="submit step-action" id="planRouteBtn" onclick="planRouteFoundation()">🧭 Zoradiť trasu <span class="step-state" aria-label="Nevykonané">□</span></button>
  <div class="service-time-row"><label for="stopServiceMinutes">Priemerný čas na zastávke</label><select class="control" id="stopServiceMinutes"><option value="0">0 min</option><option value="1">1 min</option><option value="2">2 min</option><option value="3">3 min</option><option value="4">4 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="25">25 min</option><option value="30">30 min</option><option value="35">35 min</option><option value="40">40 min</option><option value="45">45 min</option><option value="50">50 min</option><option value="55">55 min</option><option value="60">60 min</option></select></div>
- <div class="service-time-row"><label for="plannedStart">Plánovaný čas štartu</label><input class="control" type="datetime-local" id="plannedStart" onchange="plannedStartChanged()"></div>
+ <div class="planned-start-field"><label for="plannedStartDate">Plánovaný čas štartu</label><input type="hidden" id="plannedStart"><div class="planned-start-controls"><input class="control" type="date" id="plannedStartDate" aria-label="Dátum štartu" onchange="renderPlannedStartControls()"><select class="control" id="plannedStartHour" aria-label="Hodina štartu" onchange="renderPlannedStartControls()"><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option></select><span aria-hidden="true">:</span><select class="control" id="plannedStartMinute" aria-label="Minúta štartu" onchange="renderPlannedStartControls()"><option value="00">00</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="04">04</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option><option value="41">41</option><option value="42">42</option><option value="43">43</option><option value="44">44</option><option value="45">45</option><option value="46">46</option><option value="47">47</option><option value="48">48</option><option value="49">49</option><option value="50">50</option><option value="51">51</option><option value="52">52</option><option value="53">53</option><option value="54">54</option><option value="55">55</option><option value="56">56</option><option value="57">57</option><option value="58">58</option><option value="59">59</option></select><button class="submit" type="button" id="confirmPlannedStart" onclick="plannedStartChanged()">Potvrdiť čas</button></div></div>
  <button class="submit secondary step-action" id="routeTimingBtn" onclick="handleRouteTimingButton()" disabled>▶️ Spustiť trasu <span class="step-state" aria-label="Nevykonané">□</span></button>
  <button type="button" class="submit danger" id="stopRouteTimingBtn" onclick="stopRouteTiming()" hidden>⏹ Zastaviť trasu</button>
  <div id="routeTimingProgress" class="route-timing-progress" hidden aria-live="polite"><div class="route-timing-progress-label" id="routeTimingProgressLabel">Pripravujem výpočet…</div><div class="route-timing-progress-track"><div class="route-timing-progress-bar"></div></div></div>
@@ -483,8 +490,7 @@ function renderPlanner(){
  }
  const stopTimingBtn=document.getElementById('stopRouteTimingBtn');
  if(stopTimingBtn){stopTimingBtn.hidden=!routeTimingActive;stopTimingBtn.disabled=routeTimingBusy||sortingRoute;}
- const plannedStart=document.getElementById('plannedStart');
- if(plannedStart)plannedStart.disabled=routeTimingActive||routeTimingBusy||sortingRoute;
+ renderPlannedStartControls();
  paintStepButton('useLocationBtn',(state.stepStatus||{}).location||'idle');
  paintStepButton('planRouteBtn',(state.stepStatus||{}).sort||'idle');
  paintStepButton('routeTimingBtn',(state.stepStatus||{}).start||'idle');
@@ -772,6 +778,7 @@ function closePlannerWarning(){closeModal('plannerWarningModal');document.getEle
 let sortingRoute=false;async function planRouteFoundation(){if(sortingRoute)return;sortingRoute=true;try{await planRouteFoundationImpl()}finally{sortingRoute=false;renderPlanner()}}
 async function planRouteFoundationImpl(){
  if(routeTimingActive){showPlannerWarning("Po spustení trasy použi prepočet časov a preplánovanie termínov.");return;}
+ if(plannedStartDraft()!==document.getElementById('plannedStart').value){showPlannerWarning('Najprv potvrď plánovaný čas štartu.');return;}
  const enteredOrigin=document.getElementById('routeStart').value.trim();
  const hasOrigin=!!enteredOrigin,hasNav=NAV_APPS.includes(state.navigation);
  if(!hasOrigin||!hasNav){showPlannerWarning(!hasOrigin&&!hasNav?'Vyber východziu adresu a navigáciu.':!hasOrigin?'Vyber východziu adresu.':'Vyber navigáciu.');return;}
@@ -965,6 +972,7 @@ async function stopRouteTiming(){
  toast('Trasa zastavená. Môžeš upraviť plánovaný čas štartu.');
 }
 async function startRouteTiming(){
+ if(plannedStartDraft()!==document.getElementById('plannedStart').value){showPlannerWarning('Najprv potvrď plánovaný čas štartu.');return;}
  if(!state.stops.length){toast('Najprv načítaj zastávky.');return;}
  const missing=state.stops.filter(stop=>!stop.done&&(!routeStopPointsById[stop.id]||!Number.isFinite(Number(routeStopPointsById[stop.id].lat))||!Number.isFinite(Number(routeStopPointsById[stop.id].lon))));
  if(missing.length){setStepStatus('start','error');toast('Najprv stlač „Zoradiť trasu“, aby sa načítali polohy zastávok.');return;}
@@ -1421,7 +1429,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.nav-picker'))closeN
 function resizeStopFields(){for(const id of ['stopName','stopAddress']){const el=document.getElementById(id);el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}}
 function setOCRPercent(n){const p=document.getElementById('ocrProgress');p.hidden=false;p.setAttribute('aria-valuenow',n);document.getElementById('ocrFill').style.width=n+'%';document.getElementById('ocrPercent').textContent=n+' %'}
 function clearImportData(){stopLiveCamera();selectedPhotoFiles=[];pendingImport=[];for(const id of ['importText','ocrText','galleryInput','photoInput'])document.getElementById(id).value='';document.getElementById('reviewList').replaceChildren();document.getElementById('ocrStatus').textContent='';document.getElementById('ocrProgress').hidden=true;renderPhotoFilesLabel();updateImportChecks()}
-function resetActiveRoute(){deadlineContext=null;deadlineEpochs={};deadlineAcknowledged.clear();delete state.actualStart;state.plannedStart="";document.getElementById("plannedStart").value="";state.stops=[];state.origin='';state.originCoords=null;state.endAddress='';state.returnToDepot=false;state.routeSortedOnce=false;state.navigation=state.defaultNavigation||'';state.stepStatus={location:'idle',sort:'idle',start:'idle'};state.date=todayKey();routeStopPointsById={};routeEtaById={};routeTimingActive=false;routeTimingCurrentPoint=null;window.routeFinalEta=null;lastAlgoMatrix=null;lastAlgoStopIds=[];lastAlgoStartPoint=null;lastAlgoRoadDistances=false;lastAlgoIndexById=null;sessionGeocodeCache={};syncPlannerInputs();document.getElementById('plannerStatus').textContent='';document.getElementById('statRouteDistance').textContent='Zostáva: — km';document.getElementById('statRouteEnd').textContent='—';setRouteTimingProgress('',false);closeNavMenu();}
+function resetActiveRoute(){deadlineContext=null;deadlineEpochs={};deadlineAcknowledged.clear();delete state.actualStart;setPlannedStartFields(localDateInput(new Date()));state.stops=[];state.origin='';state.originCoords=null;state.endAddress='';state.returnToDepot=false;state.routeSortedOnce=false;state.navigation=state.defaultNavigation||'';state.stepStatus={location:'idle',sort:'idle',start:'idle'};state.date=todayKey();routeStopPointsById={};routeEtaById={};routeTimingActive=false;routeTimingCurrentPoint=null;window.routeFinalEta=null;lastAlgoMatrix=null;lastAlgoStopIds=[];lastAlgoStartPoint=null;lastAlgoRoadDistances=false;lastAlgoIndexById=null;sessionGeocodeCache={};syncPlannerInputs();document.getElementById('plannerStatus').textContent='';document.getElementById('statRouteDistance').textContent='Zostáva: — km';document.getElementById('statRouteEnd').textContent='—';setRouteTimingProgress('',false);closeNavMenu();}
 async function deleteRoute(){if(sortingRoute||routeTimingBusy||ocrRunning){toast('Počkaj na dokončenie spracovania.');return}if(!await showResortConfirmation({title:'Vymazať trasu?',message:'Všetky údaje aktuálnej trasy budú odstránené. Nastavenia a registre zostanú zachované.',icon:'🗑️',confirmText:'Áno, vymazať',danger:true}))return;if(sortingRoute||routeTimingBusy||ocrRunning)return;resetActiveRoute();clearImportData();persist();render();toast('Trasa vymazaná')}
 
 
@@ -1429,7 +1437,32 @@ let deadlineContext=null,deadlineEpochs={},deadlineDialogBusy=false;
 const deadlineAcknowledged=new Map();
 function localDateInput(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function plannedDate(){const d=new Date(document.getElementById('plannedStart').value);return Number.isFinite(d.getTime())?d:new Date()}
-function plannedStartChanged(){const input=document.getElementById('plannedStart');if(routeTimingActive||routeTimingBusy){input.value=state.plannedStart||localDateInput(new Date());return}state.plannedStart=input.value;deadlineAcknowledged.clear();persist();scheduleRouteTimesAfterReorder()}
+function plannedStartDraft(){
+ const date=document.getElementById('plannedStartDate').value,h=document.getElementById('plannedStartHour').value,m=document.getElementById('plannedStartMinute').value;
+ const value=date+'T'+h+':'+m;
+ return /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(value)&&Number.isFinite(new Date(value).getTime())?value:'';
+}
+function setPlannedStartFields(value){
+ if(!/^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/.test(value||'')||!Number.isFinite(new Date(value).getTime()))value=localDateInput(new Date());
+ document.getElementById('plannedStart').value=value;state.plannedStart=value;
+ document.getElementById('plannedStartDate').value=value.slice(0,10);
+ document.getElementById('plannedStartHour').value=value.slice(11,13);
+ document.getElementById('plannedStartMinute').value=value.slice(14,16);
+ renderPlannedStartControls();
+}
+function renderPlannedStartControls(){
+ const locked=routeTimingActive||routeTimingBusy||sortingRoute;
+ for(const id of ['plannedStartDate','plannedStartHour','plannedStartMinute'])document.getElementById(id).disabled=locked;
+ const draft=plannedStartDraft(),button=document.getElementById('confirmPlannedStart');
+ button.disabled=locked||!draft||draft===document.getElementById('plannedStart').value;
+}
+function plannedStartChanged(){
+ if(routeTimingActive||routeTimingBusy||sortingRoute)return;
+ const draft=plannedStartDraft();
+ if(!draft){showPlannerWarning('Zadaj platný dátum a čas štartu.');return}
+ if(draft===document.getElementById('plannedStart').value)return;
+ setPlannedStartFields(draft);deadlineAcknowledged.clear();persist();scheduleRouteTimesAfterReorder();
+}
 function deadlineAt(stop,base){if(!/^\d{2}:\d{2}$/.test(stop.deadline||''))return Infinity;const actual=state.actualStart||state.plannedStart;const d=new Date(routeTimingActive&&actual?new Date(actual).getTime():base);const [h,m]=stop.deadline.split(':').map(Number);d.setHours(h,m,0,0);return d.getTime()}
 function lateStops(){if(!deadlineContext)return [];return state.stops.filter(s=>!s.done&&Number.isFinite(deadlineEpochs[s.id])).map(s=>({s,late:Math.ceil((deadlineEpochs[s.id]-deadlineAt(s,deadlineContext.base))/60000)})).filter(x=>x.late>0)}
 function routeScore(order, durations, distances, limits, base, service){let t=base,prev=0,count=0,late=0,km=0;for(const i of order){t+=durations[prev][i]*1000;km+=distances[prev][i];const l=Math.max(0,t-limits[i]);if(l>0){count++;late+=l}t+=service;prev=i}return [count,late,km,t]}
@@ -1440,7 +1473,7 @@ function routeChoice(title,message,choices,navigation=false){return new Promise(
 async function checkDeadlines(){if(deadlineDialogBusy||!deadlineContext)return;const late=lateStops();const fresh=late.filter(x=>{const a=deadlineAcknowledged.get(x.s.id);return !a||a.deadline!==x.s.deadline||x.late>=a.late+10});if(!fresh.length)return;deadlineDialogBusy=true;try{const choice=await routeChoice('Ohrozený termín doručenia',late.map(x=>x.s.name+' • do '+x.s.deadline+' • ETA '+routeEtaById[x.s.id]+' • +'+x.late+' min').join('\n'),[['Preplánovať trasu','replan'],['Upraviť termín','edit'],['Ponechať trasu','no']]);if(choice==='replan'){try{await replanDeadlines()}catch(e){toast(e.message)}const remaining=lateStops();if(remaining.length)await routeChoice('Termíny na kontrolu',remaining.map(x=>x.s.name+' • +'+x.late+' min').join('\n'),[['OK','no']]);}else if(choice==='edit'){for(const x of late){const v=prompt(x.s.name+' – nový termín HH:MM (prázdne = bez termínu)',x.s.deadline);if(v!==null&&(v===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))x.s.deadline=v;}persist();render();}for(const x of lateStops())deadlineAcknowledged.set(x.s.id,{deadline:x.s.deadline,late:x.late});}finally{deadlineDialogBusy=false}}
 function navigateNext(mode){const i=state.stops.findIndex(s=>!s.done);if(i<0)return;const s=state.stops[i];if(mode==='gps'&&(!navigationStopPoint(s)||s.addressCheck)){showPlannerWarning('GPS nasledujúcej zastávky je na kontrolu.');return}navigateStop({preventDefault(){}},i,mode==='name'?mapsNameUrl(i):mapsUrl(i))}
 async function showNextNavigation(first=false){const s=state.stops.find(x=>!x.done);if(!s){const final=document.querySelector('#fixedFinalStop a');const c=await routeChoice('Trasa dokončená','Všetky zákaznícke zastávky sú vybavené.',final?[['Navigovať na konečnú zastávku','end'],['Nie','no']]:[['OK','no']]);if(c==='end')final.click();return}const c=await routeChoice(first?'Spustiť navigáciu k prvej zastávke?':'Spustiť navigáciu na ďalšiu adresu?',s.name+'\n'+s.address+'\nETA: '+(routeEtaById[s.id]||'—'),[['Podľa GPS','gps'],['Podľa adresy','name','nav-address'],['Nie','no','danger']],true);if(c!=='no'&&routeTimingActive){if(state.stops.find(x=>!x.done)?.id!==s.id){toast('Poradie zastávok sa zmenilo.');return}navigateNext(c)}}
-document.addEventListener('DOMContentLoaded',()=>{load();restoreRouteRuntime();document.getElementById("plannedStart").value=state.plannedStart||localDateInput(new Date());persist();if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(ok=>{state.storagePersistent=!!ok;persist();}).catch(()=>{});}applyTheme();syncPlannerInputs();render();loadRegistryIndex().finally(()=>initializeNationalRegistry());['routeStart','routeEnd'].forEach(id=>document.getElementById(id).addEventListener('input',plannerInputChanged));document.getElementById('routeReturn').addEventListener('change',plannerInputChanged);document.getElementById('stopServiceMinutes').addEventListener('change',()=>{persist();scheduleRouteTimesAfterReorder()})});
+document.addEventListener('DOMContentLoaded',()=>{load();restoreRouteRuntime();setPlannedStartFields(state.plannedStart||localDateInput(new Date()));persist();if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(ok=>{state.storagePersistent=!!ok;persist();}).catch(()=>{});}applyTheme();syncPlannerInputs();render();loadRegistryIndex().finally(()=>initializeNationalRegistry());['routeStart','routeEnd'].forEach(id=>document.getElementById(id).addEventListener('input',plannerInputChanged));document.getElementById('routeReturn').addEventListener('change',plannerInputChanged);document.getElementById('stopServiceMinutes').addEventListener('change',()=>{persist();scheduleRouteTimesAfterReorder()})});
 // Browser lifecycle safety: save the latest route runtime before Chrome suspends or reloads the page.
 window.addEventListener('pagehide',()=>{try{persist()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{persist()}catch(e){}}});
