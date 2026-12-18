@@ -1,12 +1,13 @@
-/* RoutePilot Packeta Z-BOX GPS lookup 1.0.1 */
+/* RoutePilot Packeta Z-BOX GPS lookup 1.0.2 */
 (function(root){'use strict';
 const API_URL='https://planovac-geocoder.karol-cibulka.workers.dev/packeta/zbox', CACHE_KEY='planner_packeta_zbox_registry_v1', TTL=21600000;
 let registry=null,loaded=0,inflight=null;
 const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\bz\s*[-–—]?\s*box\b/g,'zbox').replace(/[–—−]/g,'-').replace(/[^a-z0-9/ -]/g,' ').replace(/\s+/g,' ').trim();
 const key=v=>norm(v).replace(/\s*([/-])\s*/g,'$1');
+const addressKey=v=>key(v).replace(/\b(?:ulica|ul)\b/g,' ').replace(/\s+/g,' ').trim();
 const valid=b=>b.latitude!=null&&b.longitude!=null&&Number(b.latitude)>=47&&Number(b.latitude)<=50&&Number(b.longitude)>=16&&Number(b.longitude)<=23;
 async function loadRegistry(force){const now=Date.now();if(!force&&registry&&now-loaded<TTL)return registry;if(inflight)return inflight;if(!force)try{const c=JSON.parse(sessionStorage.getItem(CACHE_KEY));if(c&&now-c.savedAt<TTL&&Array.isArray(c.data.boxes)){registry=c.data;loaded=c.savedAt;return registry}}catch(e){}inflight=(async()=>{const r=await fetch(API_URL,{mode:'cors',cache:force?'reload':'default',headers:{Accept:'application/json'}});if(!r.ok)throw Error('Packeta register HTTP '+r.status);const d=await r.json();if(!Array.isArray(d.boxes))throw Error('Packeta API: chýba pole boxes');registry=d;loaded=Date.now();try{sessionStorage.setItem(CACHE_KEY,JSON.stringify({savedAt:loaded,data:d}))}catch(e){}return d})();try{return await inflight}finally{inflight=null}}
-function match(stop,data){const name=key(stop.name),address=key(stop.address),boxes=data.boxes.filter(valid);const aliases=b=>[key(b.name),key(b.labelName)];const city=b=>key(b.city);const street=b=>key(b.street);const addressKeys=b=>[city(b)+' '+street(b),street(b)+' '+city(b),city(b)+' '+street(b)+' '+key(b.zip),street(b)+' '+city(b)+' '+key(b.zip)];const exactAddress=b=>addressKeys(b).includes(address);const named=boxes.filter(b=>aliases(b).includes(name));let candidates=named;
+function match(stop,data){const name=key(stop.name),address=addressKey(stop.address),boxes=data.boxes.filter(valid);const aliases=b=>[key(b.name),key(b.labelName)];const city=b=>key(b.city);const street=b=>addressKey(b.street);const addressKeys=b=>[city(b)+' '+street(b),street(b)+' '+city(b),city(b)+' '+street(b)+' '+key(b.zip),street(b)+' '+city(b)+' '+key(b.zip)];const exactAddress=b=>addressKeys(b).includes(address);const named=boxes.filter(b=>aliases(b).includes(name));let candidates=named;
 // Exact official name is sufficient unless the address identifies another box.
 const byAddress=boxes.filter(exactAddress);if(named.length===1&&byAddress.length&&!byAddress.includes(named[0]))return {status:'ambiguous',reason:'Názov a adresa označujú rozdielne Z-BOXy.',candidates:[...named,...byAddress]};
 if(!candidates.length){candidates=boxes.filter(b=>{const prefix='zbox '+city(b);if(name!==prefix&&!name.startsWith(prefix+' '))return false;const tail=name.slice(prefix.length).trim();return tail&&aliases(b).some(a=>a===prefix+' '+tail||a.endsWith(' '+tail))&&(!byAddress.length||byAddress.includes(b));});}
@@ -14,5 +15,5 @@ if(!candidates.length)candidates=byAddress.filter(b=>{const prefix='zbox '+city(
 if(candidates.length!==1)return {status:candidates.length?'ambiguous':'notFound',reason:candidates.length?'Viac možných Z-BOXov.':'Z-BOX sa nepodarilo jednoznačne identifikovať.',candidates};const b=candidates[0];return {status:'matched',box:{id:String(b.id),name:b.name,labelName:b.labelName,city:b.city,street:b.street,zip:b.zip},gps:{lat:Number(b.latitude),lon:Number(b.longitude)},source:'Packeta Z-BOX register'};}
 async function lookup(stop,options={}){return match(stop,await loadRegistry(!!options.forceRefresh))}
 function navigationUrl(p){return p&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lon))?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.lat+','+p.lon)+'&travelmode=driving':null}
-root.PacketaZboxLookup={version:'1.0.1',loadRegistry,lookup,match,navigationUrl,clearCache(){registry=null;loaded=0;try{sessionStorage.removeItem(CACHE_KEY)}catch(e){}}};if(typeof module!=='undefined')module.exports=root.PacketaZboxLookup;
+root.PacketaZboxLookup={version:'1.0.2',loadRegistry,lookup,match,navigationUrl,clearCache(){registry=null;loaded=0;try{sessionStorage.removeItem(CACHE_KEY)}catch(e){}}};if(typeof module!=='undefined')module.exports=root.PacketaZboxLookup;
 })(typeof window!=='undefined'?window:globalThis);
