@@ -234,16 +234,16 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <script src="OCR2/ocr_common.js?v=0.1.0" defer></script>
 <script src="OCR2/ocr_detector.js?v=0.1.0" defer></script>
 <script src="OCR2/sources/ocr_generic.js?v=0.1.0" defer></script>
-<script src="OCR2/sources/ocr_toptrans.js?v=0.1.0" defer></script>
+<script src="OCR2/sources/ocr_toptrans.js?v=0.1.1" defer></script>
 <script src="OCR2/sources/ocr_packeta.js?v=0.1.0" defer></script>
-<script src="OCR2/ocr_cleaner.js?v=0.1.1" defer></script>
+<script src="OCR2/ocr_cleaner.js?v=0.1.2" defer></script>
 <script src="OCR2/ai.js?v=1.0.0" defer></script>
 <script src="OCR2/ocr_pipeline.js?v=0.1.1" defer></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.26</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.27</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -1095,6 +1095,13 @@ async function verifyReviewAddress(s){
  // A later edit must never inherit the result of an earlier asynchronous lookup.
  if(reviewAddressVersions.get(s)===version&&s.address===address&&s.name===name){s.addressStatus=status;s.addressCheck=status!=='ok';}
 }
+function reviewWarningMessage(s){
+ if(!s.name&&!s.address)return '⚠ Chýba názov aj adresa';
+ if(!s.name)return '⚠ Chýba názov';
+ if(!s.address)return '⚠ Chýba adresa';
+ return s.addressStatus==='ok'?'':'⚠ Skontroluj adresu';
+}
+function paintReviewWarning(s,warning){if(!warning)return;const message=reviewWarningMessage(s);warning.textContent=message;warning.hidden=!message;}
 async function reviewAddressChanged(el){
  if(importConfirmBusy)return;
  const row=el.closest('.list-row'),s=pendingImport[Number(el.dataset.i)];
@@ -1104,11 +1111,11 @@ async function reviewAddressChanged(el){
  s.addressStatus='check';s.addressCheck=true;
  const address=s.address,name=s.name;
  const warning=row.querySelector('[data-address-warning]');
- if(warning){warning.hidden=false;warning.textContent='⚠ Skontroluj adresu';}
+ paintReviewWarning(s,warning);
  await verifyReviewAddress(s);
- if(pendingImport.includes(s)&&row.isConnected&&s.address===address&&s.name===name&&nameInput.value.trim()===name&&addressInput.value.trim()===address&&warning){warning.hidden=s.addressStatus==='ok';}
+ if(pendingImport.includes(s)&&row.isConnected&&s.address===address&&s.name===name&&nameInput.value.trim()===name&&addressInput.value.trim()===address&&warning){paintReviewWarning(s,warning);}
 }
-function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const time=reviewDeadlineParts(s);const row=document.createElement('div');row.className='list-row';row.innerHTML=`${s._ocr2?'<div data-address-warning '+(s.addressStatus==='ok'?'hidden ':'')+'style="font-size:12px;color:#b45309;font-weight:700;margin-bottom:5px">⚠ Skontroluj adresu</div>':''}<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}" onchange="reviewAddressChanged(this)"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}" onchange="reviewAddressChanged(this)"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button type="button" class="tab" onclick="removeReview(${i})">Odstrániť</button></div><div class="review-deadline"><span>Doručiť do</span><select class="control" aria-label="Hodina doručenia, zastávka ${i+1}" data-field="_reviewHour" data-i="${i}">${reviewDeadlineOptions(24,time.hour,'HH')}</select><span aria-hidden="true">:</span><select class="control" aria-label="Minúta doručenia, zastávka ${i+1}" data-field="_reviewMinute" data-i="${i}">${reviewDeadlineOptions(60,time.minute,'MM')}</select></div>`;root.appendChild(row)})}
+function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const time=reviewDeadlineParts(s);const row=document.createElement('div');row.className='list-row';row.innerHTML=`${s._ocr2?'<div data-address-warning '+(!reviewWarningMessage(s)?'hidden ':'')+'style="font-size:12px;color:#b45309;font-weight:700;margin-bottom:5px">'+esc(reviewWarningMessage(s))+'</div>':''}<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}" onchange="reviewAddressChanged(this)"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}" onchange="reviewAddressChanged(this)"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button type="button" class="tab" onclick="removeReview(${i})">Odstrániť</button></div><div class="review-deadline"><span>Doručiť do</span><select class="control" aria-label="Hodina doručenia, zastávka ${i+1}" data-field="_reviewHour" data-i="${i}">${reviewDeadlineOptions(24,time.hour,'HH')}</select><span aria-hidden="true">:</span><select class="control" aria-label="Minúta doručenia, zastávka ${i+1}" data-field="_reviewMinute" data-i="${i}">${reviewDeadlineOptions(60,time.minute,'MM')}</select></div>`;root.appendChild(row)})}
 function removeReview(i){if(importConfirmBusy)return;syncReviewRows();pendingImport.splice(i,1);document.querySelector('#reviewModal .modal-title').textContent='Kontrola importu — '+pendingImport.length+' zastávok';renderReview()}
 let importConfirmBusy=false;
 async function confirmImport(){if(importConfirmBusy)return;syncReviewRows();if(pendingImport.some(s=>s._ocr2&&(!s.name||!s.address))){showPlannerWarning('Doplň názov a adresu pri neúplných zastávkach alebo ich odstráň.');return}const valid=pendingImport.filter(s=>s.name&&s.address);if(!valid.length){alert('Nie je čo vložiť.');return}const incomplete=valid.find(s=>{const {hour,minute}=reviewDeadlineParts(s);return (hour||minute)&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(hour+':'+minute)});if(incomplete){const i=pendingImport.indexOf(incomplete);showPlannerWarning('Doplň hodinu aj minútu termínu pri zastávke '+(i+1)+': '+incomplete.name+'. Ak termín nechceš, nechaj obe polia prázdne.');return}importConfirmBusy=true;const confirmButton=document.getElementById('confirmImportBtn');confirmButton.disabled=true;const reviewControls=[...document.querySelectorAll('#reviewList input,#reviewList select,#reviewList button,#reviewModal .close')];reviewControls.forEach(el=>el.disabled=true);try{
@@ -1238,8 +1245,10 @@ async function runOCR(){
   document.getElementById('ocrText').value=ocr2Rows.map(r=>r.name+' @ '+r.address).join('\n');
   setOCRPercent(100);
   const attention=processed.issues.length?' Pozor: strany '+processed.issues.join(', ')+' bez výsledku. Skontroluj fotografie.':'';
+  const incompleteCount=ocr2Rows.filter(r=>!r.name||!r.address).length;
+  const incompleteInfo=incompleteCount?' Neúplné záznamy: '+incompleteCount+'. Doplň alebo odstráň pri kontrole.':'';
   const aiInfo=processed.ai?.status==='active'?' AI: '+processed.ai.batches+' dávok.':processed.ai?.status==='unavailable'?' AI nedostupná – použité základné OCR2.':'';
-  status.textContent=ocr2Rows.length?ocr2Rows.length+' zastávok. Skontroluj všetky údaje pred importom.'+attention+aiInfo:'Nenašli sa zastávky. Skús ostrejšie fotografie alebo textový import.'+attention;
+  status.textContent=ocr2Rows.length?ocr2Rows.length+' zastávok. Skontroluj všetky údaje pred importom.'+attention+incompleteInfo+aiInfo:'Nenašli sa zastávky. Skús ostrejšie fotografie alebo textový import.'+attention;
  }catch(e){document.getElementById('ocrProgress').hidden=true;status.textContent='OCR chyba: '+String(e?.message||e);ocr2Rows=[];document.getElementById('ocrText').value='';}
  finally{ocrRunning=false;runButton.disabled=false;updateImportChecks();}
 }
