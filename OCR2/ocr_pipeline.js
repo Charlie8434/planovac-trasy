@@ -1,4 +1,4 @@
-/* OCR2 pipeline 0.1.1 — optional local structural AI stage. */
+/* OCR2 pipeline 0.1.2 — optional local structural AI stage. */
 (function(root){
  'use strict';
  const modelURL=new URL('model.json',document.currentScript.src).href;
@@ -23,7 +23,11 @@
    const parser={toptrans:root.OCR2Toptrans,packeta:root.OCR2Packeta,generic:root.OCR2Generic}[source];
    let found=parser.parse(page,ctx);if(!found.length&&source!=='generic')found=root.OCR2Generic.parse(page,ctx);if(!found.length)issues.push(page.number);rows.push(...found);
   }
-  let diagnostics={status:'skipped',reviewed:0,changed:0};let finalRows=rows;
+  // One import-local cache, no persistence. The strict callback distinguishes
+  // notFound from unavailability, missing coordinates and ambiguous matches.
+  const cache=new Map();
+  const registryLookup=typeof ctx.registryLookup==='function'?address=>{if(!cache.has(address))cache.set(address,Promise.resolve().then(()=>ctx.registryLookup(address)));return cache.get(address);}:null;
+  let diagnostics={status:'skipped',reviewed:0,changed:0,addressCorrected:0};let finalRows=rows;
   if(rows.length){
    const loaded=await loadModel();diagnostics.status=loaded.status;
    if(loaded.status==='active'){
@@ -32,21 +36,21 @@
      const reviewed=[];
      for(const row of rows){
       // Preserve the established Packeta label and GPS lookup input verbatim.
-      if(row.source==='packeta'){reviewed.push(row);continue;}
+      if(row.source==='packeta'||/^\s*(?:packeta\s+)?z\s*[-–—]?\s*box\b/i.test(row.name||'')){reviewed.push(row);continue;}
       // The parser supplies known roles. No uncertain AI classification may
       // remove, merge, or invent stops. Registry lookup remains in Cleaner.
-      const next=await loaded.ai.reviewRecord(loaded.model,row);
+      const next=await loaded.ai.reviewRecord(loaded.model,row,registryLookup?{registryLookup}:{});
       if((row.name&&!next.name)||(row.address&&!next.address))throw Error('AI cleared a field');
-      diagnostics.reviewed++;
+      diagnostics.reviewed++;if(next.addressCorrection)diagnostics.addressCorrected++;
       if(next.name!==row.name||next.address!==row.address)diagnostics.changed++;
       reviewed.push(next);
      }
      finalRows=reviewed;
-    }catch(_){diagnostics={status:'unavailable',reviewed:0,changed:0};finalRows=rows;}
+    }catch(_){diagnostics={status:'unavailable',reviewed:0,changed:0,addressCorrected:0};finalRows=rows;}
    }
   }
-  const cleaned=await root.OCR2Cleaner.clean(finalRows,ctx);
+  const cleaned=await root.OCR2Cleaner.clean(finalRows,registryLookup?{...ctx,lookupAddress:registryLookup}:ctx);
   return {rows:cleaned,issues,ai:diagnostics};
  }
- root.OCR2Pipeline={version:'0.1.1',process};
+ root.OCR2Pipeline={version:'0.1.2',process};
 })(globalThis);
