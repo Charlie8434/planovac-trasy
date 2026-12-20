@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let connection=null,mode='offline',rows=[],selectedId=null,requestId=0,pending=false,map=null,markers=null;
+let connection=null,mode='offline',rows=[],selectedId=null,requestId=0,pending=false,map=null,markers=null,failedTiles=false,lastFocus=null;
 const fmt=t=>t?new Date(t).toLocaleString('sk-SK',{dateStyle:'short',timeStyle:'short'}):'—';
 const txt=(tag,value,cls)=>{const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;};
 const isActive=r=>r.status==='active';
@@ -29,17 +29,44 @@ function draw(){
  }else d.textContent='Vyber kuriéra a zobraz jeho stav.';
  updateMap();
 }
+const hasGps=r=>!!r&&Number.isFinite(r.lat)&&Number.isFinite(r.lon)&&!!r.gps_at;
+function clearMap(){
+ if(map){map.remove();map=null;markers=null;}
+ lastFocus=null;
+}
+function mapMessage(message,retry=false){
+ const box=txt('div',message,'map-placeholder');
+ if(retry){const button=txt('button','Skúsiť mapu znova');button.type='button';button.onclick=()=>{failedTiles=false;updateMap();};box.append(button);}
+ $('map').replaceChildren(box);
+}
 function updateMap(){
- if(!window.L){$('map').textContent='Mapa nie je dostupná. Súhrny a súradnice fungujú aj bez nej.';return;}
- if(!map){$('map').replaceChildren();map=L.map('map').setView([49.22,18.74],10);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);markers=L.layerGroup().addTo(map);}
+ const points=rows.filter(hasGps);
+ if(!points.length){clearMap();failedTiles=false;mapMessage('Mapa sa zobrazí po prijatí GPS.');return;}
+ if(!window.L){clearMap();mapMessage('Mapa nie je dostupná. Súradnice fungujú aj bez nej.');return;}
+ if(failedTiles){mapMessage('Mapový podklad nie je dostupný. GPS súradnice ostávajú nižšie.',true);return;}
+ const selected=rows.find(x=>x.courier_id===selectedId);
+ const focus=hasGps(selected)?selected:points[0];
+ if(!map){
+  $('map').replaceChildren();map=L.map('map').setView([focus.lat,focus.lon],14);
+  const instance=map;
+  const layer=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+   maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',
+   attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  });
+  // Stop repeatedly requesting unavailable tiles. Keep the confirmed coordinates visible.
+  layer.on('tileerror',()=>{if(map!==instance||failedTiles)return;failedTiles=true;clearMap();mapMessage('Mapový podklad nie je dostupný. GPS súradnice ostávajú nižšie.',true);});
+  markers=L.layerGroup().addTo(map);layer.addTo(map);
+  if(!map)return;
+ }
  markers.clearLayers();
- for(const r of rows){
-  if(!Number.isFinite(r.lat)||!Number.isFinite(r.lon)||!r.gps_at)continue;
+ for(const r of points){
   const marker=L.circleMarker([r.lat,r.lon],{radius:r.courier_id===selectedId?10:7,color:'#fff',weight:2,fillColor:stale(r)?'#97713b':'#245fd0',fillOpacity:1}).addTo(markers);
   marker.bindTooltip(txt('span',r.courier_id+' · '+fmt(r.gps_at)));marker.on('click',()=>{selectedId=r.courier_id;draw();});
  }
+ const focusKey=[focus.courier_id,focus.gps_at,focus.lat,focus.lon].join(':');
+ if(lastFocus!==focusKey){lastFocus=focusKey;focusMap(focus);}
 }
-function focusMap(r){if(map&&Number.isFinite(r.lat)&&Number.isFinite(r.lon)&&r.gps_at)map.setView([r.lat,r.lon],14);}
+function focusMap(r){if(map&&hasGps(r))map.setView([r.lat,r.lon],14);}
 function urlBase(v){const u=new URL(v);if(u.protocol!=='https:'||u.pathname!=='/'||u.search||u.hash||u.username||u.password)throw Error('Zadaj HTTPS adresu Workeru bez cesty.');return u.origin;}
 async function refresh(force=false){
  if(!connection||(pending&&!force))return;const id=++requestId;const cfg=connection;pending=true;
