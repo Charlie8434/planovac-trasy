@@ -228,22 +228,22 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 #reviewList .review-deadline select{width:64px;min-width:64px;flex:0 0 64px;min-height:40px;padding:7px 4px;font-size:16px;text-align:center}
 </style>
  <script src="OCR/address_registry.js?v=1.0.2" defer></script>
-<script src="OCR/sources/packeta_zbox_lookup.js?v=1.0.2" defer></script>
+<script src="OCR/sources/packeta_zbox_lookup.js?v=1.1.0" defer></script>
 <script src="OCR2/ocr_library.js?v=0.1.0" defer></script>
 <script src="OCR2/ocr_engine.js?v=0.1.1" defer></script>
 <script src="OCR2/ocr_common.js?v=0.1.0" defer></script>
-<script src="OCR2/ocr_detector.js?v=0.1.0" defer></script>
+<script src="OCR2/ocr_detector.js?v=0.1.1" defer></script>
 <script src="OCR2/sources/ocr_generic.js?v=0.1.0" defer></script>
 <script src="OCR2/sources/ocr_toptrans.js?v=0.2.0" defer></script>
-<script src="OCR2/sources/ocr_packeta.js?v=0.1.0" defer></script>
+<script src="OCR2/sources/ocr_packeta.js?v=0.2.0" defer></script>
 <script src="OCR2/ocr_cleaner.js?v=0.1.2" defer></script>
 <script src="OCR2/ai.js?v=1.5.0" defer></script>
-<script src="OCR2/ocr_pipeline.js?v=0.1.3" defer></script>
+<script src="OCR2/ocr_pipeline.js?v=0.1.4" defer></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.31</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.32</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -637,7 +637,7 @@ async function resolvePacketaStopPoint(stop){
  try{
  if(!window.PacketaZboxLookup||typeof window.PacketaZboxLookup.lookup!=='function')
   throw new Error('Packeta Z-BOX GPS modul sa nenačítal.');
- const result=await window.PacketaZboxLookup.lookup(stop);
+ const result=await (stop.packetaStrict?window.PacketaZboxLookup.lookupOCR(stop):window.PacketaZboxLookup.lookup(stop));
  if(result.status==='matched'){
   stop.packetaGps={lat:result.gps.lat,lon:result.gps.lon,boxId:result.box.id,boxName:result.box.name,source:result.source};
   stop.geoStatus='ok';stop.addressCheck=false;delete stop.packetaGpsStatus;routeStopPointsById[stop.id]={lat:result.gps.lat,lon:result.gps.lon,source:'Packeta Z-BOX register',approx:false};
@@ -1094,7 +1094,7 @@ async function verifyReviewAddress(s){
  const address=s.address,name=s.name,version=(reviewAddressVersions.get(s)||0)+1;
  reviewAddressVersions.set(s,version);
  let status='check';
- try{if(!isZbox(s))status=(await window.OCR2Cleaner?.verifyAddress?.(address,{lookupAddress:lookupNationalAddress}))?.addressStatus||'check';}catch(_){}
+ try{if(s.packetaStrict&&isZbox(s)){const r=await window.PacketaZboxLookup.lookupOCR({name,address});status=r.status==='matched'&&!r.near?'ok':'check';}else if(!isZbox(s))status=(await window.OCR2Cleaner?.verifyAddress?.(address,{lookupAddress:lookupNationalAddress}))?.addressStatus||'check';}catch(_){}
  // A later edit must never inherit the result of an earlier asynchronous lookup.
  if(reviewAddressVersions.get(s)===version&&s.address===address&&s.name===name){s.addressStatus=status;s.addressCheck=status!=='ok';}
 }
@@ -1249,20 +1249,34 @@ async function runOCR(){
   await window.OCR2LoadLibrary();
   const pages=await Promise.all(files.map(async(f,i)=>({id:String(i),name:f.name||'Foto '+(i+1),blob:f instanceof Blob?f:await fetch(f.dataUrl).then(r=>r.blob()),rotation:0,crop:null})));
   const result=await window.OCR2Engine.recognize(pages,{languages:['slk','eng'],mode:'contrast',psm:3,scale:1},{onProgress:m=>setOCRPercent(Math.min(90,Math.round(m.progress*90)))});
+  // Retry only confirmed Packeta screens with weak first-pass text. Never
+  // alter TOPTRANS OCR or replace its output. Retry results are independently
+  // matched to the Z-BOX register before being added.
+  const weakPacketa=result.pages.filter(p=>window.OCR2Detector.detect(p)==='packeta'&&window.OCR2Packeta.parse(p).filter(r=>/\d/.test(r.address||'')).length<4);
+  if(weakPacketa.length){
+   status.textContent='Opakujem OCR slabšie čitateľných fotografií Packeta…';
+   try{
+    const retries=weakPacketa.flatMap(p=>[{...pages[Number(p.id)],id:p.id+'-a',crop:{x:.10,y:.20,w:.65,h:.63}},{...pages[Number(p.id)],id:p.id+'-b',crop:{x:.10,y:.12,w:.65,h:.75}}]);
+    const second=await window.OCR2Engine.recognize(retries,{languages:['slk','eng'],mode:'contrast',psm:6,scale:1.5});
+    for(const p of weakPacketa){p.packetaRetries=second.pages.filter(x=>x.id===p.id+'-a'||x.id===p.id+'-b').map(x=>({...x,number:p.number}));}
+    result.text+='\n\n### PACKETA — OPAKOVANÉ OCR ###\n'+second.text;
+   }catch(_){/* Keep original result when retry fails. */}
+  }
   document.getElementById('rawOcrText').value=result.text||'';document.getElementById('rawOcrDetails').hidden=!result.text;
   const localities=new Set((addressRegistry?.localities||[]).map(x=>normalizeRegistryText(x.name)));
   const processed=await window.OCR2Pipeline.process(result,{isLocality:s=>localities.has(normalizeRegistryText(s)),lookupAddress:lookupNationalAddress,registryLookup:address=>lookupNationalAddress(address,true),onProgress:p=>setOCRPercent(90+Math.min(9,Math.round(p*9)))});
   const completeRows=processed.rows.filter(isCompleteOCRStop);
   ocr2IgnoredIncomplete=(processed.ignoredIncomplete||0)+processed.rows.length-completeRows.length;
-  ocr2Rows=completeRows.map(r=>({id:uid(),name:r.name,address:r.address,addressStatus:r.addressStatus,addressCheck:r.addressStatus!=='ok',packages:'',hasCod:null,type:'dorucenie',done:false,retry:false,source:r.source,_ocr2:true,...(r.addressCorrection?{_ocrOriginalAddress:r.originalAddress}:{} )}));
+  ocr2Rows=completeRows.map(r=>({id:uid(),name:r.name,address:r.address,addressStatus:r.addressStatus,addressCheck:r.addressStatus!=='ok',packages:'',hasCod:null,type:'dorucenie',done:false,retry:false,source:r.source,_ocr2:true,...(r.source==='packeta'?{packetaStrict:true}:{}),...(r.addressCorrection?{_ocrOriginalAddress:r.originalAddress}:{} )}));
   document.getElementById('ocrText').value=ocr2Rows.map(r=>r.name+' @ '+r.address).join('\n');
   setOCRPercent(100);
   const attention=processed.issues.length?' Pozor: strany '+processed.issues.join(', ')+' bez výsledku. Skontroluj fotografie.':'';
   const incompleteInfo=ocr2IgnoredIncomplete?' Vynechané neúplné záznamy: '+ocr2IgnoredIncomplete+'. Porovnaj počet zastávok so zdrojom.':'';
   const aiInfo=processed.ai?.status==='active'?' AI: '+processed.ai.batches+' dávok. Opravené adresy podľa registra: '+(processed.ai.addressCorrected||0)+'.':processed.ai?.status==='unavailable'?' AI nedostupná – použité základné OCR2.':'';
+  const packetaInfo=processed.packeta?.reviewed?' Packeta — AI: '+(processed.packeta.ai==='active'?'aktívna':'nedostupná')+', zhoda s databázou: '+processed.packeta.verified+'/'+processed.packeta.reviewed+', opravené/normalizované: '+processed.packeta.changed+', podobné názvy: '+processed.packeta.near+'.':'';
   const visualPages=result.pages.filter(p=>p.toptransMode==='visual').length,textPages=result.pages.filter(p=>p.toptransMode==='text').length;
   const structureInfo=visualPages+textPages?' TOPTRANS — obraz: '+visualPages+', textová záloha: '+textPages+'.':'';
-  status.textContent=ocr2Rows.length?ocr2Rows.length+' zastávok. Skontroluj všetky údaje pred importom.'+attention+incompleteInfo+aiInfo+structureInfo:'Nenašli sa kompletné zastávky. Skús ostrejšie fotografie alebo textový import.'+attention+incompleteInfo+structureInfo;
+  status.textContent=ocr2Rows.length?ocr2Rows.length+' zastávok. Skontroluj všetky údaje pred importom.'+attention+incompleteInfo+aiInfo+packetaInfo+structureInfo:'Nenašli sa kompletné zastávky. Skús ostrejšie fotografie alebo textový import.'+attention+incompleteInfo+structureInfo;
  }catch(e){document.getElementById('ocrProgress').hidden=true;status.textContent='OCR chyba: '+String(e?.message||e);ocr2Rows=[];ocr2IgnoredIncomplete=0;document.getElementById('ocrText').value='';}
  finally{ocrRunning=false;runButton.disabled=false;updateImportChecks();}
 }
