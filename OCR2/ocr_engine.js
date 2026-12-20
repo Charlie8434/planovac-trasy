@@ -1,8 +1,8 @@
-/* RoutePilot OCR 2.0 — universal engine 0.1.0.
+/* RoutePilot OCR 2.0 — universal engine 0.1.1.
    No carrier rules, parsing, address lookup, training or persistent user data. */
 (function(root){
  'use strict';
- const VERSION='0.1.0';
+ const VERSION='0.1.1';
  const LANGS=['slk','ces','eng','pol','hun','deu'];
  const PSM=[3,6,11];
  const MODES=['original','gray','contrast','binary'];
@@ -100,6 +100,38 @@
    return {...g,words,text:words.map(w=>w.text).join(' '),confidence:valid.length?valid.reduce((sum,w)=>sum+w.confidence,0)/valid.length:null,bbox:{x,y,w:right-x,h:bottom-y}};
   });
  }
+ // Estimate stroke thickness from black-on-light word crops. Each crop gets
+ // its own contrast threshold; the area/perimeter ratio is scale-normalized.
+ // This is a relative visual signal, NOT a Tesseract font-weight property.
+ function inkWeight(data,width,height){
+  if(width<7||height<9||data.length!==width*height*4)return null;
+  const n=width*height,hist=new Uint32Array(256),gray=new Uint8Array(n);
+  for(let i=0;i<n;i++){const j=i*4;gray[i]=Math.round(grayValue(data[j],data[j+1],data[j+2]));hist[gray[i]]++;}
+  function quantile(q){let a=0;for(let i=0;i<256;i++){a+=hist[i];if(a>=n*q)return i;}return 255;}
+  const lo=quantile(.10),hi=quantile(.85);
+  if(hi-lo<45)return null;
+  const threshold=lo+(hi-lo)*.48,bits=new Uint8Array(n);
+  let area=0,perimeter=0;
+  for(let i=0;i<n;i++){bits[i]=gray[i]<=threshold?1:0;area+=bits[i];}
+  if(area/n<.07||area/n>.66)return null;
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){const i=y*width+x;if(!bits[i])continue;
+   perimeter+=(x===0||!bits[i-1])+(x===width-1||!bits[i+1])+(y===0||!bits[i-width])+(y===height-1||!bits[i+width]);
+  }
+  return perimeter?2*area/perimeter/height:null;
+ }
+ function annotateInk(lines,prepared){
+  const ctx=prepared.getContext('2d',{willReadFrequently:true});
+  // Bound analysis cost. Rejected/uncertain word crops remain unclassified.
+  let budget=2500000;
+  for(const line of lines)for(const word of line.words){
+   if(!/\p{L}{2}/u.test(word.text)||word.confidence===null||word.confidence<40)continue;
+   const b=word.bbox,x=Math.max(0,b.x),y=Math.max(0,b.y),w=Math.min(b.w,prepared.width-x),h=Math.min(b.h,prepared.height-y);
+   if(w<7||h<9||w*h>budget)continue;
+   budget-=w*h;
+   try{const img=ctx.getImageData(x,y,w,h);word.inkWeight=inkWeight(img.data,w,h);}catch(_){word.inkWeight=null;}
+  }
+  return lines;
+ }
  function formatText(pages){return pages.filter(p=>!p.error).map(p=>'### STRANA '+p.number+' ###\n'+p.text).join('\n\n');}
  function notify(fn,p){if(typeof fn==='function')fn(p);}
  async function recognize(pages,settings={},callbacks={}){
@@ -135,7 +167,9 @@
     phase='recognize';
     const {data}=await guarded(worker.recognize(prepared,{}, {text:true,tsv:true}),'Rozpoznanie strany '+(index+1));
     const confidence=Number.isFinite(data.confidence)&&data.confidence>=0?data.confidence:null;
-    const record={number:index+1,id:page.id,name:page.name,text:String(data.text||''),confidence,lines:parseTSV(data.tsv),width:prepared.width,height:prepared.height,rotation:rotationOf(page.rotation),crop:normalizeCrop(page.crop),elapsedMs:Math.round(performance.now()-t)};
+    const lines=parseTSV(data.tsv);
+    try{annotateInk(lines,prepared);}catch(_){/* text-only fallback */}
+    const record={number:index+1,id:page.id,name:page.name,text:String(data.text||''),confidence,lines,width:prepared.width,height:prepared.height,rotation:rotationOf(page.rotation),crop:normalizeCrop(page.crop),elapsedMs:Math.round(performance.now()-t)};
     results.push(record);notify(callbacks.onPage,record);
     prepared.width=1;prepared.height=1;
     emit(.08+.92*(index+1)/pages.length,'Strana '+(index+1)+' dokončená');
@@ -145,6 +179,6 @@
    return {schemaVersion:'1.0',engineVersion:VERSION,settings:o,pages:results,text:formatText(results),cancelled,elapsedMs:Math.round(performance.now()-start)};
   }finally{if(worker)try{await worker.terminate();}catch(e){console.warn('Ukončenie OCR worker:',e);}}
  }
- root.OCR2Engine={version:VERSION,options,loadImage,rotatedCanvas,preparePage,normalizeCrop,filterPixels,parseTSV,formatText,recognize};
+ root.OCR2Engine={version:VERSION,options,loadImage,rotatedCanvas,preparePage,normalizeCrop,filterPixels,parseTSV,inkWeight,annotateInk,formatText,recognize};
  if(typeof module!=='undefined'&&module.exports)module.exports=root.OCR2Engine;
 })(typeof window!=='undefined'?window:globalThis);
