@@ -87,8 +87,11 @@
   if(!recognition||!Array.isArray(recognition.pages))throw Error('Chýba výstup OCR.');
   const rows=[],issues=[];
   for(const page of recognition.pages){
-   if(page.error||!String(page.text||'').trim()){issues.push(page.number);continue;}
-   const source=root.OCR2Detector.detect(page);
+   if(page.error||(!String(page.text||'').trim()&&!page.packetaProbeConfirmed)){issues.push(page.number);continue;}
+   const detected=root.OCR2Detector.detect(page);
+   // Only override the generic source after the cropped photo produced a real Z-BOX label.
+   const source=detected==='toptrans'?detected:page.packetaProbeConfirmed?'packeta':detected;
+   if(source==='generic'&&root.OCR2Packeta.scannerHint(page)){issues.push(page.number);continue;}
    const parser={toptrans:root.OCR2Toptrans,packeta:root.OCR2Packeta,generic:root.OCR2Generic}[source];
    let found=parser.parse(page,ctx);if(!found.length&&source!=='generic'&&source!=='packeta')found=root.OCR2Generic.parse(page,ctx);if(!found.length)issues.push(page.number);rows.push(...found);
    if(source==='packeta')for(const alt of page.packetaRetries||[])rows.push(...parser.parse(alt,ctx).map(r=>({...r,packetaRetry:true})));
@@ -128,7 +131,29 @@
    const reviewed=[];
    for(const row of finalRows){
     if(row.source!=='packeta'){reviewed.push(row);continue;}
-    const r=await reviewPacketa(row,loaded,lookup);
+    let r;
+    if(row.packetaAlternatives?.length){
+     // Treat the competing numbers as one physical OCR row, not as two
+     // stops. All candidates were read from the photograph, never invented.
+     const choices=[row,...row.packetaAlternatives];
+     const hits=new Map();
+     let uncertain=false;
+     for(const choice of choices){
+      let exact;try{exact=await lookup(choice);}catch(_){uncertain=true;continue;}
+      if(exact.status==='ambiguous'||exact.status==='unavailable')uncertain=true;
+      if(exact.status==='matched')hits.set(exact.box.id,{choice,exact});
+     }
+     if(hits.size===1&&!uncertain){
+      const {choice,exact}=hits.values().next().value;
+      r=await reviewPacketa({...row,name:choice.name,address:choice.address},loaded,lookup);
+      // A near-name collision must never be auto-selected from alternatives.
+      if(exact.near||!r.packetaVerified)r=null;
+     }
+     if(!r){
+      for(const choice of choices)if(choice.address)packeta.unresolved.push({page:row.page,name:choice.name,address:choice.address});
+      continue;
+     }
+    }else r=await reviewPacketa(row,loaded,lookup);
     if(!r.packetaVerified){
      if(r.address)packeta.unresolved.push({page:r.page,name:r.name,address:r.address});
      if(row.packetaRetry||! /\d/.test(r.address||''))continue;
@@ -155,5 +180,5 @@
   packeta.unresolved=packeta.unresolved.filter((r,i,all)=>all.findIndex(x=>x.page===r.page&&x.name===r.name&&x.address===r.address)===i);
   return {rows:complete,issues,ignoredIncomplete:cleaned.length-complete.length,ai:diagnostics,packeta};
  }
- root.OCR2Pipeline={version:'0.1.5',process,hasCompleteFields};
+ root.OCR2Pipeline={version:'0.1.7',process,hasCompleteFields};
 })(globalThis);
