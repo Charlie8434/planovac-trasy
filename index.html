@@ -237,12 +237,13 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <script src="OCR2/sources/ocr_toptrans.js?v=0.1.0" defer></script>
 <script src="OCR2/sources/ocr_packeta.js?v=0.1.0" defer></script>
 <script src="OCR2/ocr_cleaner.js?v=0.1.0" defer></script>
-<script src="OCR2/ocr_pipeline.js?v=0.1.0" defer></script>
+<script src="OCR2/ai.js?v=1.0.0" defer></script>
+<script src="OCR2/ocr_pipeline.js?v=0.1.1" defer></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.24</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.25</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -1208,7 +1209,8 @@ async function runOCR(){
   document.getElementById('ocrText').value=ocr2Rows.map(r=>r.name+' @ '+r.address).join('\n');
   setOCRPercent(100);
   const attention=processed.issues.length?' Pozor: strany '+processed.issues.join(', ')+' bez výsledku. Skontroluj fotografie.':'';
-  status.textContent=ocr2Rows.length?ocr2Rows.length+' zastávok. Skontroluj všetky údaje pred importom.'+attention:'Nenašli sa zastávky. Skús ostrejšie fotografie alebo textový import.'+attention;
+  const aiInfo=processed.ai?.status==='active'?' AI: '+processed.ai.batches+' dávok.':processed.ai?.status==='unavailable'?' AI nedostupná – použité základné OCR2.':'';
+  status.textContent=ocr2Rows.length?ocr2Rows.length+' zastávok. Skontroluj všetky údaje pred importom.'+attention+aiInfo:'Nenašli sa zastávky. Skús ostrejšie fotografie alebo textový import.'+attention;
  }catch(e){document.getElementById('ocrProgress').hidden=true;status.textContent='OCR chyba: '+String(e?.message||e);ocr2Rows=[];document.getElementById('ocrText').value='';}
  finally{ocrRunning=false;runButton.disabled=false;updateImportChecks();}
 }
