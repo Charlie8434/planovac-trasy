@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>RoutePilot Fleet · 0.1.0</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynFqjMZqlaJSSUOnyxQHi2UOq4U=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+<link rel="stylesheet" href="modules/fleet.css?v=0.1.0"><script src="modules/dashboard.js?v=0.1.0" defer></script>
+</head><body>
+<header><div class="brand"><div class="logo">RP</div><div><strong>RoutePilot <span>Fleet</span></strong><small>Dispečing · v0.1.0</small></div></div><div class="header-actions"><span id="connection" class="pill">Nepripojené</span><button id="settings">Pripojenie</button></div></header>
+<main>
+<div class="intro"><div><h1>Prehľad jázd</h1><p id="sync">Pripoj Fleet k testovaciemu serveru.</p></div><div class="actions"><button id="demo">Ukážka</button><button id="reload" disabled>Obnoviť</button></div></div>
+<section class="metrics" aria-label="Súhrn"><article><small>Aktívni kuriéri</small><strong id="active">—</strong></article><article><small>Zostávajúce zastávky</small><strong id="remaining">—</strong></article><article><small>Vybavené zastávky · aktívne jazdy</small><strong id="done">—</strong></article><article><small>Ukončené posledné jazdy</small><strong id="finished">—</strong></article></section>
+<div class="workspace"><section class="panel couriers"><div class="panel-top"><h2>Kuriéri</h2><small>Posledný známy stav</small></div><div id="couriers" class="list"><div class="empty">Zatiaľ žiadne prijaté údaje.</div></div></section>
+<section class="panel map-panel"><div class="panel-top"><h2>Posledná potvrdená poloha</h2><small>Nie je to živé sledovanie</small></div><div id="map"><div class="map-placeholder">Mapa sa zobrazí po načítaní.</div></div><div id="selected" class="detail">Vyber kuriéra a zobraz jeho stav.</div></section></div>
+<p class="footnote">Poloha sa aktualizuje iba pri potvrdení zastávky v RP. Záznamy staršie ako 15 minút sú označené časom poslednej aktualizácie.</p>
+</main>
+<dialog id="connectDialog"><form id="connectForm"><div class="dialog-title"><h2>Pripojenie k Fleet</h2><button type="button" id="close" aria-label="Zavrieť">×</button></div><label>HTTPS adresa Workeru<input id="url" type="url" placeholder="https://…workers.dev" required></label><label>Dispečerský kľúč<input id="key" type="password" autocomplete="off" required></label><p>Kľúč zostáva iba v tejto otvorenej karte. Automatická obnova každých 15 sekúnd.</p><div id="connectError" role="alert"></div><button class="primary" type="submit">Pripojiť</button><button type="button" id="disconnect">Odpojiť</button></form></dialog>
+</body></html>
