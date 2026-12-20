@@ -1,6 +1,14 @@
 (function(root){
  'use strict';
  const C=root.OCR2Common;
+ // A badly scanned TOPTRANS footer can read e.g. 'Daňat DI +1 Nahiarku-Nia'.
+ // Require BOTH the distorted package-label and COD-label signatures, so a
+ // normal customer name containing a single similar word is not discarded.
+ function isFooter(raw){
+  const n=C.norm(raw);
+  return C.footer(raw)||/\b(?:danat|danet|pocet|potet|rocet|bocet)\s+(?:di|pl)\b[^\n]*\b(?:nahiark|dahiark|dobierk)\w*/.test(n);
+ }
+
  function parse(page,ctx={}){
   const rows=[];let name='',address='',before=[],ended=false;
   function flush(){if(name){if(!address&&before.length){
@@ -12,7 +20,7 @@
   }
   const lines=C.lines(page);const head=lines.findIndex(x=>/zorad\w*\s*pod\w*/.test(C.norm(x)));
   for(const raw of (head>=0&&head<8?lines.slice(head+1):lines)){
-   if(C.footer(raw)){flush();continue;}
+   if(isFooter(raw)){flush();continue;}
    const numberContinuation=!!address&&/^\d+[a-z]?(?:\s*\/\s*\d+[a-z]?)?$/i.test(C.clean(raw));
    if(C.ui(raw)&&!numberContinuation)continue;
    const counted=/\s+[\[\]()|]?(?:\d+\s*)?\/\s*\d+\s*\/\s*\d+\s*[\])|}:]*\s*$|\s+[\[\]()|]\s*\d+\s*\/\s*\d+\s*[\])|}:]*\s*$/.test(raw);
@@ -23,6 +31,11 @@
     if(/^\d+[a-z]?(?:\s*\/\s*\d+[a-z]?)?$/i.test(s)||/\/\s*$/.test(address)){
      address=(address+' '+s).replace(/\s*\/\s*/g,'/');continue;
     }
+    // Explicit line wrap after a dangling dash (e.g. locality - part 20).
+    // The following line may itself look like a municipality/part address.
+    // A counted customer row was already handled above; never join another
+    // comma-delimited address or a non-address continuation here.
+    if(!/\d/.test(address)&&/[-–—]\s*$/.test(address)&&!s.includes(',')&&/^\p{L}.*\s\d+[a-z]?(?:\s*\/\s*\d+[a-z]?)?$/iu.test(s)){address+=' '+s;continue;}
     // A street can wrap after a locality-only row; do not concatenate a second stop.
     if(!/\d/.test(address)&&!C.addressLike(s,ctx)&&/\d/.test(s)&&!s.includes(',')){address+=' '+s;continue;}
     flush();if(C.letters(s))name=s;continue;
@@ -42,5 +55,5 @@
   }
   flush();return rows;
  }
- root.OCR2Toptrans={parse};
+ root.OCR2Toptrans={version:'0.1.1',parse};
 })(globalThis);
