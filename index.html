@@ -235,15 +235,15 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <script src="OCR2/ocr_detector.js?v=0.1.1" defer></script>
 <script src="OCR2/sources/ocr_generic.js?v=0.1.0" defer></script>
 <script src="OCR2/sources/ocr_toptrans.js?v=0.2.0" defer></script>
-<script src="OCR2/sources/ocr_packeta.js?v=0.2.1" defer></script>
+<script src="OCR2/sources/ocr_packeta.js?v=0.2.3" defer></script>
 <script src="OCR2/ocr_cleaner.js?v=0.1.2" defer></script>
 <script src="OCR2/ai.js?v=1.5.0" defer></script>
-<script src="OCR2/ocr_pipeline.js?v=0.1.5" defer></script>
+<script src="OCR2/ocr_pipeline.js?v=0.1.7" defer></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.33</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.35</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -1249,16 +1249,40 @@ async function runOCR(){
   await window.OCR2LoadLibrary();
   const pages=await Promise.all(files.map(async(f,i)=>({id:String(i),name:f.name||'Foto '+(i+1),blob:f instanceof Blob?f:await fetch(f.dataUrl).then(r=>r.blob()),rotation:0,crop:null})));
   const result=await window.OCR2Engine.recognize(pages,{languages:['slk','eng'],mode:'contrast',psm:3,scale:1},{onProgress:m=>setOCRPercent(Math.min(90,Math.round(m.progress*90)))});
+  // A Packeta ride screen can look like generic text if PSM3 only
+  // recognizes the courier header, Sken and counters. Probe the actual label
+  // column before deciding that it is generic. Keep TOPTRANS untouched.
+  const probes=result.pages.filter(p=>{
+   const source=window.OCR2Detector.detect(p);
+   if(p.error||source==='toptrans')return false;
+   if(source==='generic')return window.OCR2Packeta.scannerHint(p);
+   return source==='packeta'&&/\bsken\b/i.test(p.text||'')&&window.OCR2Packeta.parse(p).filter(r=>/\d/.test(r.address||'')).length<7;
+  });
+  if(probes.length){
+   status.textContent='Overujem typ skenera a čítam stĺpec názvov Z-BOXov…';
+   try{
+    const crop={x:.13,y:.025,w:.47,h:.815};
+    const crops=probes.map(p=>({...pages[Number(p.id)],id:p.id+'-nav1',crop}));
+    const probe=await window.OCR2Engine.recognize(crops,{languages:['slk','eng'],mode:'contrast',psm:6,scale:2}).catch(()=>({pages:[]}));
+    const smaller=await window.OCR2Engine.recognize(probes.map(p=>({...pages[Number(p.id)],id:p.id+'-nav2',crop})),{languages:['slk','eng'],mode:'contrast',psm:6,scale:1.5}).catch(()=>({pages:[]}));
+    for(const p of probes){
+     const add=[...probe.pages,...smaller.pages].filter(r=>r.id===p.id+'-nav1'||r.id===p.id+'-nav2').map(r=>({...r,number:p.number}));
+     const confirmed=add.some(r=>window.OCR2Detector.detect(r)==='packeta'&&window.OCR2Packeta.parse(r).some(x=>x.address.includes(',')&&/\d/.test(x.address)));
+     if(confirmed){p.packetaProbeConfirmed=true;p.packetaRetries=add;}
+     result.text+='\n\n'+add.map((r,i)=>'### FOTO '+p.number+' – OVERENIE SKENERA '+(i+1)+' ###\n'+r.text).join('\n\n');
+    }
+   }catch(_){/* Original OCR is retained; an unrecognized scanner is not an address. */}
+  }
   // Retry only confirmed Packeta screens with weak first-pass text. Never
   // alter TOPTRANS OCR or replace its output. Retry results are independently
   // matched to the Z-BOX register before being added.
-  const weakPacketa=result.pages.filter(p=>window.OCR2Detector.detect(p)==='packeta'&&window.OCR2Packeta.parse(p).filter(r=>/\d/.test(r.address||'')).length<4);
+  const weakPacketa=result.pages.filter(p=>{const detected=window.OCR2Detector.detect(p);if(detected!=='packeta'&&!p.packetaProbeConfirmed)return false;const scored=[p,...(p.packetaRetries||[])].map(r=>window.OCR2Packeta.parse(r).filter(x=>/\d/.test(x.address||'')).length);return Math.max(...scored)<(p.packetaProbeConfirmed?7:4);});
   if(weakPacketa.length){
    status.textContent='Opakujem OCR slabšie čitateľných fotografií Packeta…';
    try{
     const retries=weakPacketa.flatMap(p=>[{...pages[Number(p.id)],id:p.id+'-a',crop:{x:.10,y:.20,w:.65,h:.63}},{...pages[Number(p.id)],id:p.id+'-b',crop:{x:.10,y:.12,w:.65,h:.75}}]);
     const second=await window.OCR2Engine.recognize(retries,{languages:['slk','eng'],mode:'contrast',psm:6,scale:1.5});
-    for(const p of weakPacketa){p.packetaRetries=second.pages.filter(x=>x.id===p.id+'-a'||x.id===p.id+'-b').map(x=>({...x,number:p.number}));}
+    for(const p of weakPacketa){p.packetaRetries=[...(p.packetaRetries||[]),...second.pages.filter(x=>x.id===p.id+'-a'||x.id===p.id+'-b').map(x=>({...x,number:p.number}))];}
     result.text+='\n\n### PACKETA — OPAKOVANÉ OCR ###\n'+weakPacketa.map(p=>p.packetaRetries.map((r,i)=>'### FOTO '+p.number+' – POKUS '+(i+1)+' ###\n'+r.text).join('\n\n')).join('\n\n');
     // Extra retry with a different crop that includes the full number line.
     const extra=weakPacketa.flatMap(p=>[{...pages[Number(p.id)],id:p.id+'-c',crop:{x:.13,y:.21,w:.63,h:.61}},{...pages[Number(p.id)],id:p.id+'-d',crop:{x:.09,y:.16,w:.69,h:.69}}]);
