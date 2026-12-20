@@ -236,14 +236,14 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <script src="OCR2/sources/ocr_generic.js?v=0.1.0" defer></script>
 <script src="OCR2/sources/ocr_toptrans.js?v=0.1.0" defer></script>
 <script src="OCR2/sources/ocr_packeta.js?v=0.1.0" defer></script>
-<script src="OCR2/ocr_cleaner.js?v=0.1.0" defer></script>
+<script src="OCR2/ocr_cleaner.js?v=0.1.1" defer></script>
 <script src="OCR2/ai.js?v=1.0.0" defer></script>
 <script src="OCR2/ocr_pipeline.js?v=0.1.1" defer></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.25</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.26</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -1084,10 +1084,39 @@ function reviewRows(rows){if(!rows.length){alert('Nepodarilo sa rozpoznať zast�
 function reviewDeadlineOptions(limit,selected,placeholder){let html='<option value="">'+placeholder+'</option>';for(let i=0;i<limit;i++){const value=String(i).padStart(2,'0');html+='<option value="'+value+'"'+(value===selected?' selected':'')+'>'+value+'</option>'}return html}
 function reviewDeadlineParts(s){const parts=String(s.deadline||'').split(':');return {hour:s._reviewHour??(parts.length===2?parts[0]:''),minute:s._reviewMinute??(parts.length===2?parts[1]:'')}}
 function syncReviewRows(){document.querySelectorAll('#reviewList [data-field]').forEach(el=>{const s=pendingImport[Number(el.dataset.i)],field=el.dataset.field;if(!s||!['name','address','type','_reviewHour','_reviewMinute'].includes(field))return;s[field]=el.value.trim()})}
-function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const time=reviewDeadlineParts(s);const row=document.createElement('div');row.className='list-row';row.innerHTML=`${s._ocr2&&s.addressStatus==='check'?'<div style="font-size:12px;color:#b45309;font-weight:700;margin-bottom:5px">⚠ Skontroluj adresu</div>':''}<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button type="button" class="tab" onclick="removeReview(${i})">Odstrániť</button></div><div class="review-deadline"><span>Doručiť do</span><select class="control" aria-label="Hodina doručenia, zastávka ${i+1}" data-field="_reviewHour" data-i="${i}">${reviewDeadlineOptions(24,time.hour,'HH')}</select><span aria-hidden="true">:</span><select class="control" aria-label="Minúta doručenia, zastávka ${i+1}" data-field="_reviewMinute" data-i="${i}">${reviewDeadlineOptions(60,time.minute,'MM')}</select></div>`;root.appendChild(row)})}
+// Update the OCR warning after an address/name edit without replacing input elements.
+const reviewAddressVersions=new WeakMap();
+async function verifyReviewAddress(s){
+ if(!s._ocr2)return;
+ const address=s.address,name=s.name,version=(reviewAddressVersions.get(s)||0)+1;
+ reviewAddressVersions.set(s,version);
+ let status='check';
+ try{if(!isZbox(s))status=(await window.OCR2Cleaner?.verifyAddress?.(address,{lookupAddress:lookupNationalAddress}))?.addressStatus||'check';}catch(_){}
+ // A later edit must never inherit the result of an earlier asynchronous lookup.
+ if(reviewAddressVersions.get(s)===version&&s.address===address&&s.name===name){s.addressStatus=status;s.addressCheck=status!=='ok';}
+}
+async function reviewAddressChanged(el){
+ if(importConfirmBusy)return;
+ const row=el.closest('.list-row'),s=pendingImport[Number(el.dataset.i)];
+ if(!row||!s?._ocr2)return;
+ const nameInput=row.querySelector('[data-field="name"]'),addressInput=row.querySelector('[data-field="address"]');
+ s.name=nameInput.value.trim();s.address=addressInput.value.trim();
+ s.addressStatus='check';s.addressCheck=true;
+ const address=s.address,name=s.name;
+ const warning=row.querySelector('[data-address-warning]');
+ if(warning){warning.hidden=false;warning.textContent='⚠ Skontroluj adresu';}
+ await verifyReviewAddress(s);
+ if(pendingImport.includes(s)&&row.isConnected&&s.address===address&&s.name===name&&nameInput.value.trim()===name&&addressInput.value.trim()===address&&warning){warning.hidden=s.addressStatus==='ok';}
+}
+function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const time=reviewDeadlineParts(s);const row=document.createElement('div');row.className='list-row';row.innerHTML=`${s._ocr2?'<div data-address-warning '+(s.addressStatus==='ok'?'hidden ':'')+'style="font-size:12px;color:#b45309;font-weight:700;margin-bottom:5px">⚠ Skontroluj adresu</div>':''}<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}" onchange="reviewAddressChanged(this)"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}" onchange="reviewAddressChanged(this)"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button type="button" class="tab" onclick="removeReview(${i})">Odstrániť</button></div><div class="review-deadline"><span>Doručiť do</span><select class="control" aria-label="Hodina doručenia, zastávka ${i+1}" data-field="_reviewHour" data-i="${i}">${reviewDeadlineOptions(24,time.hour,'HH')}</select><span aria-hidden="true">:</span><select class="control" aria-label="Minúta doručenia, zastávka ${i+1}" data-field="_reviewMinute" data-i="${i}">${reviewDeadlineOptions(60,time.minute,'MM')}</select></div>`;root.appendChild(row)})}
 function removeReview(i){if(importConfirmBusy)return;syncReviewRows();pendingImport.splice(i,1);document.querySelector('#reviewModal .modal-title').textContent='Kontrola importu — '+pendingImport.length+' zastávok';renderReview()}
 let importConfirmBusy=false;
-async function confirmImport(){if(importConfirmBusy)return;syncReviewRows();if(pendingImport.some(s=>s._ocr2&&(!s.name||!s.address))){showPlannerWarning('Doplň názov a adresu pri neúplných zastávkach alebo ich odstráň.');return}const valid=pendingImport.filter(s=>s.name&&s.address);if(!valid.length){alert('Nie je čo vložiť.');return}const incomplete=valid.find(s=>{const {hour,minute}=reviewDeadlineParts(s);return (hour||minute)&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(hour+':'+minute)});if(incomplete){const i=pendingImport.indexOf(incomplete);showPlannerWarning('Doplň hodinu aj minútu termínu pri zastávke '+(i+1)+': '+incomplete.name+'. Ak termín nechceš, nechaj obe polia prázdne.');return}const imported=valid.map(s=>{const {hour,minute}=reviewDeadlineParts(s);const {_reviewHour,_reviewMinute,_ocr2,...stop}=s;return {...stop,deadline:hour&&minute?hour+':'+minute:''}});importConfirmBusy=true;document.getElementById('confirmImportBtn').disabled=true;try{resetActiveRoute();state.stops=imported;persist();const packetStops=imported.filter(s=>isZbox(s));if(packetStops.length){try{let done=0;for(const stop of packetStops){try{await resolvePacketaStopPoint(stop)}catch(e){stop.geoStatus='missing';stop.packetaGpsStatus={status:'error',reason:String(e.message||e)}}done++;} }catch(e){console.warn('Packeta GPS import:',e)}}persist();render();closeModal('reviewModal');const matched=packetStops.filter(s=>s.packetaGps).length;const unresolved=packetStops.length-matched;toast('Vložených '+imported.length+' zastávok'+(packetStops.length?' • Packeta GPS: '+matched+'/'+packetStops.length+(unresolved?' • '+unresolved+' na kontrolu':''):''));pendingImport=[];clearImportData()}finally{importConfirmBusy=false;document.getElementById('confirmImportBtn').disabled=false;}}
+async function confirmImport(){if(importConfirmBusy)return;syncReviewRows();if(pendingImport.some(s=>s._ocr2&&(!s.name||!s.address))){showPlannerWarning('Doplň názov a adresu pri neúplných zastávkach alebo ich odstráň.');return}const valid=pendingImport.filter(s=>s.name&&s.address);if(!valid.length){alert('Nie je čo vložiť.');return}const incomplete=valid.find(s=>{const {hour,minute}=reviewDeadlineParts(s);return (hour||minute)&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(hour+':'+minute)});if(incomplete){const i=pendingImport.indexOf(incomplete);showPlannerWarning('Doplň hodinu aj minútu termínu pri zastávke '+(i+1)+': '+incomplete.name+'. Ak termín nechceš, nechaj obe polia prázdne.');return}importConfirmBusy=true;const confirmButton=document.getElementById('confirmImportBtn');confirmButton.disabled=true;const reviewControls=[...document.querySelectorAll('#reviewList input,#reviewList select,#reviewList button,#reviewModal .close')];reviewControls.forEach(el=>el.disabled=true);try{
+ // A local exact lookup is cheap; repeat even for previously unresolved OCR rows
+ // (the register may have finished loading during manual review).
+ await mapWithConcurrency(valid.filter(s=>s._ocr2),3,verifyReviewAddress);
+ const imported=valid.map(s=>{const {hour,minute}=reviewDeadlineParts(s);const {_reviewHour,_reviewMinute,_ocr2,...stop}=s;return {...stop,deadline:hour&&minute?hour+':'+minute:''}});
+ resetActiveRoute();state.stops=imported;persist();const packetStops=imported.filter(s=>isZbox(s));if(packetStops.length){try{let done=0;for(const stop of packetStops){try{await resolvePacketaStopPoint(stop)}catch(e){stop.geoStatus='missing';stop.packetaGpsStatus={status:'error',reason:String(e.message||e)}}done++;} }catch(e){console.warn('Packeta GPS import:',e)}}persist();render();closeModal('reviewModal');const matched=packetStops.filter(s=>s.packetaGps).length;const unresolved=packetStops.length-matched;toast('Vložených '+imported.length+' zastávok'+(packetStops.length?' • Packeta GPS: '+matched+'/'+packetStops.length+(unresolved?' • '+unresolved+' na kontrolu':''):''));pendingImport=[];clearImportData()}finally{importConfirmBusy=false;confirmButton.disabled=false;reviewControls.forEach(el=>el.disabled=false);}}
 // Store selected photos as data URLs immediately. Android gallery/camera
 // providers may expose a File object whose bytes become unavailable after
 // the picker closes; the data URL is stable for the whole OCR session.
