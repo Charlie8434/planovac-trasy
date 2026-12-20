@@ -1,4 +1,4 @@
-/* Packeta-only OCR parser 0.2.1. No guessing missing house numbers. */
+/* Packeta-only OCR parser 0.2.3. No guessing missing house numbers. */
 (function(root){
  const C=root.OCR2Common;
  const prefix=/\b[z27]\s*[-–—]?\s*[b8][o0]x\b/i;
@@ -12,8 +12,8 @@
   const raw=original.replace(/\s{2,}(?=(?:[^\p{L}\p{N}\s]*[\p{L}\p{N}]{0,2}[^\p{L}\p{N}\s]*\s*){1,4}$)[^\n]*$/u,(tail,offset)=>{
    // A wide space before a real house number is not sufficient evidence
    // of a scanner column. Keep digits unless the left label is complete.
-   if(/\d/.test(tail)&&! /\d+[a-z]?(?:\/\d+[a-z]?)?(?:\s*\([^)]*\))?$/i.test(original.slice(0,offset).trim()))return tail;
-   if(/^\s*\d+[a-z]?(?:\/\d+[a-z]?)?\s*$/i.test(tail))return tail;
+   if(/\d/.test(tail)&&! /\d+[a-z]?(?:\/(?:\d+[a-z]?|[a-z]))?(?:\s*\([^)]*\))?$/i.test(original.slice(0,offset).trim()))return tail;
+   if(/^\s*\d+[a-z]?(?:\/(?:\d+[a-z]?|[a-z]))?\s*$/i.test(tail))return tail;
    return '';
   });
   const folded=raw.normalize('NFD').replace(/\p{M}/gu,'');
@@ -25,14 +25,29 @@
    .replace(/\s+[&|~©«»]+\s*$/g,''));
  }
  function parse(page){
-  const rows=[];let label='';
-  function flush(){
-   if(!label)return;const comma=label.indexOf(',');
-   let city=comma>=0?label.slice(0,comma).trim():label,street=comma>=0?label.slice(comma+1).trim():'';
+  const rows=[];let label='',numberBase='',alternatives=[];
+  function makeRow(value){
+   const comma=value.indexOf(',');
+   let city=comma>=0?value.slice(0,comma).trim():value,street=comma>=0?value.slice(comma+1).trim():'';
    const suffix=street.match(/\s*(\([^)]*\))\s*$/);const shop=suffix?suffix[1]:'';
    if(shop)street=street.slice(0,suffix.index).trim();
-   if(city)rows.push({name:'Z-BOX '+city+(street?', '+street:'')+(shop?' '+shop:''),address:street?city+', '+street:'',source:'packeta',page:page.number});
-   label='';
+   return city?{name:'Z-BOX '+city+(street?', '+street:'')+(shop?' '+shop:''),address:street?city+', '+street:'',source:'packeta',page:page.number}:null;
+  }
+  function flush(){
+   if(label){const row=makeRow(label);if(row){
+    const choices=[...new Set(alternatives)].map(makeRow).filter(x=>x&&x.address&&x.address!==row.address);
+    if(choices.length)row.packetaAlternatives=choices;
+    rows.push(row);
+   }}
+   label='';numberBase='';alternatives=[];
+  }
+  function numberContinuation(value){
+   // Only consider a second candidate for an address whose number was
+   // originally on a separate line. Never replace an inline house number.
+   if(numberBase){const candidate=numberBase+' '+value;if(candidate!==label)alternatives.push(candidate);return;}
+   if(/\d+[a-z]?(?:\/(?:\d+[a-z]?|[a-z]))?(?:\s*\([^)]*\))?$/i.test(label))return;
+   numberBase=label.replace(/\s+(?:g|q|o|go|qo|oo|[~|©]+\s+[a-z])$/i,'');
+   label=numberBase+' '+value;
   }
   const lines=C.lines(page);
   // A damaged Z-BOX logo may become "EO" or "Cig". In a confirmed
@@ -62,23 +77,27 @@
    // An isolated house number on the second line must not be discarded
    // just because a scanner icon was recognized alongside it.
    s=s.replace(/^[\s()[\]{}|]+(?=\d)/,'');
-   const numberLine=s.match(/^(\d+[a-z]?(?:\s*\/\s*\d+[a-z]?)?)(?:\s+([a-z])|\s+(?:[a-z]{2}|[^\p{L}\p{N}]+))?$/iu);
+   const numberLine=s.match(/^(\d+[a-z]?(?:\s*\/\s*(?:\d+[a-z]?|[a-z]))?)(?:\s+([a-z])|\s+(?:[a-z]{2}|[^\p{L}\p{N}]+))?$/iu);
    if(numberLine){
-    if(!/\d+[a-z]?(?:\/\d+[a-z]?)?(?:\s*\([^)]*\))?$/i.test(label)){
-     label=label.replace(/\s+(?:g|q|o|go|qo|oo|[~|©]+\s+[a-z])$/i,'')+' '+numberLine[1]+(numberLine[2]||'');
-    }
+    numberContinuation(numberLine[1]+(numberLine[2]||''));
     continue;
    }
-   if(/^\d+[a-z]?(?:\s*\/\s*\d+[a-z]?)?\s*\([^)]*\)\s*$/i.test(s)){
-    label=label.replace(/\s+(?:g|q|o|go|qo|oo|[~|©]+\s+[a-z])$/i,'')+' '+s;continue;
+   if(/^\d+[a-z]?(?:\s*\/\s*(?:\d+[a-z]?|[a-z]))?\s*\([^)]*\)\s*$/i.test(s)){
+    numberContinuation(s);continue;
    }
-   if(/^\([^)]*\)$/.test(s)){label+=' '+s;continue;}
+   if(/^\([^)]*\)$/.test(s)){label+=' '+s;alternatives=alternatives.map(a=>a+' '+s);continue;}
    // Do not append orphan rows/icons after a complete address, which
    // previously corrupted the valid "Prielohy 1 (METRO)" record.
-   if(/\d+[a-z]?(?:\/\d+[a-z]?)?(?:\s*\([^)]*\))?$/i.test(label))continue;
+   if(/\d+[a-z]?(?:\/(?:\d+[a-z]?|[a-z]))?(?:\s*\([^)]*\))?$/i.test(label))continue;
    if(!C.ui(s)&&C.letters(s)&&!/[|©]/.test(s))label+=' '+s;
   }
   flush();return rows;
  }
- root.OCR2Packeta={version:'0.2.1',parse,isScreen};
+ // Navigation label plus ratio-like scanner counters are a probe hint,
+ // not evidence of a recognized Z-BOX or a reason to run a generic parser.
+ function scannerHint(page){
+  const t=C.norm(page.text);
+  return /(?:^|\s)sken(?:\s|$)/.test(t)&&/\b\d+\s*\/\s*\d+\b/.test(t);
+ }
+ root.OCR2Packeta={scannerHint,version:'0.2.3',parse,isScreen};
 })(globalThis);
