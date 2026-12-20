@@ -13,7 +13,40 @@ const byAddress=boxes.filter(exactAddress);if(named.length===1&&byAddress.length
 if(!candidates.length){candidates=boxes.filter(b=>{const prefix='zbox '+city(b);if(name!==prefix&&!name.startsWith(prefix+' '))return false;const tail=name.slice(prefix.length).trim();return tail&&aliases(b).some(a=>a===prefix+' '+tail||a.endsWith(' '+tail))&&(!byAddress.length||byAddress.includes(b));});}
 if(!candidates.length)candidates=byAddress.filter(b=>{const prefix='zbox '+city(b);return name===prefix||name.startsWith(prefix+' ')||name==='zbox'||!name.startsWith('zbox ')});
 if(candidates.length!==1)return {status:candidates.length?'ambiguous':'notFound',reason:candidates.length?'Viac možných Z-BOXov.':'Z-BOX sa nepodarilo jednoznačne identifikovať.',candidates};const b=candidates[0];return {status:'matched',box:{id:String(b.id),name:b.name,labelName:b.labelName,city:b.city,street:b.street,zip:b.zip},gps:{lat:Number(b.latitude),lon:Number(b.longitude)},source:'Packeta Z-BOX register'};}
+
+// Strict OCR-only identity: two fields must agree, no distance/fuzzy fallback.
+const stripShop=s=>String(s||'').replace(/\s*\([^)]*\)\s*$/,'').trim();
+const addrOf=b=>String(b.city||'')+', '+String(b.street||'');
+const aliasesOf=b=>[key(b.name),key(b.labelName)].filter(Boolean);
+const addrOfName=n=>addressKey(stripShop(n).replace(/^\s*(?:packeta\s+)?z\s*[-–—]?\s*box\s*/i,''));
+function editOne(a,b){
+ if(a===b||Math.abs(a.length-b.length)>1)return false;
+ let i=0,j=0,d=0;
+ while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}}
+ return d+(i<a.length||j<b.length?1:0)===1;
+}
+function matchOCR(stop,data){
+ const name=key(stop.name),address=addressKey(stop.address);
+ if(!name.startsWith('zbox ')||!address)return {status:'notFound',reason:'Chýba úplný názov alebo adresa.'};
+ const boxes=data.boxes.filter(b=>b&&b.id!=null);
+ const named=boxes.filter(b=>aliasesOf(b).includes(name));
+ const byAddress=boxes.filter(b=>addressKey(addrOf(b))===address);
+ // Preserve parenthetical shop information; it can distinguish co-located boxes.
+ const hasShop=/\([^)]*\)/.test(stop.name);
+ const implied=addrOfName(stop.name);
+ let candidates=byAddress.filter(b=>named.includes(b)||(!hasShop&&implied===address));
+ if(hasShop)candidates=byAddress.filter(b=>named.includes(b));
+ if(named.length&&byAddress.length&&!named.some(b=>byAddress.includes(b)))return {status:'ambiguous',reason:'Názov a adresa označujú rozdielne boxy.',candidates:[...named,...byAddress]};
+ if(named.length&&!byAddress.length)return {status:'ambiguous',reason:'Názov existuje, ale adresa nesúhlasí.',candidates:named};
+ if(!hasShop&&byAddress.length>1&&implied===address)candidates=byAddress;
+ if(candidates.length!==1)return {status:candidates.length?'ambiguous':'notFound',reason:candidates.length?'Viac boxov na rovnakej adrese.':'Bez jednoznačnej zhody názvu a adresy.',candidates};
+ const b=candidates[0];
+ if(!valid(b))return {status:'unavailable',reason:'Box nemá použiteľné GPS.'};
+ const near=boxes.some(x=>String(x.id)!==String(b.id)&&(editOne(key(b.name),key(x.name))||editOne(address,addressKey(addrOf(x)))));
+ return {status:'matched',box:{id:String(b.id),name:b.name,labelName:b.labelName,city:b.city,street:b.street,zip:b.zip},gps:{lat:Number(b.latitude),lon:Number(b.longitude)},source:'Packeta Z-BOX register',near};
+}
+async function lookupOCR(stop){return matchOCR(stop,await loadRegistry(false))}
 async function lookup(stop,options={}){return match(stop,await loadRegistry(!!options.forceRefresh))}
 function navigationUrl(p){return p&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lon))?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.lat+','+p.lon)+'&travelmode=driving':null}
-root.PacketaZboxLookup={version:'1.0.2',loadRegistry,lookup,match,navigationUrl,clearCache(){registry=null;loaded=0;try{sessionStorage.removeItem(CACHE_KEY)}catch(e){}}};if(typeof module!=='undefined')module.exports=root.PacketaZboxLookup;
+root.PacketaZboxLookup={version:'1.1.0',loadRegistry,lookup,match,lookupOCR,matchOCR,navigationUrl,clearCache(){registry=null;loaded=0;try{sessionStorage.removeItem(CACHE_KEY)}catch(e){}}};if(typeof module!=='undefined')module.exports=root.PacketaZboxLookup;
 })(typeof window!=='undefined'?window:globalThis);
