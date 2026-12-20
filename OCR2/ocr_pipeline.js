@@ -20,6 +20,57 @@
   const missing=/^\[?\s*ch[ýy]ba\s+(?:n[áa]zov|adresa)\s*\]?$/iu;
   return /[\p{L}\p{N}]/u.test(name)&&/\p{L}/u.test(address)&&!missing.test(name)&&!missing.test(address);
  }
+
+ // AI can propose corrections, but the live Z-BOX register is the only
+ // authority for identity. Never change a number, choose by fuzzy rank, or
+ // overwrite a valid original with a different candidate.
+ async function reviewPacketa(row,loaded,lookup){
+  const base={...row,packetaVerified:false,packetaStrict:true};
+  const num=s=>(String(s||'').match(/\d+/g)||[]).join('|');
+  const variants=new Map();
+  const add=(name,address)=>{
+   if(!name||!address||num(address)!==num(row.address)||num(name)!==num(row.name))return;
+   const k=name+'\n'+address;if(!variants.has(k))variants.set(k,{name,address});
+  };
+  if(loaded.status==='active'){
+   const {ai,model}=loaded;
+   try{
+    const n=ai.cleanText(model,'N',row.name),a=ai.cleanText(model,'A',row.address);
+    const names=[row.name,n.text,n.suggestion].filter(Boolean);
+    const addresses=[row.address,a.text,a.suggestion,...ai.registryAddressCandidates(model,row.address)].filter(Boolean);
+    const shop=row.name.match(/\s*(\([^)]*\))\s*$/)?.[1]||'';
+    const nameAddress=name=>String(name).replace(/^Z-BOX\s+/i,'').replace(/\s*\([^)]*\)\s*$/,'').trim();
+    const coherent=nameAddress(row.name)===row.address.trim();
+    if(coherent){
+     for(const address of addresses)add('Z-BOX '+address+(shop?' '+shop:''),address);
+     for(const name of names)if(/^Z-BOX\s+/i.test(name)&&(!shop||name.endsWith(shop)))add(name,nameAddress(name));
+    }else{
+     for(const address of addresses)for(const name of names)
+      if(root.OCR2Common.key(nameAddress(name))===root.OCR2Common.key(address))add(name,address);
+    }
+   }catch(_){}
+  }
+  try{
+   const exact=await lookup(row);
+   let match=exact;
+   if(exact.status==='notFound'&&variants.size<=48){
+    const hits=new Map();
+    for(const v of variants.values()){
+     if(v.name===row.name&&v.address===row.address)continue;
+     const r=await lookup(v);
+     if(r.status==='ambiguous')return base;
+     if(r.status==='matched')hits.set(r.box.id,r);
+    }
+    if(hits.size===1){const candidate=[...hits.values()][0];if(!candidate.near)match=candidate;}
+   }
+   if(match.status!=='matched')return base;
+   const canonicalName=match.box.labelName||match.box.name;
+   const canonicalAddress=match.box.city+', '+match.box.street;
+   // Do not turn a bare shared address into an implied specific shop.
+   return {...base,name:canonicalName,address:canonicalAddress,packetaVerified:true,packetaNear:!!match.near,packetaBoxId:match.box.id,
+    packetaChanged:row.name!==canonicalName||row.address!==canonicalAddress};
+  }catch(_){return base;}
+ }
  async function process(recognition,ctx={}){
   if(!recognition||!Array.isArray(recognition.pages))throw Error('Chýba výstup OCR.');
   const rows=[],issues=[];
@@ -27,15 +78,17 @@
    if(page.error||!String(page.text||'').trim()){issues.push(page.number);continue;}
    const source=root.OCR2Detector.detect(page);
    const parser={toptrans:root.OCR2Toptrans,packeta:root.OCR2Packeta,generic:root.OCR2Generic}[source];
-   let found=parser.parse(page,ctx);if(!found.length&&source!=='generic')found=root.OCR2Generic.parse(page,ctx);if(!found.length)issues.push(page.number);rows.push(...found);
+   let found=parser.parse(page,ctx);if(!found.length&&source!=='generic'&&source!=='packeta')found=root.OCR2Generic.parse(page,ctx);if(!found.length)issues.push(page.number);rows.push(...found);
+   if(source==='packeta')for(const alt of page.packetaRetries||[])rows.push(...parser.parse(alt,ctx).map(r=>({...r,packetaRetry:true})));
   }
   // One import-local cache, no persistence. The strict callback distinguishes
   // notFound from unavailability, missing coordinates and ambiguous matches.
   const cache=new Map();
   const registryLookup=typeof ctx.registryLookup==='function'?address=>{if(!cache.has(address))cache.set(address,Promise.resolve().then(()=>ctx.registryLookup(address)));return cache.get(address);}:null;
   let diagnostics={status:'skipped',reviewed:0,changed:0,addressCorrected:0};let finalRows=rows;
+  let loaded={status:'unavailable'};
   if(rows.length){
-   const loaded=await loadModel();diagnostics.status=loaded.status;
+   loaded=await loadModel();diagnostics.status=loaded.status;
    if(loaded.status==='active'){
     diagnostics={...diagnostics,...loaded.stats};
     try{
@@ -55,11 +108,30 @@
     }catch(_){diagnostics={status:'unavailable',reviewed:0,changed:0,addressCorrected:0};finalRows=rows;}
    }
   }
+  const packeta={reviewed:0,verified:0,changed:0,near:0,unverified:0,ai:loaded.status};
+  if(finalRows.some(r=>r.source==='packeta')){
+   let registry=null;
+   try{registry=await root.PacketaZboxLookup.loadRegistry(false);}catch(_){}
+   const lookup=row=>registry?root.PacketaZboxLookup.matchOCR(row,registry):{status:'unavailable'};
+   const reviewed=[];
+   for(const row of finalRows){
+    if(row.source!=='packeta'){reviewed.push(row);continue;}
+    const r=await reviewPacketa(row,loaded,lookup);
+    if(row.packetaRetry&&!r.packetaVerified)continue;
+    packeta.reviewed++;
+    if(r.packetaVerified){packeta.verified++;if(r.packetaChanged)packeta.changed++;if(r.packetaNear)packeta.near++;}
+    else packeta.unverified++;
+    reviewed.push(r);
+   }
+   const seenBox=new Set();
+   finalRows=reviewed.filter(r=>{if(!r.packetaBoxId)return true;if(seenBox.has(r.packetaBoxId))return false;seenBox.add(r.packetaBoxId);return true;});
+  }
   const cleaned=await root.OCR2Cleaner.clean(finalRows,registryLookup?{...ctx,lookupAddress:registryLookup}:ctx);
   // Filter after page-overlap deduplication and AI correction, including
   // fallback OCR when the AI model is unavailable. No guessing missing fields.
+  for(const r of cleaned)if(r.source==='packeta')r.addressStatus=r.packetaVerified&&!r.packetaNear?'ok':'check';
   const complete=cleaned.filter(hasCompleteFields);
-  return {rows:complete,issues,ignoredIncomplete:cleaned.length-complete.length,ai:diagnostics};
+  return {rows:complete,issues,ignoredIncomplete:cleaned.length-complete.length,ai:diagnostics,packeta};
  }
- root.OCR2Pipeline={version:'0.1.3',process,hasCompleteFields};
+ root.OCR2Pipeline={version:'0.1.4',process,hasCompleteFields};
 })(globalThis);
