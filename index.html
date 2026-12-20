@@ -237,13 +237,13 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <script src="OCR2/sources/ocr_toptrans.js?v=0.1.1" defer></script>
 <script src="OCR2/sources/ocr_packeta.js?v=0.1.0" defer></script>
 <script src="OCR2/ocr_cleaner.js?v=0.1.2" defer></script>
-<script src="OCR2/ai.js?v=1.0.0" defer></script>
-<script src="OCR2/ocr_pipeline.js?v=0.1.1" defer></script>
+<script src="OCR2/ai.js?v=1.5.0" defer></script>
+<script src="OCR2/ocr_pipeline.js?v=0.1.2" defer></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.27</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.28</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -1107,6 +1107,7 @@ async function reviewAddressChanged(el){
  const row=el.closest('.list-row'),s=pendingImport[Number(el.dataset.i)];
  if(!row||!s?._ocr2)return;
  const nameInput=row.querySelector('[data-field="name"]'),addressInput=row.querySelector('[data-field="address"]');
+ if(s.address!==addressInput.value.trim()){delete s._ocrOriginalAddress;row.querySelector('[data-ai-correction]')?.remove();}
  s.name=nameInput.value.trim();s.address=addressInput.value.trim();
  s.addressStatus='check';s.addressCheck=true;
  const address=s.address,name=s.name;
@@ -1115,14 +1116,14 @@ async function reviewAddressChanged(el){
  await verifyReviewAddress(s);
  if(pendingImport.includes(s)&&row.isConnected&&s.address===address&&s.name===name&&nameInput.value.trim()===name&&addressInput.value.trim()===address&&warning){paintReviewWarning(s,warning);}
 }
-function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const time=reviewDeadlineParts(s);const row=document.createElement('div');row.className='list-row';row.innerHTML=`${s._ocr2?'<div data-address-warning '+(!reviewWarningMessage(s)?'hidden ':'')+'style="font-size:12px;color:#b45309;font-weight:700;margin-bottom:5px">'+esc(reviewWarningMessage(s))+'</div>':''}<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}" onchange="reviewAddressChanged(this)"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}" onchange="reviewAddressChanged(this)"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button type="button" class="tab" onclick="removeReview(${i})">Odstrániť</button></div><div class="review-deadline"><span>Doručiť do</span><select class="control" aria-label="Hodina doručenia, zastávka ${i+1}" data-field="_reviewHour" data-i="${i}">${reviewDeadlineOptions(24,time.hour,'HH')}</select><span aria-hidden="true">:</span><select class="control" aria-label="Minúta doručenia, zastávka ${i+1}" data-field="_reviewMinute" data-i="${i}">${reviewDeadlineOptions(60,time.minute,'MM')}</select></div>`;root.appendChild(row)})}
+function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const time=reviewDeadlineParts(s);const row=document.createElement('div');row.className='list-row';row.innerHTML=`${s._ocr2?'<div data-address-warning '+(!reviewWarningMessage(s)?'hidden ':'')+'style="font-size:12px;color:#b45309;font-weight:700;margin-bottom:5px">'+esc(reviewWarningMessage(s))+'</div>':''}${s._ocrOriginalAddress?'<div data-ai-correction style="font-size:12px;color:#166534;margin-bottom:5px">AI opravila adresu podľa registra · pôvodne: '+esc(s._ocrOriginalAddress)+'</div>':''}<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}" onchange="reviewAddressChanged(this)"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}" onchange="reviewAddressChanged(this)"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button type="button" class="tab" onclick="removeReview(${i})">Odstrániť</button></div><div class="review-deadline"><span>Doručiť do</span><select class="control" aria-label="Hodina doručenia, zastávka ${i+1}" data-field="_reviewHour" data-i="${i}">${reviewDeadlineOptions(24,time.hour,'HH')}</select><span aria-hidden="true">:</span><select class="control" aria-label="Minúta doručenia, zastávka ${i+1}" data-field="_reviewMinute" data-i="${i}">${reviewDeadlineOptions(60,time.minute,'MM')}</select></div>`;root.appendChild(row)})}
 function removeReview(i){if(importConfirmBusy)return;syncReviewRows();pendingImport.splice(i,1);document.querySelector('#reviewModal .modal-title').textContent='Kontrola importu — '+pendingImport.length+' zastávok';renderReview()}
 let importConfirmBusy=false;
 async function confirmImport(){if(importConfirmBusy)return;syncReviewRows();if(pendingImport.some(s=>s._ocr2&&(!s.name||!s.address))){showPlannerWarning('Doplň názov a adresu pri neúplných zastávkach alebo ich odstráň.');return}const valid=pendingImport.filter(s=>s.name&&s.address);if(!valid.length){alert('Nie je čo vložiť.');return}const incomplete=valid.find(s=>{const {hour,minute}=reviewDeadlineParts(s);return (hour||minute)&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(hour+':'+minute)});if(incomplete){const i=pendingImport.indexOf(incomplete);showPlannerWarning('Doplň hodinu aj minútu termínu pri zastávke '+(i+1)+': '+incomplete.name+'. Ak termín nechceš, nechaj obe polia prázdne.');return}importConfirmBusy=true;const confirmButton=document.getElementById('confirmImportBtn');confirmButton.disabled=true;const reviewControls=[...document.querySelectorAll('#reviewList input,#reviewList select,#reviewList button,#reviewModal .close')];reviewControls.forEach(el=>el.disabled=true);try{
  // A local exact lookup is cheap; repeat even for previously unresolved OCR rows
  // (the register may have finished loading during manual review).
  await mapWithConcurrency(valid.filter(s=>s._ocr2),3,verifyReviewAddress);
- const imported=valid.map(s=>{const {hour,minute}=reviewDeadlineParts(s);const {_reviewHour,_reviewMinute,_ocr2,...stop}=s;return {...stop,deadline:hour&&minute?hour+':'+minute:''}});
+ const imported=valid.map(s=>{const {hour,minute}=reviewDeadlineParts(s);const {_reviewHour,_reviewMinute,_ocr2,_ocrOriginalAddress,...stop}=s;return {...stop,deadline:hour&&minute?hour+':'+minute:''}});
  resetActiveRoute();state.stops=imported;persist();const packetStops=imported.filter(s=>isZbox(s));if(packetStops.length){try{let done=0;for(const stop of packetStops){try{await resolvePacketaStopPoint(stop)}catch(e){stop.geoStatus='missing';stop.packetaGpsStatus={status:'error',reason:String(e.message||e)}}done++;} }catch(e){console.warn('Packeta GPS import:',e)}}persist();render();closeModal('reviewModal');const matched=packetStops.filter(s=>s.packetaGps).length;const unresolved=packetStops.length-matched;toast('Vložených '+imported.length+' zastávok'+(packetStops.length?' • Packeta GPS: '+matched+'/'+packetStops.length+(unresolved?' • '+unresolved+' na kontrolu':''):''));pendingImport=[];clearImportData()}finally{importConfirmBusy=false;confirmButton.disabled=false;reviewControls.forEach(el=>el.disabled=false);}}
 // Store selected photos as data URLs immediately. Android gallery/camera
 // providers may expose a File object whose bytes become unavailable after
@@ -1240,14 +1241,14 @@ async function runOCR(){
   const pages=await Promise.all(files.map(async(f,i)=>({id:String(i),name:f.name||'Foto '+(i+1),blob:f instanceof Blob?f:await fetch(f.dataUrl).then(r=>r.blob()),rotation:0,crop:null})));
   const result=await window.OCR2Engine.recognize(pages,{languages:['slk','eng'],mode:'contrast',psm:3,scale:1},{onProgress:m=>setOCRPercent(Math.min(90,Math.round(m.progress*90)))});
   const localities=new Set((addressRegistry?.localities||[]).map(x=>normalizeRegistryText(x.name)));
-  const processed=await window.OCR2Pipeline.process(result,{isLocality:s=>localities.has(normalizeRegistryText(s)),lookupAddress:lookupNationalAddress,onProgress:p=>setOCRPercent(90+Math.min(9,Math.round(p*9)))});
-  ocr2Rows=processed.rows.map(r=>({id:uid(),name:r.name,address:r.address,addressStatus:r.addressStatus,addressCheck:r.addressStatus!=='ok',packages:'',hasCod:null,type:'dorucenie',done:false,retry:false,source:r.source,_ocr2:true}));
+  const processed=await window.OCR2Pipeline.process(result,{isLocality:s=>localities.has(normalizeRegistryText(s)),lookupAddress:lookupNationalAddress,registryLookup:address=>lookupNationalAddress(address,true),onProgress:p=>setOCRPercent(90+Math.min(9,Math.round(p*9)))});
+  ocr2Rows=processed.rows.map(r=>({id:uid(),name:r.name,address:r.address,addressStatus:r.addressStatus,addressCheck:r.addressStatus!=='ok',packages:'',hasCod:null,type:'dorucenie',done:false,retry:false,source:r.source,_ocr2:true,...(r.addressCorrection?{_ocrOriginalAddress:r.originalAddress}:{} )}));
   document.getElementById('ocrText').value=ocr2Rows.map(r=>r.name+' @ '+r.address).join('\n');
   setOCRPercent(100);
   const attention=processed.issues.length?' Pozor: strany '+processed.issues.join(', ')+' bez výsledku. Skontroluj fotografie.':'';
   const incompleteCount=ocr2Rows.filter(r=>!r.name||!r.address).length;
   const incompleteInfo=incompleteCount?' Neúplné záznamy: '+incompleteCount+'. Doplň alebo odstráň pri kontrole.':'';
-  const aiInfo=processed.ai?.status==='active'?' AI: '+processed.ai.batches+' dávok.':processed.ai?.status==='unavailable'?' AI nedostupná – použité základné OCR2.':'';
+  const aiInfo=processed.ai?.status==='active'?' AI: '+processed.ai.batches+' dávok. Opravené adresy podľa registra: '+(processed.ai.addressCorrected||0)+'.':processed.ai?.status==='unavailable'?' AI nedostupná – použité základné OCR2.':'';
   status.textContent=ocr2Rows.length?ocr2Rows.length+' zastávok. Skontroluj všetky údaje pred importom.'+attention+incompleteInfo+aiInfo:'Nenašli sa zastávky. Skús ostrejšie fotografie alebo textový import.'+attention;
  }catch(e){document.getElementById('ocrProgress').hidden=true;status.textContent='OCR chyba: '+String(e?.message||e);ocr2Rows=[];document.getElementById('ocrText').value='';}
  finally{ocrRunning=false;runButton.disabled=false;updateImportChecks();}
@@ -1308,8 +1309,8 @@ async function initializeNationalRegistry(force=false){
  finally{if(btn)btn.disabled=false;}})();
  try{return await nationalRegistryTask;}finally{nationalRegistryTask=null;}
 }
-async function lookupNationalAddress(address){
- if(!nationalRegistryReady)return null;
+async function lookupNationalAddress(address,strict=false){
+ if(!nationalRegistryReady)return strict?{registryUnavailable:true}:null;
  const text=String(address||'').trim();const parts=text.split(',').map(x=>x.trim()).filter(Boolean);
  const api=window.RoutePilotAddressRegistry;
  const candidates=[];
@@ -1317,10 +1318,12 @@ async function lookupNationalAddress(address){
  if(parts.length>1){add(parts[0],parts.slice(1).join(' '));add(parts.at(-1),parts.slice(0,-1).join(' '));}
  else {const words=text.split(/\s+/);for(let i=1;i<words.length;i++)add(words.slice(0,i).join(' '),words.slice(i).join(' '));}
  const results=await Promise.all(candidates.map(q=>api.lookup(q)));
+ if(strict&&results.some(r=>!r||!['exact','ambiguous','notFound'].includes(r.status)||!Array.isArray(r.matches)))return {registryUnavailable:true};
  const matches=[...new Map(results.flatMap(r=>r.matches||[]).map(x=>[JSON.stringify(x),x])).values()];
  if(matches.length>1)return {registryAmbiguous:true};
- if(matches.length!==1||!matches[0].point)return null;
- const x=matches[0];return {...x.point,approx:false,source:'Register adries SR',quality:'presný adresný bod',formattedAddress:[x.municipality,x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(', ')};
+ if(!matches.length)return strict?{registryNotFound:true}:null;
+ if(!matches[0].point)return strict?{registryNoGPS:true}:null;
+ const x=matches[0];return {...x.point,...(strict?{registryKey:JSON.stringify(x)}:{}),approx:false,source:'Register adries SR',quality:'presný adresný bod',formattedAddress:strict?[x.municipality,[x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(' ')].filter(Boolean).join(', '):[x.municipality,x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(', ')};
 }
 function classifyAddress(address){
  if(!addressRegistry)return null;
