@@ -53,7 +53,19 @@
   try{
    const exact=await lookup(row);
    let match=exact;
-   if(exact.status==='notFound'&&variants.size<=48){
+   if(exact.status==='notFound'){
+    const shop=/\s*\(([^)]*)\)\s*$/.exec(row.name);
+    if(shop){
+     const bare=await lookup({name:'Z-BOX '+row.address,address:row.address});
+     const official=/\(([^)]*)\)\s*$/.exec(bare.box?.labelName||bare.box?.name||'');
+     if(bare.status==='matched'&&!bare.near&&official){
+      const a=root.OCR2Common.key(shop[1]),b=root.OCR2Common.key(official[1]);
+      // Same length and exactly one letter wrong: not a missing or changed number.
+      if(a.length>=4&&a.length===b.length&&num(a)===num(b)&&[...a].filter((c,i)=>c!==b[i]).length===1)match=bare;
+     }
+    }
+   }
+   if(match.status==='notFound'&&variants.size<=48){
     const hits=new Map();
     for(const v of variants.values()){
      if(v.name===row.name&&v.address===row.address)continue;
@@ -108,7 +120,7 @@
     }catch(_){diagnostics={status:'unavailable',reviewed:0,changed:0,addressCorrected:0};finalRows=rows;}
    }
   }
-  const packeta={reviewed:0,verified:0,changed:0,near:0,unverified:0,ai:loaded.status};
+  const packeta={reviewed:0,verified:0,changed:0,near:0,unverified:0,ai:loaded.status,unique:0,duplicates:0,unresolved:[],recoveredPages:[]};
   if(finalRows.some(r=>r.source==='packeta')){
    let registry=null;
    try{registry=await root.PacketaZboxLookup.loadRegistry(false);}catch(_){}
@@ -117,13 +129,19 @@
    for(const row of finalRows){
     if(row.source!=='packeta'){reviewed.push(row);continue;}
     const r=await reviewPacketa(row,loaded,lookup);
-    if(row.packetaRetry&&!r.packetaVerified)continue;
+    if(!r.packetaVerified){
+     if(r.address)packeta.unresolved.push({page:r.page,name:r.name,address:r.address});
+     if(row.packetaRetry||! /\d/.test(r.address||''))continue;
+    }
     packeta.reviewed++;
     if(r.packetaVerified){packeta.verified++;if(r.packetaChanged)packeta.changed++;if(r.packetaNear)packeta.near++;}
     else packeta.unverified++;
     reviewed.push(r);
    }
    const seenBox=new Set();
+   const recovered=new Set(reviewed.filter(r=>r.packetaVerified&&r.packetaRetry&&issues.includes(r.page)).map(r=>r.page));
+   packeta.recoveredPages=[...recovered];
+   for(let i=issues.length-1;i>=0;i--)if(recovered.has(issues[i]))issues.splice(i,1);
    finalRows=reviewed.filter(r=>{if(!r.packetaBoxId)return true;if(seenBox.has(r.packetaBoxId))return false;seenBox.add(r.packetaBoxId);return true;});
   }
   const cleaned=await root.OCR2Cleaner.clean(finalRows,registryLookup?{...ctx,lookupAddress:registryLookup}:ctx);
@@ -131,7 +149,11 @@
   // fallback OCR when the AI model is unavailable. No guessing missing fields.
   for(const r of cleaned)if(r.source==='packeta')r.addressStatus=r.packetaVerified&&!r.packetaNear?'ok':'check';
   const complete=cleaned.filter(hasCompleteFields);
+  const boxes=complete.filter(r=>r.source==='packeta'&&r.packetaVerified);
+  packeta.unique=boxes.length;packeta.duplicates=Math.max(0,packeta.verified-boxes.length);
+  packeta.uniqueChanged=boxes.filter(r=>r.packetaChanged).length;packeta.uniqueNear=boxes.filter(r=>r.packetaNear).length;
+  packeta.unresolved=packeta.unresolved.filter((r,i,all)=>all.findIndex(x=>x.page===r.page&&x.name===r.name&&x.address===r.address)===i);
   return {rows:complete,issues,ignoredIncomplete:cleaned.length-complete.length,ai:diagnostics,packeta};
  }
- root.OCR2Pipeline={version:'0.1.4',process,hasCompleteFields};
+ root.OCR2Pipeline={version:'0.1.5',process,hasCompleteFields};
 })(globalThis);
