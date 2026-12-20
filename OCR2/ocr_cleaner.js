@@ -22,8 +22,23 @@
   const seen=new Set(),out=[];
   for(const r of normalized){
    const n=C.key(r.name),a=C.key(r.address);
-   // Partial end-of-page repeats only, never merge different complete addresses.
-   if(!a&&normalized.some(x=>x.source===r.source&&x.address&&Math.abs(x.page-r.page)<=1&&(C.key(x.name)===n||(n.length>=10&&x.page!==r.page&&editOne(C.key(x.name),n)))))continue;
+   // The photos can be supplied out of order. An exact normalized TOPTRANS
+   // name with a unique complete address on a different photo explains a
+   // clipped name-only entry. Do not discard it if several addresses exist.
+   if(!a&&n&&r.source==='toptrans'){
+    const full=normalized.filter(x=>x.source===r.source&&C.key(x.name)===n&&C.key(x.address));
+    const addresses=new Set(full.map(x=>C.key(x.address)));
+    if(addresses.size===1&&full.some(x=>x.page!==r.page))continue;
+   }
+   // Keep the existing narrowly scoped adjacent-page correction for other
+   // sources and for a one-character OCR difference on adjacent photos.
+   // Never apply approximate matching to a TOPTRANS exact-name ambiguity.
+   if(!a&&n&&r.source!=='toptrans'&&normalized.some(x=>x.source===r.source&&x.address&&Math.abs(x.page-r.page)<=1&&(C.key(x.name)===n||(n.length>=10&&x.page!==r.page&&editOne(C.key(x.name),n)))))continue;
+   if(!a&&n.length>=10&&r.source==='toptrans'&&!normalized.some(x=>x.source===r.source&&C.key(x.name)===n&&C.key(x.address))){
+    const near=normalized.filter(x=>x.source===r.source&&C.key(x.address)&&Math.abs(x.page-r.page)===1&&editOne(C.key(x.name),n));
+    const identities=new Set(near.map(x=>C.key(x.name)+'|'+C.key(x.address)));
+    if(identities.size===1)continue;
+   }
    const k=r.source+'|'+n+'|'+a;if(seen.has(k))continue;seen.add(k);
    r.addressStatus='check';
    if(r.address&&r.source!=='packeta')Object.assign(r,await verifyAddress(r.address,ctx));
@@ -31,5 +46,5 @@
   }
   return out;
  }
- root.OCR2Cleaner={version:'0.1.1',clean,verifyAddress};
+ root.OCR2Cleaner={version:'0.1.2',clean,verifyAddress};
 })(globalThis);
