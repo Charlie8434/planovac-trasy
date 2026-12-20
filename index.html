@@ -235,15 +235,15 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <script src="OCR2/ocr_detector.js?v=0.1.1" defer></script>
 <script src="OCR2/sources/ocr_generic.js?v=0.1.0" defer></script>
 <script src="OCR2/sources/ocr_toptrans.js?v=0.2.0" defer></script>
-<script src="OCR2/sources/ocr_packeta.js?v=0.2.0" defer></script>
+<script src="OCR2/sources/ocr_packeta.js?v=0.2.1" defer></script>
 <script src="OCR2/ocr_cleaner.js?v=0.1.2" defer></script>
 <script src="OCR2/ai.js?v=1.5.0" defer></script>
-<script src="OCR2/ocr_pipeline.js?v=0.1.4" defer></script>
+<script src="OCR2/ocr_pipeline.js?v=0.1.5" defer></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.32</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.33</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -1259,7 +1259,14 @@ async function runOCR(){
     const retries=weakPacketa.flatMap(p=>[{...pages[Number(p.id)],id:p.id+'-a',crop:{x:.10,y:.20,w:.65,h:.63}},{...pages[Number(p.id)],id:p.id+'-b',crop:{x:.10,y:.12,w:.65,h:.75}}]);
     const second=await window.OCR2Engine.recognize(retries,{languages:['slk','eng'],mode:'contrast',psm:6,scale:1.5});
     for(const p of weakPacketa){p.packetaRetries=second.pages.filter(x=>x.id===p.id+'-a'||x.id===p.id+'-b').map(x=>({...x,number:p.number}));}
-    result.text+='\n\n### PACKETA — OPAKOVANÉ OCR ###\n'+second.text;
+    result.text+='\n\n### PACKETA — OPAKOVANÉ OCR ###\n'+weakPacketa.map(p=>p.packetaRetries.map((r,i)=>'### FOTO '+p.number+' – POKUS '+(i+1)+' ###\n'+r.text).join('\n\n')).join('\n\n');
+    // Extra retry with a different crop that includes the full number line.
+    const extra=weakPacketa.flatMap(p=>[{...pages[Number(p.id)],id:p.id+'-c',crop:{x:.13,y:.21,w:.63,h:.61}},{...pages[Number(p.id)],id:p.id+'-d',crop:{x:.09,y:.16,w:.69,h:.69}}]);
+    const third=await window.OCR2Engine.recognize(extra,{languages:['slk','eng'],mode:'contrast',psm:6,scale:2});
+    for(const p of weakPacketa){
+     const add=third.pages.filter(x=>x.id===p.id+'-c'||x.id===p.id+'-d').map(x=>({...x,number:p.number}));
+     p.packetaRetries.push(...add);result.text+='\n\n'+add.map((r,i)=>'### FOTO '+p.number+' – POKUS '+(i+3)+' ###\n'+r.text).join('\n\n');
+    }
    }catch(_){/* Keep original result when retry fails. */}
   }
   document.getElementById('rawOcrText').value=result.text||'';document.getElementById('rawOcrDetails').hidden=!result.text;
@@ -1273,7 +1280,10 @@ async function runOCR(){
   const attention=processed.issues.length?' Pozor: strany '+processed.issues.join(', ')+' bez výsledku. Skontroluj fotografie.':'';
   const incompleteInfo=ocr2IgnoredIncomplete?' Vynechané neúplné záznamy: '+ocr2IgnoredIncomplete+'. Porovnaj počet zastávok so zdrojom.':'';
   const aiInfo=processed.ai?.status==='active'?' AI: '+processed.ai.batches+' dávok. Opravené adresy podľa registra: '+(processed.ai.addressCorrected||0)+'.':processed.ai?.status==='unavailable'?' AI nedostupná – použité základné OCR2.':'';
-  const packetaInfo=processed.packeta?.reviewed?' Packeta — AI: '+(processed.packeta.ai==='active'?'aktívna':'nedostupná')+', zhoda s databázou: '+processed.packeta.verified+'/'+processed.packeta.reviewed+', opravené/normalizované: '+processed.packeta.changed+', podobné názvy: '+processed.packeta.near+'.':'';
+  const packet=processed.packeta;
+  const packetaInfo=packet?.reviewed||packet?.unresolved?.length?' Packeta — AI: '+(packet.ai==='active'?'aktívna':'nedostupná')+', jedinečné overené boxy: '+packet.unique+', zlúčené opakované zhody: '+packet.duplicates+', opravené/normalizované: '+packet.uniqueChanged+', podobné názvy: '+packet.uniqueNear+(packet.recoveredPages.length?', obnovený výsledok z fotky '+packet.recoveredPages.join(', '):'')+'.':'';
+  if(packet?.unresolved?.length)document.getElementById('rawOcrText').value+='\n\n### PACKETA — NEOVERENÉ OCR POKUSY (nie počet zastávok) ###\n'+packet.unresolved.map(r=>'Foto '+r.page+': '+r.name+' @ '+r.address).join('\n');
+
   const visualPages=result.pages.filter(p=>p.toptransMode==='visual').length,textPages=result.pages.filter(p=>p.toptransMode==='text').length;
   const structureInfo=visualPages+textPages?' TOPTRANS — obraz: '+visualPages+', textová záloha: '+textPages+'.':'';
   status.textContent=ocr2Rows.length?ocr2Rows.length+' zastávok. Skontroluj všetky údaje pred importom.'+attention+incompleteInfo+aiInfo+packetaInfo+structureInfo:'Nenašli sa kompletné zastávky. Skús ostrejšie fotografie alebo textový import.'+attention+incompleteInfo+structureInfo;
