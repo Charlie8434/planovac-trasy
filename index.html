@@ -228,22 +228,19 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 #reviewList .review-deadline select{width:64px;min-width:64px;flex:0 0 64px;min-height:40px;padding:7px 4px;font-size:16px;text-align:center}
 </style>
  <script src="OCR/address_registry.js?v=1.0.1" defer></script>
-<script src="OCR/sources/packeta_zbox_lookup.js?v=1.0.2" defer></script>
-<script src="OCR2/ocr_library.js?v=0.1.0" defer></script>
-<script src="OCR2/ocr_engine.js?v=0.1.0" defer></script>
-<script src="OCR2/ocr_common.js?v=0.1.0" defer></script>
-<script src="OCR2/ocr_detector.js?v=0.1.0" defer></script>
-<script src="OCR2/sources/ocr_generic.js?v=0.1.0" defer></script>
-<script src="OCR2/sources/ocr_toptrans.js?v=0.1.1" defer></script>
-<script src="OCR2/sources/ocr_packeta.js?v=0.1.0" defer></script>
-<script src="OCR2/ocr_cleaner.js?v=0.1.2" defer></script>
-<script src="OCR2/ai.js?v=1.5.0" defer></script>
-<script src="OCR2/ocr_pipeline.js?v=0.1.2" defer></script>
+<script src="OCR/ocr_engine.js" defer></script>
+<script src="OCR/ocr_parser.js" defer></script>
+<script src="OCR/sources/ocr_toptrans.js" defer></script>
+<script src="OCR/sources/ocr_packeta.js" defer></script>
+<script src="OCR/sources/ocr_generic.js" defer></script>
+<script src="OCR/sources/packeta_zbox_lookup.js?v=1.0.1" defer></script>
+<script src="OCR/ocr_pipeline.js" defer></script>
+<script src="OCR/AI/ai.js" defer></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.28</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.23</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -346,10 +343,12 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
   </div>
   <div class="field"><label class="label">Nahraté fotografie</label><div id="photoFilesLabel" class="photo-file-list">Zatiaľ nie sú nahraté žiadne fotografie.</div></div>
   
+  <div class="field"><label class="label" for="ocrMode">Spôsob rozpoznávania</label><select class="control" id="ocrMode" onchange="changeOCRMode()"><option value="auto">Automaticky (TOPTRANS / Packeta)</option><option value="ai">RoutePilot AI (BETA)</option></select></div>
+  <div id="aiModelPanel" class="field hidden"><div id="aiModelStatus" class="note"></div><input type="file" id="aiModelInput" accept=".json,application/json" hidden onchange="importAIModel(this)"><div class="choice"><button type="button" onclick="document.getElementById('aiModelInput').click()">Import modelu</button><button type="button" onclick="removeAIModel()">Odstrániť model</button></div></div>
   <button type="button" id="runOcrButton" class="submit" onclick="runOCR()">🔎 Načítať zastávky</button>
   <div id="ocrProgress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="ocrFill"></div><span id="ocrPercent">0 %</span></div><div id="ocrStatus" class="note"></div>
   <div class="field"><textarea class="control" id="ocrText" readonly aria-label="Rozpoznaný text" placeholder="Tu sa zobrazí rozpoznaný text..."></textarea></div>
-  <button type="button" id="photoImportCheck" class="submit import-check" disabled onclick="useOCR2Result()">Skontrolovať import</button>
+  <button type="button" id="photoImportCheck" class="submit import-check" disabled onclick="useToptransOCR()">Skontrolovať import</button>
  </section>
 </div></div>
 
@@ -1063,10 +1062,10 @@ async function deleteStop(){
  if(!confirmed||editingId!==id)return;
  state.stops=state.stops.filter(s=>s.id!==id);persist();render();closeModal('stopModal');toast('Zastávka zmazaná');editingId=null;
 }
-function openImport(){if(ocrRunning)return;ocr2Rows=[];document.getElementById('ocrProgress').hidden=true;document.getElementById('importText').value='';document.getElementById('ocrText').value='';['photoInput','galleryInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});selectedPhotoFiles=[];renderPhotoFilesLabel();document.getElementById('ocrStatus').textContent='';showImportTab('text');updateImportChecks();openModal('importModal')}
+function openImport(){document.getElementById('ocrProgress').hidden=true;document.getElementById('importText').value='';document.getElementById('ocrText').value='';['photoInput','galleryInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});selectedPhotoFiles=[];renderPhotoFilesLabel();document.getElementById('ocrStatus').textContent='';showImportTab('text');updateImportChecks();openModal('importModal')}
 function showImportTab(t){document.getElementById('importTextPane').classList.toggle('hidden',t!=='text');document.getElementById('importPhotoPane').classList.toggle('hidden',t!=='photo');document.getElementById('tabText').classList.toggle('active',t==='text');document.getElementById('tabPhoto').classList.toggle('active',t==='photo')}
 function updateImportChecks(){document.getElementById('textImportCheck').disabled=!document.getElementById('importText').value.trim();document.getElementById('photoImportCheck').disabled=ocrRunning||!document.getElementById('ocrText').value.trim();}
-function invalidateOCRResult(){ocr2Rows=[];document.getElementById('ocrText').value='';document.getElementById('ocrProgress').hidden=true;updateImportChecks();}
+function invalidateOCRResult(){document.getElementById('ocrText').value='';document.getElementById('ocrProgress').hidden=true;updateImportChecks();}
 function parseImport(raw){const rows=[];raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach((line,ix)=>{
  let s=line.replace(/^\s*(?:\d+[\.)\-:]|[-•])\s*/,'').trim();if(!s)return;
  const isPickup=/\bzvoz\b/i.test(s)||/^\s*(?:pickup|zvoz)\s*[:\-]/i.test(s);s=s.replace(/^\s*(?:zvoz|pickup)\s*[:\-]?\s*/i,'');
@@ -1084,52 +1083,29 @@ function reviewRows(rows){if(!rows.length){alert('Nepodarilo sa rozpoznať zast�
 function reviewDeadlineOptions(limit,selected,placeholder){let html='<option value="">'+placeholder+'</option>';for(let i=0;i<limit;i++){const value=String(i).padStart(2,'0');html+='<option value="'+value+'"'+(value===selected?' selected':'')+'>'+value+'</option>'}return html}
 function reviewDeadlineParts(s){const parts=String(s.deadline||'').split(':');return {hour:s._reviewHour??(parts.length===2?parts[0]:''),minute:s._reviewMinute??(parts.length===2?parts[1]:'')}}
 function syncReviewRows(){document.querySelectorAll('#reviewList [data-field]').forEach(el=>{const s=pendingImport[Number(el.dataset.i)],field=el.dataset.field;if(!s||!['name','address','type','_reviewHour','_reviewMinute'].includes(field))return;s[field]=el.value.trim()})}
-// Update the OCR warning after an address/name edit without replacing input elements.
-const reviewAddressVersions=new WeakMap();
-async function verifyReviewAddress(s){
- if(!s._ocr2)return;
- const address=s.address,name=s.name,version=(reviewAddressVersions.get(s)||0)+1;
- reviewAddressVersions.set(s,version);
- let status='check';
- try{if(!isZbox(s))status=(await window.OCR2Cleaner?.verifyAddress?.(address,{lookupAddress:lookupNationalAddress}))?.addressStatus||'check';}catch(_){}
- // A later edit must never inherit the result of an earlier asynchronous lookup.
- if(reviewAddressVersions.get(s)===version&&s.address===address&&s.name===name){s.addressStatus=status;s.addressCheck=status!=='ok';}
-}
-function reviewWarningMessage(s){
- if(!s.name&&!s.address)return '⚠ Chýba názov aj adresa';
- if(!s.name)return '⚠ Chýba názov';
- if(!s.address)return '⚠ Chýba adresa';
- return s.addressStatus==='ok'?'':'⚠ Skontroluj adresu';
-}
-function paintReviewWarning(s,warning){if(!warning)return;const message=reviewWarningMessage(s);warning.textContent=message;warning.hidden=!message;}
-async function reviewAddressChanged(el){
- if(importConfirmBusy)return;
- const row=el.closest('.list-row'),s=pendingImport[Number(el.dataset.i)];
- if(!row||!s?._ocr2)return;
- const nameInput=row.querySelector('[data-field="name"]'),addressInput=row.querySelector('[data-field="address"]');
- if(s.address!==addressInput.value.trim()){delete s._ocrOriginalAddress;row.querySelector('[data-ai-correction]')?.remove();}
- s.name=nameInput.value.trim();s.address=addressInput.value.trim();
- s.addressStatus='check';s.addressCheck=true;
- const address=s.address,name=s.name;
- const warning=row.querySelector('[data-address-warning]');
- paintReviewWarning(s,warning);
- await verifyReviewAddress(s);
- if(pendingImport.includes(s)&&row.isConnected&&s.address===address&&s.name===name&&nameInput.value.trim()===name&&addressInput.value.trim()===address&&warning){paintReviewWarning(s,warning);}
-}
-function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const time=reviewDeadlineParts(s);const row=document.createElement('div');row.className='list-row';row.innerHTML=`${s._ocr2?'<div data-address-warning '+(!reviewWarningMessage(s)?'hidden ':'')+'style="font-size:12px;color:#b45309;font-weight:700;margin-bottom:5px">'+esc(reviewWarningMessage(s))+'</div>':''}${s._ocrOriginalAddress?'<div data-ai-correction style="font-size:12px;color:#166534;margin-bottom:5px">AI opravila adresu podľa registra · pôvodne: '+esc(s._ocrOriginalAddress)+'</div>':''}<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}" onchange="reviewAddressChanged(this)"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}" onchange="reviewAddressChanged(this)"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button type="button" class="tab" onclick="removeReview(${i})">Odstrániť</button></div><div class="review-deadline"><span>Doručiť do</span><select class="control" aria-label="Hodina doručenia, zastávka ${i+1}" data-field="_reviewHour" data-i="${i}">${reviewDeadlineOptions(24,time.hour,'HH')}</select><span aria-hidden="true">:</span><select class="control" aria-label="Minúta doručenia, zastávka ${i+1}" data-field="_reviewMinute" data-i="${i}">${reviewDeadlineOptions(60,time.minute,'MM')}</select></div>`;root.appendChild(row)})}
+function renderReview(){const root=document.getElementById('reviewList');root.innerHTML='';pendingImport.forEach((s,i)=>{const time=reviewDeadlineParts(s);const row=document.createElement('div');row.className='list-row';row.innerHTML=`<div class="grid2"><input class="control" aria-label="Názov" value="${esc(s.name)}" data-field="name" data-i="${i}"><input class="control" aria-label="Adresa" value="${esc(s.address)}" data-field="address" data-i="${i}"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px"><label style="font-size:12px;display:flex;align-items:center;gap:6px">Typ zastávky <select class="control" style="padding:5px 7px;width:auto" data-field="type" data-i="${i}"><option value="dorucenie" ${s.type==='dorucenie'?'selected':''}>Doručenie</option><option value="zvoz" ${s.type==='zvoz'?'selected':''}>Zvoz</option></select></label><button type="button" class="tab" onclick="removeReview(${i})">Odstrániť</button></div><div class="review-deadline"><span>Doručiť do</span><select class="control" aria-label="Hodina doručenia, zastávka ${i+1}" data-field="_reviewHour" data-i="${i}">${reviewDeadlineOptions(24,time.hour,'HH')}</select><span aria-hidden="true">:</span><select class="control" aria-label="Minúta doručenia, zastávka ${i+1}" data-field="_reviewMinute" data-i="${i}">${reviewDeadlineOptions(60,time.minute,'MM')}</select></div>`;root.appendChild(row)})}
 function removeReview(i){if(importConfirmBusy)return;syncReviewRows();pendingImport.splice(i,1);document.querySelector('#reviewModal .modal-title').textContent='Kontrola importu — '+pendingImport.length+' zastávok';renderReview()}
 let importConfirmBusy=false;
-async function confirmImport(){if(importConfirmBusy)return;syncReviewRows();if(pendingImport.some(s=>s._ocr2&&(!s.name||!s.address))){showPlannerWarning('Doplň názov a adresu pri neúplných zastávkach alebo ich odstráň.');return}const valid=pendingImport.filter(s=>s.name&&s.address);if(!valid.length){alert('Nie je čo vložiť.');return}const incomplete=valid.find(s=>{const {hour,minute}=reviewDeadlineParts(s);return (hour||minute)&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(hour+':'+minute)});if(incomplete){const i=pendingImport.indexOf(incomplete);showPlannerWarning('Doplň hodinu aj minútu termínu pri zastávke '+(i+1)+': '+incomplete.name+'. Ak termín nechceš, nechaj obe polia prázdne.');return}importConfirmBusy=true;const confirmButton=document.getElementById('confirmImportBtn');confirmButton.disabled=true;const reviewControls=[...document.querySelectorAll('#reviewList input,#reviewList select,#reviewList button,#reviewModal .close')];reviewControls.forEach(el=>el.disabled=true);try{
- // A local exact lookup is cheap; repeat even for previously unresolved OCR rows
- // (the register may have finished loading during manual review).
- await mapWithConcurrency(valid.filter(s=>s._ocr2),3,verifyReviewAddress);
- const imported=valid.map(s=>{const {hour,minute}=reviewDeadlineParts(s);const {_reviewHour,_reviewMinute,_ocr2,_ocrOriginalAddress,...stop}=s;return {...stop,deadline:hour&&minute?hour+':'+minute:''}});
- resetActiveRoute();state.stops=imported;persist();const packetStops=imported.filter(s=>isZbox(s));if(packetStops.length){try{let done=0;for(const stop of packetStops){try{await resolvePacketaStopPoint(stop)}catch(e){stop.geoStatus='missing';stop.packetaGpsStatus={status:'error',reason:String(e.message||e)}}done++;} }catch(e){console.warn('Packeta GPS import:',e)}}persist();render();closeModal('reviewModal');const matched=packetStops.filter(s=>s.packetaGps).length;const unresolved=packetStops.length-matched;toast('Vložených '+imported.length+' zastávok'+(packetStops.length?' • Packeta GPS: '+matched+'/'+packetStops.length+(unresolved?' • '+unresolved+' na kontrolu':''):''));pendingImport=[];clearImportData()}finally{importConfirmBusy=false;confirmButton.disabled=false;reviewControls.forEach(el=>el.disabled=false);}}
+async function confirmImport(){if(importConfirmBusy)return;syncReviewRows();const valid=pendingImport.filter(s=>s.name&&s.address);if(!valid.length){alert('Nie je čo vložiť.');return}const incomplete=valid.find(s=>{const {hour,minute}=reviewDeadlineParts(s);return (hour||minute)&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(hour+':'+minute)});if(incomplete){const i=pendingImport.indexOf(incomplete);showPlannerWarning('Doplň hodinu aj minútu termínu pri zastávke '+(i+1)+': '+incomplete.name+'. Ak termín nechceš, nechaj obe polia prázdne.');return}const imported=valid.map(s=>{const {hour,minute}=reviewDeadlineParts(s);const {_reviewHour,_reviewMinute,...stop}=s;return {...stop,deadline:hour&&minute?hour+':'+minute:''}});importConfirmBusy=true;document.getElementById('confirmImportBtn').disabled=true;try{resetActiveRoute();state.stops=imported;persist();const packetStops=imported.filter(s=>isZbox(s));if(packetStops.length){try{let done=0;for(const stop of packetStops){try{await resolvePacketaStopPoint(stop)}catch(e){stop.geoStatus='missing';stop.packetaGpsStatus={status:'error',reason:String(e.message||e)}}done++;} }catch(e){console.warn('Packeta GPS import:',e)}}persist();render();closeModal('reviewModal');const matched=packetStops.filter(s=>s.packetaGps).length;const unresolved=packetStops.length-matched;toast('Vložených '+imported.length+' zastávok'+(packetStops.length?' • Packeta GPS: '+matched+'/'+packetStops.length+(unresolved?' • '+unresolved+' na kontrolu':''):''));pendingImport=[];clearImportData()}finally{importConfirmBusy=false;document.getElementById('confirmImportBtn').disabled=false;}}
 // Store selected photos as data URLs immediately. Android gallery/camera
 // providers may expose a File object whose bytes become unavailable after
 // the picker closes; the data URL is stable for the whole OCR session.
 let selectedPhotoFiles=[];
-let ocr2Rows=[];
+let detectedOCRSource="toptrans";
+const AI_MODEL_KEY='routepilot_ai_model_v2';
+function validateAIModel(m){
+ if(!m||m.version!==2||!m.classes||Object.keys(m.classes).sort().join(',')!=='A,I,N')throw Error('Neplatný model AI Lab 0.2.0.');
+ for(const c of Object.values(m.classes)){if(!Number.isFinite(c.n)||c.n<=0||!c.f||typeof c.f!=='object'||Object.values(c.f).some(v=>!Number.isFinite(v)||v<0))throw Error('Neplatné štatistiky modelu.');}
+ if(!m.cleaner||!Number.isFinite(m.cleaner.rows)||!m.cleaner.f||Object.values(m.cleaner.f).some(v=>!Array.isArray(v)||v.length!==2||v.some(n=>!Number.isFinite(n)||n<0)))throw Error('Neplatný AI Cleaner.');
+ return m;
+}
+function readAIModel(){const raw=localStorage.getItem(AI_MODEL_KEY);if(!raw)throw Error('Najprv importuj model.json z AI Lab.');return validateAIModel(JSON.parse(raw));}
+function refreshAIModelStatus(){const el=document.getElementById('aiModelStatus');try{const m=readAIModel();el.textContent='Model pripravený • v'+m.version+' • uložený lokálne';}catch(e){el.textContent='Model nie je pripravený. Importuj model.json.';}}
+function changeOCRMode(){if(ocrRunning)return;document.getElementById('aiModelPanel').classList.toggle('hidden',document.getElementById('ocrMode').value!=='ai');invalidateOCRResult();refreshAIModelStatus();}
+async function importAIModel(input){if(ocrRunning)return;try{const file=input.files[0];if(!file)return;const m=validateAIModel(JSON.parse(await file.text()));if(ocrRunning)return;localStorage.setItem(AI_MODEL_KEY,JSON.stringify(m));invalidateOCRResult();refreshAIModelStatus();toast('AI model uložený');}catch(e){alert('Model sa nepodarilo importovať: '+e.message);}finally{input.value='';}}
+function removeAIModel(){if(ocrRunning)return;if(!confirm('Odstrániť lokálny AI model?'))return;localStorage.removeItem(AI_MODEL_KEY);invalidateOCRResult();refreshAIModelStatus();}
+function aiImportRows(output){return output.split(/\r?\n/).map(line=>{const i=line.indexOf('@');return i>0?{name:line.slice(0,i).trim(),address:line.slice(i+1).trim()}:null;}).filter(r=>r&&r.name&&r.address);}
+
 // v0.1.33: camera preview inside app. Use native camera stream at its full
 // available resolution and request continuous autofocus where supported.
 let liveCameraStream=null,liveCameraFacing='environment',cameraGeneration=0;
@@ -1232,30 +1208,80 @@ let ocrRunning=false;
 async function runOCR(){
  if(ocrRunning)return;
  const files=selectedPhotoFiles.slice();
- if(!files.length){alert('Najprv odfoť alebo vyber fotografie.');return}
- const status=document.getElementById('ocrStatus'),runButton=document.getElementById('runOcrButton');
- ocrRunning=true;invalidateOCRResult();runButton.disabled=true;status.textContent='';setOCRPercent(0);
+ if(!files.length){alert('Najprv odfoť alebo vyber fotografie skenera.');return}
+ const status=document.getElementById('ocrStatus');
+ ocrRunning=true;invalidateOCRResult();const runButton=document.getElementById('runOcrButton');runButton.disabled=true;
+ status.textContent='';setOCRPercent(0);
+ const mode=document.getElementById('ocrMode');mode.disabled=true;
  try{
-  if(!window.OCR2Pipeline||!window.OCR2Engine||!window.OCR2LoadLibrary)throw Error('Chýba nový priečinok OCR2.');
-  await window.OCR2LoadLibrary();
-  const pages=await Promise.all(files.map(async(f,i)=>({id:String(i),name:f.name||'Foto '+(i+1),blob:f instanceof Blob?f:await fetch(f.dataUrl).then(r=>r.blob()),rotation:0,crop:null})));
-  const result=await window.OCR2Engine.recognize(pages,{languages:['slk','eng'],mode:'contrast',psm:3,scale:1},{onProgress:m=>setOCRPercent(Math.min(90,Math.round(m.progress*90)))});
-  const localities=new Set((addressRegistry?.localities||[]).map(x=>normalizeRegistryText(x.name)));
-  const processed=await window.OCR2Pipeline.process(result,{isLocality:s=>localities.has(normalizeRegistryText(s)),lookupAddress:lookupNationalAddress,registryLookup:address=>lookupNationalAddress(address,true),onProgress:p=>setOCRPercent(90+Math.min(9,Math.round(p*9)))});
-  ocr2Rows=processed.rows.map(r=>({id:uid(),name:r.name,address:r.address,addressStatus:r.addressStatus,addressCheck:r.addressStatus!=='ok',packages:'',hasCod:null,type:'dorucenie',done:false,retry:false,source:r.source,_ocr2:true,...(r.addressCorrection?{_ocrOriginalAddress:r.originalAddress}:{} )}));
-  document.getElementById('ocrText').value=ocr2Rows.map(r=>r.name+' @ '+r.address).join('\n');
-  setOCRPercent(100);
-  const attention=processed.issues.length?' Pozor: strany '+processed.issues.join(', ')+' bez výsledku. Skontroluj fotografie.':'';
-  const incompleteCount=ocr2Rows.filter(r=>!r.name||!r.address).length;
-  const incompleteInfo=incompleteCount?' Neúplné záznamy: '+incompleteCount+'. Doplň alebo odstráň pri kontrole.':'';
-  const aiInfo=processed.ai?.status==='active'?' AI: '+processed.ai.batches+' dávok. Opravené adresy podľa registra: '+(processed.ai.addressCorrected||0)+'.':processed.ai?.status==='unavailable'?' AI nedostupná – použité základné OCR2.':'';
-  status.textContent=ocr2Rows.length?ocr2Rows.length+' zastávok. Skontroluj všetky údaje pred importom.'+attention+incompleteInfo+aiInfo:'Nenašli sa zastávky. Skús ostrejšie fotografie alebo textový import.'+attention;
- }catch(e){document.getElementById('ocrProgress').hidden=true;status.textContent='OCR chyba: '+String(e?.message||e);ocr2Rows=[];document.getElementById('ocrText').value='';}
- finally{ocrRunning=false;runButton.disabled=false;updateImportChecks();}
+  if(mode.value==='ai'){
+   if(typeof RP==='undefined'||typeof RP.predict!=='function')throw Error('AI modul nie je načítaný. Skontroluj OCR/AI/ai.js.');
+   const model=readAIModel();
+   if(!window.OCREngine||typeof window.OCREngine.recognize!=='function')throw Error('OCR engine nie je načítaný.');
+   const result=await window.OCREngine.recognize(files,{onProgress:m=>{if(m&&Number.isFinite(m.progress))setOCRPercent(Math.min(95,Math.round(m.progress*95)));}});
+   const raw=result.pages&&result.pages.length?result.pages.map((p,i)=>'### STRANA '+(i+1)+' ###\n'+p.text).join('\n\n'):result.text||'';
+   const output=RP.predict(model,raw).output;
+   detectedOCRSource='ai';document.getElementById('ocrText').value=output;
+   status.textContent=output.trim()?'RoutePilot AI (BETA) • skontroluj všetky zastávky.':'AI nerozpoznala zastávky. Skús automatický režim.';
+   setOCRPercent(100);return;
+  }
+  if(!window.ToptransOCR||typeof window.ToptransOCR.recognize!=='function')
+   throw new Error('TOPTRANS OCR modul nie je načítaný. Skontroluj ocr_toptrans.js.');
+  const result=await window.ToptransOCR.recognize(files,{onProgress:m=>{
+   if(m&&Number.isFinite(m.progress))setOCRPercent(Math.min(99,Math.round(m.progress*100)));
+  }});
+  const firstPassText=result.text||'';
+  const packetScore=(firstPassText.match(/\bz\s*[-–—]?\s*box\b/gi)||[]).length;
+  const packetHeader=/\bpacketa\b|\bexped[ií]cia\b|\bodberne\s+miesto\b/i.test(firstPassText);
+  detectedOCRSource=(packetScore>=1||packetHeader)?'packeta':'toptrans';
+  if(detectedOCRSource==='packeta'){
+   if(!window.PacketaOCR||typeof window.PacketaOCR.recognize!=='function')
+    throw new Error('Packeta OCR modul sa nenačítal. Skontroluj ocr_packeta.js.');
+   setOCRPercent(0);
+   const packetResult=await window.PacketaOCR.recognize(files,{onProgress:m=>{
+    if(m&&Number.isFinite(m.progress))setOCRPercent(Math.min(99,Math.round(m.progress*100)));
+   }});
+   document.getElementById('ocrText').value=packetResult.text||firstPassText;
+   setOCRPercent(100);
+  }else{
+   document.getElementById('ocrText').value=firstPassText;
+   setOCRPercent(100);
+  }
+ }catch(e){
+  document.getElementById('ocrProgress').hidden=true;console.error('OCR chyba:',e);
+  const msg=String(e&&e.message||e);
+  if(/fetch|network|load|failed|wasm|traineddata|worker/i.test(msg))
+   status.textContent='OCR sa nepodarilo načítať potrebné súbory (knižnica/worker/jazyk). Skontroluj internet, prípadne otvor HTML v Chrome a skús znova. Detail: '+msg;
+  else status.textContent='OCR chyba: '+msg;
+ }finally{ocrRunning=false;runButton.disabled=false;mode.disabled=false;updateImportChecks();}
 }
-function useOCR2Result(){
- if(ocrRunning)return;
- reviewRows(ocr2Rows.map(r=>({...r})));
+function sanitizeOCRRows(rows, source){
+ // OCR odovzdá aplikácii iba meno/názov a adresu. Žiadny kontakt,
+ // počet balíkov, dobierka ani identifikátor zo skenera sa nepreberá.
+ return (Array.isArray(rows)?rows:[]).map(row=>({
+  id:uid(),
+  name:String(row&&row.name||'').replace(/\s+/g,' ').trim(),
+  address:String(row&&row.address||'').replace(/\s+/g,' ').trim(),
+  addressStatus:row&&row.addressStatus==='ok'?'ok':'check',
+  packages:'',hasCod:null,type:'dorucenie',done:false,retry:false,
+  source:source
+ })).filter(row=>row.name||row.address);
+}
+function useToptransOCR(){
+ if(ocrRunning){toast('Počkaj na dokončenie OCR.');return;}
+ const recognized=document.getElementById('ocrText').value;
+ if(detectedOCRSource==='ai'){
+  const rows=aiImportRows(recognized).map(r=>({...r,source:/^z\s*[-–—]?\s*box\b/i.test(r.name)?'packeta':'ai'}));
+  reviewRows(rows.map(r=>sanitizeOCRRows([r],r.source)[0]));return;
+ }
+ if(detectedOCRSource==='packeta'){
+  if(!window.PacketaOCR){alert('Packeta OCR modul nie je načítaný.');return}
+  reviewRows(sanitizeOCRRows(typeof window.PacketaOCR.parseRecords==='function'?window.PacketaOCR.parseRecords(recognized):window.PacketaOCR.parse(recognized),'packeta'));return;
+ }
+ if(!window.ToptransOCR){alert('TOPTRANS OCR modul nie je načítaný.');return}
+ // Špecializovaný TOPTRANS parser zostáva autoritatívny, kým univerzálny
+ // parser neprejde testami na reálnych fotografiách.
+ reviewRows(sanitizeOCRRows(typeof window.ToptransOCR.parseRecords==='function'?window.ToptransOCR.parseRecords(recognized):window.ToptransOCR.parse(recognized),'toptrans'));
 }
 function registryEditDistance(a,b){
  a=String(a||'');b=String(b||'');if(Math.abs(a.length-b.length)>1)return 2;
@@ -1309,8 +1335,8 @@ async function initializeNationalRegistry(force=false){
  finally{if(btn)btn.disabled=false;}})();
  try{return await nationalRegistryTask;}finally{nationalRegistryTask=null;}
 }
-async function lookupNationalAddress(address,strict=false){
- if(!nationalRegistryReady)return strict?{registryUnavailable:true}:null;
+async function lookupNationalAddress(address){
+ if(!nationalRegistryReady)return null;
  const text=String(address||'').trim();const parts=text.split(',').map(x=>x.trim()).filter(Boolean);
  const api=window.RoutePilotAddressRegistry;
  const candidates=[];
@@ -1318,12 +1344,10 @@ async function lookupNationalAddress(address,strict=false){
  if(parts.length>1){add(parts[0],parts.slice(1).join(' '));add(parts.at(-1),parts.slice(0,-1).join(' '));}
  else {const words=text.split(/\s+/);for(let i=1;i<words.length;i++)add(words.slice(0,i).join(' '),words.slice(i).join(' '));}
  const results=await Promise.all(candidates.map(q=>api.lookup(q)));
- if(strict&&results.some(r=>!r||!['exact','ambiguous','notFound'].includes(r.status)||!Array.isArray(r.matches)))return {registryUnavailable:true};
  const matches=[...new Map(results.flatMap(r=>r.matches||[]).map(x=>[JSON.stringify(x),x])).values()];
  if(matches.length>1)return {registryAmbiguous:true};
- if(!matches.length)return strict?{registryNotFound:true}:null;
- if(!matches[0].point)return strict?{registryNoGPS:true}:null;
- const x=matches[0];return {...x.point,...(strict?{registryKey:JSON.stringify(x)}:{}),approx:false,source:'Register adries SR',quality:'presný adresný bod',formattedAddress:strict?[x.municipality,[x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(' ')].filter(Boolean).join(', '):[x.municipality,x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(', ')};
+ if(matches.length!==1||!matches[0].point)return null;
+ const x=matches[0];return {...x.point,approx:false,source:'Register adries SR',quality:'presný adresný bod',formattedAddress:[x.municipality,x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(', ')};
 }
 function classifyAddress(address){
  if(!addressRegistry)return null;
@@ -1396,7 +1420,7 @@ function toggleNavMenu(){const m=document.getElementById('navMenu');m.hidden=!m.
 document.addEventListener('click',e=>{if(!e.target.closest('.nav-picker'))closeNavMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNavMenu()});
 function resizeStopFields(){for(const id of ['stopName','stopAddress']){const el=document.getElementById(id);el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}}
 function setOCRPercent(n){const p=document.getElementById('ocrProgress');p.hidden=false;p.setAttribute('aria-valuenow',n);document.getElementById('ocrFill').style.width=n+'%';document.getElementById('ocrPercent').textContent=n+' %'}
-function clearImportData(){ocr2Rows=[];stopLiveCamera();selectedPhotoFiles=[];pendingImport=[];for(const id of ['importText','ocrText','galleryInput','photoInput'])document.getElementById(id).value='';document.getElementById('reviewList').replaceChildren();document.getElementById('ocrStatus').textContent='';document.getElementById('ocrProgress').hidden=true;renderPhotoFilesLabel();updateImportChecks()}
+function clearImportData(){stopLiveCamera();selectedPhotoFiles=[];pendingImport=[];for(const id of ['importText','ocrText','galleryInput','photoInput'])document.getElementById(id).value='';document.getElementById('reviewList').replaceChildren();document.getElementById('ocrStatus').textContent='';document.getElementById('ocrProgress').hidden=true;renderPhotoFilesLabel();updateImportChecks()}
 function resetActiveRoute(){deadlineContext=null;deadlineEpochs={};deadlineAcknowledged.clear();delete state.actualStart;setPlannedStartFields(localDateInput(new Date()));state.stops=[];state.origin='';state.originCoords=null;state.endAddress='';state.returnToDepot=false;state.routeSortedOnce=false;state.navigation=state.defaultNavigation||'';state.stepStatus={location:'idle',sort:'idle',start:'idle'};state.date=todayKey();routeStopPointsById={};routeEtaById={};routeTimingActive=false;routeTimingCurrentPoint=null;window.routeFinalEta=null;lastAlgoMatrix=null;lastAlgoStopIds=[];lastAlgoStartPoint=null;lastAlgoRoadDistances=false;lastAlgoIndexById=null;sessionGeocodeCache={};syncPlannerInputs();document.getElementById('plannerStatus').textContent='';document.getElementById('statRouteDistance').textContent='Zostáva: — km';document.getElementById('statRouteEnd').textContent='—';setRouteTimingProgress('',false);closeNavMenu();}
 async function deleteRoute(){if(sortingRoute||routeTimingBusy||ocrRunning){toast('Počkaj na dokončenie spracovania.');return}if(!await showResortConfirmation({title:'Vymazať trasu?',message:'Všetky údaje aktuálnej trasy budú odstránené. Nastavenia a registre zostanú zachované.',icon:'🗑️',confirmText:'Áno, vymazať',danger:true}))return;if(sortingRoute||routeTimingBusy||ocrRunning)return;resetActiveRoute();clearImportData();persist();render();toast('Trasa vymazaná')}
 
