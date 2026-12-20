@@ -1555,106 +1555,106 @@
   },
   "blockClasses": {
     "N": {
-      "n": 398,
+      "n": 1461,
       "counts": {
         "words": {
-          "one": 78,
-          "two": 208,
-          "few": 112,
+          "one": 300,
+          "two": 753,
+          "few": 408,
           "many": 0
         },
         "letters": {
           "none": 0,
           "low": 0,
-          "high": 398
+          "high": 1461
         },
         "digits": {
-          "none": 398,
+          "none": 1461,
           "few": 0,
           "many": 0
         },
         "comma": {
-          "no": 398,
+          "no": 1461,
           "yes": 0,
           "end": 0
         },
         "end": {
           "number": 0,
-          "word": 312,
-          "punct": 86,
+          "word": 1137,
+          "punct": 324,
           "other": 0
         },
         "case": {
-          "upper": 148,
-          "title": 148,
-          "mixed": 102,
+          "upper": 588,
+          "title": 525,
+          "mixed": 348,
           "none": 0
         },
         "frac": {
-          "no": 398,
+          "no": 1461,
           "house": 0,
           "counter": 0
         },
         "company": {
-          "no": 312,
-          "yes": 86
+          "no": 1137,
+          "yes": 324
         },
         "title": {
-          "no": 398,
+          "no": 1461,
           "yes": 0
         },
         "box": {
-          "no": 362,
-          "yes": 36
+          "no": 1299,
+          "yes": 162
         },
         "street": {
-          "no": 398,
+          "no": 1461,
           "yes": 0
         },
         "scanner": {
-          "no": 398,
+          "no": 1461,
           "yes": 0
         },
         "phone": {
-          "no": 398,
+          "no": 1461,
           "yes": 0
         },
         "date": {
-          "no": 398,
+          "no": 1461,
           "yes": 0
         },
         "edge": {
-          "no": 398,
+          "no": 1461,
           "yes": 0
         },
         "start": {
           "number": 0,
-          "letter": 398,
+          "letter": 1461,
           "other": 0
         },
         "prev": {
-          "none": 306,
-          "number": 50,
-          "text": 18,
-          "scanner": 24
+          "none": 1161,
+          "number": 150,
+          "text": 42,
+          "scanner": 108
         },
         "next": {
-          "none": 54,
-          "number": 160,
-          "text": 168,
-          "scanner": 16
+          "none": 189,
+          "number": 504,
+          "text": 693,
+          "scanner": 75
         },
         "hint": {
-          "none": 398,
+          "none": 1461,
           "contactBeforeAddress": 0,
           "streetAfterComma": 0,
           "houseAfterAddress": 0
         },
         "position": {
-          "single": 20,
-          "first": 286,
-          "middle": 58,
-          "last": 34
+          "single": 84,
+          "first": 1077,
+          "middle": 195,
+          "last": 105
         },
         "pattern": {
           "meta": 0,
@@ -1663,128 +1663,128 @@
           "address": 0,
           "addressFragment": 0,
           "description": 0,
-          "shortword": 78,
-          "text": 320,
+          "shortword": 300,
+          "text": 1161,
           "other": 0
         },
         "prevPattern": {
-          "none": 306,
-          "meta": 56,
+          "none": 1161,
+          "meta": 246,
           "contact": 0,
           "houseonly": 0,
-          "address": 18,
+          "address": 27,
           "addressFragment": 0,
           "description": 0,
-          "shortword": 4,
-          "text": 14,
+          "shortword": 6,
+          "text": 21,
           "other": 0
         },
         "nextPattern": {
-          "none": 54,
-          "meta": 46,
-          "contact": 72,
+          "none": 189,
+          "meta": 177,
+          "contact": 324,
           "houseonly": 0,
-          "address": 132,
-          "addressFragment": 18,
-          "description": 56,
+          "address": 414,
+          "addressFragment": 81,
+          "description": 246,
           "shortword": 0,
-          "text": 18,
-          "other": 2
+          "text": 27,
+          "other": 3
         }
       }
     },
     "D": {
-      "n": 56,
+      "n": 246,
       "counts": {
         "words": {
           "one": 0,
-          "two": 52,
-          "few": 4,
+          "two": 213,
+          "few": 33,
           "many": 0
         },
         "letters": {
           "none": 0,
           "low": 0,
-          "high": 56
+          "high": 246
         },
         "digits": {
-          "none": 56,
+          "none": 246,
           "few": 0,
           "many": 0
         },
         "comma": {
-          "no": 56,
+          "no": 246,
           "yes": 0,
           "end": 0
         },
         "end": {
           "number": 0,
-          "word": 56,
+          "word": 246,
           "punct": 0,
           "other": 0
         },
         "case": {
           "upper": 0,
           "title": 0,
-          "mixed": 56,
+          "mixed": 246,
           "none": 0
         },
         "frac": {
-          "no": 56,
+          "no": 246,
           "house": 0,
           "counter": 0
         },
         "company": {
-          "no": 56,
+          "no": 246,
           "yes": 0
         },
         "title": {
-          "no": 56,
+          "no": 246,
           "yes": 0
         },
         "box": {
-          "no": 56,
+          "no": 246,
           "yes": 0
         },
         "street": {
-          "no": 56,
+          "no": 246,
           "yes": 0
         },
         "scanner": {
-          "no": 56,
+          "no": 246,
           "yes": 0
         },
         "phone": {
-          "no": 56,
+          "no": 246,
           "yes": 0
         },
         "date": {
-          "no": 56,
+          "no": 246,
           "yes": 0
         },
         "edge": {
-          "no": 56,
+          "no": 246,
           "yes": 0
         },
         "start": {
           "number": 0,
-          "letter": 56,
+          "letter": 246,
           "other": 0
         },
         "prev": {
           "none": 0,
           "number": 0,
-          "text": 56,
+          "text": 246,
           "scanner": 0
         },
         "next": {
-          "none": 2,
-          "number": 28,
-          "text": 18,
-          "scanner": 8
+          "none": 3,
+          "number": 123,
+          "text": 87,
+          "scanner": 33
         },
         "hint": {
-          "none": 56,
+          "none": 246,
           "contactBeforeAddress": 0,
           "streetAfterComma": 0,
           "houseAfterAddress": 0
@@ -1792,8 +1792,8 @@
         "position": {
           "single": 0,
           "first": 0,
-          "middle": 54,
-          "last": 2
+          "middle": 243,
+          "last": 3
         },
         "pattern": {
           "meta": 0,
@@ -1801,7 +1801,7 @@
           "houseonly": 0,
           "address": 0,
           "addressFragment": 0,
-          "description": 56,
+          "description": 246,
           "shortword": 0,
           "text": 0,
           "other": 0
@@ -1814,16 +1814,16 @@
           "address": 0,
           "addressFragment": 0,
           "description": 0,
-          "shortword": 12,
-          "text": 44,
+          "shortword": 57,
+          "text": 189,
           "other": 0
         },
         "nextPattern": {
-          "none": 2,
-          "meta": 16,
-          "contact": 18,
+          "none": 3,
+          "meta": 78,
+          "contact": 81,
           "houseonly": 0,
-          "address": 20,
+          "address": 84,
           "addressFragment": 0,
           "description": 0,
           "shortword": 0,
@@ -1833,251 +1833,251 @@
       }
     },
     "A": {
-      "n": 396,
+      "n": 1458,
       "counts": {
         "words": {
-          "one": 18,
-          "two": 88,
-          "few": 290,
+          "one": 60,
+          "two": 312,
+          "few": 1086,
           "many": 0
         },
         "letters": {
           "none": 0,
           "low": 0,
-          "high": 396
+          "high": 1458
         },
         "digits": {
-          "none": 70,
-          "few": 188,
-          "many": 138
+          "none": 321,
+          "few": 804,
+          "many": 333
         },
         "comma": {
-          "no": 36,
-          "yes": 342,
-          "end": 18
+          "no": 162,
+          "yes": 1215,
+          "end": 81
         },
         "end": {
-          "number": 326,
-          "word": 52,
-          "punct": 18,
+          "number": 1137,
+          "word": 240,
+          "punct": 81,
           "other": 0
         },
         "case": {
           "upper": 0,
-          "title": 396,
-          "mixed": 0,
+          "title": 1395,
+          "mixed": 63,
           "none": 0
         },
         "frac": {
-          "no": 222,
-          "house": 174,
+          "no": 873,
+          "house": 585,
           "counter": 0
         },
         "company": {
-          "no": 396,
+          "no": 1458,
           "yes": 0
         },
         "title": {
-          "no": 396,
+          "no": 1458,
           "yes": 0
         },
         "box": {
-          "no": 396,
+          "no": 1458,
           "yes": 0
         },
         "street": {
-          "no": 396,
+          "no": 1458,
           "yes": 0
         },
         "scanner": {
-          "no": 396,
+          "no": 1458,
           "yes": 0
         },
         "phone": {
-          "no": 396,
+          "no": 1458,
           "yes": 0
         },
         "date": {
-          "no": 396,
+          "no": 1458,
           "yes": 0
         },
         "edge": {
-          "no": 396,
+          "no": 1458,
           "yes": 0
         },
         "start": {
           "number": 0,
-          "letter": 396,
+          "letter": 1458,
           "other": 0
         },
         "prev": {
-          "none": 82,
-          "number": 32,
-          "text": 266,
-          "scanner": 16
+          "none": 285,
+          "number": 108,
+          "text": 996,
+          "scanner": 69
         },
         "next": {
-          "none": 140,
-          "number": 168,
-          "text": 34,
-          "scanner": 54
+          "none": 426,
+          "number": 681,
+          "text": 81,
+          "scanner": 270
         },
         "hint": {
-          "none": 396,
+          "none": 1458,
           "contactBeforeAddress": 0,
           "streetAfterComma": 0,
           "houseAfterAddress": 0
         },
         "position": {
-          "single": 22,
-          "first": 60,
-          "middle": 196,
-          "last": 118
+          "single": 87,
+          "first": 198,
+          "middle": 834,
+          "last": 339
         },
         "pattern": {
           "meta": 0,
-          "contact": 52,
+          "contact": 240,
           "houseonly": 0,
-          "address": 326,
-          "addressFragment": 18,
+          "address": 1137,
+          "addressFragment": 81,
           "description": 0,
           "shortword": 0,
           "text": 0,
           "other": 0
         },
         "prevPattern": {
-          "none": 82,
-          "meta": 36,
-          "contact": 54,
+          "none": 285,
+          "meta": 162,
+          "contact": 243,
           "houseonly": 0,
-          "address": 18,
+          "address": 27,
           "addressFragment": 0,
-          "description": 38,
-          "shortword": 30,
-          "text": 138,
+          "description": 165,
+          "shortword": 111,
+          "text": 465,
           "other": 0
         },
         "nextPattern": {
-          "none": 140,
-          "meta": 152,
+          "none": 426,
+          "meta": 660,
           "contact": 0,
-          "houseonly": 50,
-          "address": 36,
+          "houseonly": 237,
+          "address": 108,
           "addressFragment": 0,
           "description": 0,
-          "shortword": 6,
-          "text": 12,
+          "shortword": 9,
+          "text": 18,
           "other": 0
         }
       }
     },
     "C": {
-      "n": 68,
+      "n": 318,
       "counts": {
         "words": {
-          "one": 50,
-          "two": 18,
+          "one": 237,
+          "two": 81,
           "few": 0,
           "many": 0
         },
         "letters": {
-          "none": 50,
+          "none": 237,
           "low": 0,
-          "high": 18
+          "high": 81
         },
         "digits": {
           "none": 0,
-          "few": 36,
-          "many": 32
+          "few": 240,
+          "many": 78
         },
         "comma": {
-          "no": 68,
+          "no": 318,
           "yes": 0,
           "end": 0
         },
         "end": {
-          "number": 68,
+          "number": 318,
           "word": 0,
           "punct": 0,
           "other": 0
         },
         "case": {
           "upper": 0,
-          "title": 18,
+          "title": 81,
           "mixed": 0,
-          "none": 50
+          "none": 237
         },
         "frac": {
-          "no": 32,
-          "house": 36,
+          "no": 156,
+          "house": 162,
           "counter": 0
         },
         "company": {
-          "no": 68,
+          "no": 318,
           "yes": 0
         },
         "title": {
-          "no": 68,
+          "no": 318,
           "yes": 0
         },
         "box": {
-          "no": 68,
+          "no": 318,
           "yes": 0
         },
         "street": {
-          "no": 68,
+          "no": 318,
           "yes": 0
         },
         "scanner": {
-          "no": 68,
+          "no": 318,
           "yes": 0
         },
         "phone": {
-          "no": 68,
+          "no": 318,
           "yes": 0
         },
         "date": {
-          "no": 68,
+          "no": 318,
           "yes": 0
         },
         "edge": {
-          "no": 68,
+          "no": 318,
           "yes": 0
         },
         "start": {
-          "number": 50,
-          "letter": 18,
+          "number": 237,
+          "letter": 81,
           "other": 0
         },
         "prev": {
           "none": 0,
           "number": 0,
-          "text": 68,
+          "text": 318,
           "scanner": 0
         },
         "next": {
-          "none": 18,
-          "number": 24,
-          "text": 8,
-          "scanner": 18
+          "none": 81,
+          "number": 123,
+          "text": 21,
+          "scanner": 93
         },
         "hint": {
           "none": 0,
           "contactBeforeAddress": 0,
-          "streetAfterComma": 18,
-          "houseAfterAddress": 50
+          "streetAfterComma": 81,
+          "houseAfterAddress": 237
         },
         "position": {
           "single": 0,
           "first": 0,
-          "middle": 50,
-          "last": 18
+          "middle": 237,
+          "last": 81
         },
         "pattern": {
           "meta": 0,
           "contact": 0,
-          "houseonly": 50,
-          "address": 18,
+          "houseonly": 237,
+          "address": 81,
           "addressFragment": 0,
           "description": 0,
           "shortword": 0,
@@ -2087,18 +2087,18 @@
         "prevPattern": {
           "none": 0,
           "meta": 0,
-          "contact": 50,
+          "contact": 237,
           "houseonly": 0,
           "address": 0,
-          "addressFragment": 18,
+          "addressFragment": 81,
           "description": 0,
           "shortword": 0,
           "text": 0,
           "other": 0
         },
         "nextPattern": {
-          "none": 18,
-          "meta": 50,
+          "none": 81,
+          "meta": 237,
           "contact": 0,
           "houseonly": 0,
           "address": 0,
@@ -2111,140 +2111,140 @@
       }
     },
     "I": {
-      "n": 502,
+      "n": 2211,
       "counts": {
         "words": {
-          "one": 46,
-          "two": 302,
-          "few": 154,
+          "one": 201,
+          "two": 1380,
+          "few": 630,
           "many": 0
         },
         "letters": {
-          "none": 32,
-          "low": 70,
-          "high": 400
+          "none": 132,
+          "low": 303,
+          "high": 1776
         },
         "digits": {
-          "none": 172,
-          "few": 254,
-          "many": 76
+          "none": 768,
+          "few": 1110,
+          "many": 333
         },
         "comma": {
-          "no": 430,
-          "yes": 72,
+          "no": 1887,
+          "yes": 324,
           "end": 0
         },
         "end": {
-          "number": 286,
-          "word": 204,
-          "punct": 12,
+          "number": 1215,
+          "word": 930,
+          "punct": 66,
           "other": 0
         },
         "case": {
-          "upper": 54,
-          "title": 364,
-          "mixed": 52,
-          "none": 32
+          "upper": 300,
+          "title": 1575,
+          "mixed": 204,
+          "none": 132
         },
         "frac": {
-          "no": 488,
+          "no": 2145,
           "house": 0,
-          "counter": 14
+          "counter": 66
         },
         "company": {
-          "no": 502,
+          "no": 2211,
           "yes": 0
         },
         "title": {
-          "no": 502,
+          "no": 2211,
           "yes": 0
         },
         "box": {
-          "no": 502,
+          "no": 2211,
           "yes": 0
         },
         "street": {
-          "no": 502,
+          "no": 2211,
           "yes": 0
         },
         "scanner": {
-          "no": 326,
-          "yes": 176
+          "no": 1410,
+          "yes": 801
         },
         "phone": {
-          "no": 480,
-          "yes": 22
+          "no": 2139,
+          "yes": 72
         },
         "date": {
-          "no": 474,
-          "yes": 28
+          "no": 2082,
+          "yes": 129
         },
         "edge": {
-          "no": 502,
+          "no": 2211,
           "yes": 0
         },
         "start": {
-          "number": 32,
-          "letter": 450,
-          "other": 20
+          "number": 132,
+          "letter": 1962,
+          "other": 117
         },
         "prev": {
-          "none": 128,
-          "number": 222,
-          "text": 138,
-          "scanner": 14
+          "none": 570,
+          "number": 975,
+          "text": 594,
+          "scanner": 72
         },
         "next": {
-          "none": 302,
-          "number": 118,
-          "text": 56,
-          "scanner": 26
+          "none": 1317,
+          "number": 528,
+          "text": 258,
+          "scanner": 108
         },
         "hint": {
-          "none": 448,
-          "contactBeforeAddress": 54,
+          "none": 1968,
+          "contactBeforeAddress": 243,
           "streetAfterComma": 0,
           "houseAfterAddress": 0
         },
         "position": {
           "single": 0,
-          "first": 128,
-          "middle": 72,
-          "last": 302
+          "first": 570,
+          "middle": 324,
+          "last": 1317
         },
         "pattern": {
-          "meta": 428,
-          "contact": 72,
+          "meta": 1884,
+          "contact": 324,
           "houseonly": 0,
           "address": 0,
           "addressFragment": 0,
           "description": 0,
           "shortword": 0,
           "text": 0,
-          "other": 2
+          "other": 3
         },
         "prevPattern": {
-          "none": 128,
-          "meta": 36,
-          "contact": 18,
-          "houseonly": 34,
-          "address": 168,
+          "none": 570,
+          "meta": 162,
+          "contact": 81,
+          "houseonly": 159,
+          "address": 738,
           "addressFragment": 0,
-          "description": 16,
-          "shortword": 18,
-          "text": 84,
+          "description": 78,
+          "shortword": 81,
+          "text": 342,
           "other": 0
         },
         "nextPattern": {
-          "none": 302,
-          "meta": 54,
+          "none": 1317,
+          "meta": 243,
           "contact": 0,
           "houseonly": 0,
-          "address": 90,
+          "address": 405,
           "addressFragment": 0,
           "description": 0,
-          "shortword": 12,
-          "text": 44,
+          "shortword": 57,
+          "text": 189,
           "other": 0
         }
       }
@@ -2280,5 +2280,5 @@
       "keep": 0
     }
   },
-  "batches": 46
+  "batches": 52
 }
