@@ -1,188 +1,188 @@
 {
   "format": "routepilot-structural-ai-v1",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "classes": {
     "N": {
-      "n": 16219,
+      "n": 25081,
       "counts": {
         "words": {
           "one": 3,
           "two": 6751,
-          "few": 9055,
-          "many": 410
+          "few": 13946,
+          "many": 4381
         },
         "letters": {
           "none": 0,
           "low": 0,
-          "high": 16219
+          "high": 25081
         },
         "digits": {
-          "none": 16079,
-          "few": 133,
-          "many": 7
+          "none": 16871,
+          "few": 6190,
+          "many": 2020
         },
         "comma": {
-          "no": 14926,
-          "yes": 1249,
+          "no": 14932,
+          "yes": 10105,
           "end": 44
         },
         "end": {
-          "number": 67,
-          "word": 10614,
-          "punct": 5538,
+          "number": 5596,
+          "word": 11187,
+          "punct": 8298,
           "other": 0
         },
         "case": {
           "upper": 350,
-          "title": 9735,
-          "mixed": 6134,
+          "title": 15048,
+          "mixed": 9683,
           "none": 0
         },
         "frac": {
-          "no": 16210,
-          "house": 9,
+          "no": 22594,
+          "house": 2487,
           "counter": 0
         },
         "company": {
-          "no": 12273,
+          "no": 21135,
           "yes": 3946
         },
         "title": {
-          "no": 13814,
-          "yes": 2405
+          "no": 22658,
+          "yes": 2423
         },
         "box": {
           "no": 16186,
-          "yes": 33
+          "yes": 8895
         },
         "street": {
-          "no": 16216,
-          "yes": 3
+          "no": 24193,
+          "yes": 888
         },
         "scanner": {
-          "no": 16219,
-          "yes": 0
+          "no": 25072,
+          "yes": 9
         },
         "phone": {
-          "no": 16219,
+          "no": 25081,
           "yes": 0
         },
         "date": {
-          "no": 16219,
+          "no": 25081,
           "yes": 0
         },
         "edge": {
-          "no": 16219,
+          "no": 25081,
           "yes": 0
         },
         "start": {
           "number": 0,
-          "letter": 16219,
+          "letter": 25081,
           "other": 0
         },
         "prev": {
-          "none": 31,
-          "number": 16181,
-          "text": 6,
-          "scanner": 1
+          "none": 34,
+          "number": 23874,
+          "text": 1163,
+          "scanner": 10
         },
         "next": {
           "none": 0,
-          "number": 16212,
-          "text": 6,
-          "scanner": 1
+          "number": 23907,
+          "text": 1164,
+          "scanner": 10
         }
       }
     },
     "A": {
-      "n": 16219,
+      "n": 25081,
       "counts": {
         "words": {
-          "one": 0,
-          "two": 1483,
-          "few": 13048,
-          "many": 1688
+          "one": 36,
+          "two": 2779,
+          "few": 20146,
+          "many": 2120
         },
         "letters": {
           "none": 0,
-          "low": 37,
-          "high": 16182
+          "low": 94,
+          "high": 24987
         },
         "digits": {
-          "none": 5,
-          "few": 6833,
-          "many": 9381
+          "none": 836,
+          "few": 12857,
+          "many": 11388
         },
         "comma": {
-          "no": 1974,
-          "yes": 14245,
+          "no": 3465,
+          "yes": 21616,
           "end": 0
         },
         "end": {
-          "number": 16213,
-          "word": 6,
-          "punct": 0,
+          "number": 23917,
+          "word": 918,
+          "punct": 246,
           "other": 0
         },
         "case": {
           "upper": 0,
-          "title": 12028,
-          "mixed": 4191,
+          "title": 19219,
+          "mixed": 5862,
           "none": 0
         },
         "frac": {
-          "no": 2963,
-          "house": 13256,
+          "no": 9356,
+          "house": 15725,
           "counter": 0
         },
         "company": {
-          "no": 16217,
+          "no": 25079,
           "yes": 2
         },
         "title": {
-          "no": 16150,
-          "yes": 69
+          "no": 24994,
+          "yes": 87
         },
         "box": {
-          "no": 16219,
-          "yes": 0
+          "no": 25063,
+          "yes": 18
         },
         "street": {
-          "no": 14049,
-          "yes": 2170
+          "no": 22032,
+          "yes": 3049
         },
         "scanner": {
-          "no": 16218,
-          "yes": 1
+          "no": 25071,
+          "yes": 10
         },
         "phone": {
-          "no": 16219,
+          "no": 25081,
           "yes": 0
         },
         "date": {
-          "no": 16219,
+          "no": 25081,
           "yes": 0
         },
         "edge": {
-          "no": 16219,
+          "no": 25081,
           "yes": 0
         },
         "start": {
           "number": 0,
-          "letter": 16219,
+          "letter": 25081,
           "other": 0
         },
         "prev": {
           "none": 0,
-          "number": 67,
-          "text": 16152,
-          "scanner": 0
+          "number": 5587,
+          "text": 19485,
+          "scanner": 9
         },
         "next": {
-          "none": 31,
-          "number": 67,
-          "text": 16121,
-          "scanner": 0
+          "none": 34,
+          "number": 5585,
+          "text": 19453,
+          "scanner": 9
         }
       }
     },
@@ -374,11 +374,11 @@
   "noise": {
     "N:left:bar": {
       "keep": 0,
-      "drop": 0
+      "drop": 24
     },
     "N:left:wave": {
       "keep": 0,
-      "drop": 0
+      "drop": 24
     },
     "N:left:equals": {
       "keep": 0,
@@ -394,7 +394,7 @@
     },
     "N:left:underscore": {
       "keep": 0,
-      "drop": 0
+      "drop": 24
     },
     "N:left:other": {
       "keep": 0,
@@ -402,11 +402,11 @@
     },
     "N:right:bar": {
       "keep": 0,
-      "drop": 0
+      "drop": 24
     },
     "N:right:wave": {
       "keep": 0,
-      "drop": 0
+      "drop": 24
     },
     "N:right:equals": {
       "keep": 0,
@@ -422,7 +422,7 @@
     },
     "N:right:underscore": {
       "keep": 0,
-      "drop": 0
+      "drop": 24
     },
     "N:right:other": {
       "keep": 0,
@@ -430,7 +430,7 @@
     },
     "A:left:bar": {
       "keep": 0,
-      "drop": 0
+      "drop": 29
     },
     "A:left:wave": {
       "keep": 0,
@@ -458,7 +458,7 @@
     },
     "A:right:bar": {
       "keep": 0,
-      "drop": 0
+      "drop": 29
     },
     "A:right:wave": {
       "keep": 0,
@@ -541,5 +541,1744 @@
       "drop": 0
     }
   },
-  "batches": 31
+  "fragments": {
+    "N:left:i:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:i:twoWords": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:i:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:I:company": {
+      "keep": 2,
+      "drop": 0
+    },
+    "N:left:I:twoWords": {
+      "keep": 3,
+      "drop": 8
+    },
+    "N:left:I:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:j:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:j:twoWords": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:j:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:k:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:k:twoWords": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:k:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:a:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:a:twoWords": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:a:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:o:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:o:twoWords": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:o:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:O:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:O:twoWords": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:O:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:m:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:m:twoWords": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:m:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:BE:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:BE:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:BE:uppercase": {
+      "keep": 3,
+      "drop": 8
+    },
+    "N:left:FI:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:FI:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:FI:uppercase": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:PI:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:PI:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:PI:uppercase": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:NE:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:NE:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:NE:uppercase": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:Bl:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:Bl:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:Bl:uppercase": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:left:1:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:1:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:1:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:2:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:2:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:2:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:4:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:4:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:4:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:7:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:7:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:7:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:8:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:8:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:8:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:0:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:0:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:0:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(m:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(m:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(m:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(I:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(I:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(I:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(i:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(i:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(i:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(a:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(a:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(a:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(o:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(o:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(o:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(O:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(O:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:left:(O:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:i:company": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:right:i:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:i:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:I:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:I:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:I:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:j:company": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:right:j:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:j:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:k:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:k:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:k:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:a:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:a:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:a:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:o:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:o:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:o:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:O:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:O:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:O:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:m:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:m:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:m:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:BE:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:BE:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:BE:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:FI:company": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:right:FI:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:FI:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:PI:company": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:right:PI:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:PI:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:NE:company": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:right:NE:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:NE:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:Bl:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:Bl:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:Bl:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:1:company": {
+      "keep": 3,
+      "drop": 8
+    },
+    "N:right:1:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:1:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:2:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:2:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:2:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:4:company": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:right:4:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:4:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:7:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:7:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:7:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:8:company": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:right:8:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:8:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:0:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:0:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:0:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(m:company": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:right:(m:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(m:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(I:company": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:right:(I:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(I:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(i:company": {
+      "keep": 0,
+      "drop": 10
+    },
+    "N:right:(i:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(i:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(a:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(a:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(a:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(o:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(o:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(o:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(O:company": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(O:twoWords": {
+      "keep": 0,
+      "drop": 0
+    },
+    "N:right:(O:uppercase": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:i:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:left:I:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:left:j:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:left:k:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:a:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:o:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:O:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:m:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:BE:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:left:FI:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:PI:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:NE:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:Bl:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:left:1:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:left:2:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:left:4:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:left:7:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:left:8:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:left:0:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:(m:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:(I:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:(i:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:(a:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:(o:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:left:(O:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:right:i:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:I:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:j:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:right:k:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:right:a:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:right:o:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:right:O:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:right:m:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:right:BE:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:right:FI:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:PI:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:NE:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:Bl:addressHouse": {
+      "keep": 0,
+      "drop": 0
+    },
+    "A:right:1:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:2:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:4:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:7:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:8:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:0:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:(m:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:(I:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:(i:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:(a:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:(o:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    },
+    "A:right:(O:addressHouse": {
+      "keep": 0,
+      "drop": 10
+    }
+  },
+  "inner": {
+    "company:upper:0:O": {
+      "keep": 1,
+      "fix": 8
+    },
+    "company:upper:1:I": {
+      "keep": 1,
+      "fix": 8
+    },
+    "company:upper:5:S": {
+      "keep": 1,
+      "fix": 8
+    },
+    "company:upper:8:B": {
+      "keep": 1,
+      "fix": 8
+    },
+    "company:upper:2:Z": {
+      "keep": 0,
+      "fix": 8
+    },
+    "company:upper:RN:M": {
+      "keep": 1,
+      "fix": 8
+    },
+    "company:lower:0:o": {
+      "keep": 0,
+      "fix": 8
+    },
+    "company:lower:1:i": {
+      "keep": 0,
+      "fix": 8
+    },
+    "company:lower:1:l": {
+      "keep": 0,
+      "fix": 8
+    },
+    "company:lower:5:s": {
+      "keep": 0,
+      "fix": 8
+    },
+    "company:lower:8:b": {
+      "keep": 0,
+      "fix": 8
+    },
+    "company:lower:2:z": {
+      "keep": 0,
+      "fix": 8
+    },
+    "company:lower:rn:m": {
+      "keep": 2,
+      "fix": 8
+    },
+    "name:upper:0:O": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:upper:1:I": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:upper:5:S": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:upper:8:B": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:upper:2:Z": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:upper:RN:M": {
+      "keep": 1,
+      "fix": 8
+    },
+    "name:lower:0:o": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:lower:1:i": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:lower:1:l": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:lower:5:s": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:lower:8:b": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:lower:2:z": {
+      "keep": 0,
+      "fix": 8
+    },
+    "name:lower:rn:m": {
+      "keep": 1,
+      "fix": 8
+    },
+    "locality:upper:0:O": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:upper:1:I": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:upper:5:S": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:upper:8:B": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:upper:2:Z": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:upper:RN:M": {
+      "keep": 1,
+      "fix": 8
+    },
+    "locality:lower:0:o": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:lower:1:i": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:lower:1:l": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:lower:5:s": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:lower:8:b": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:lower:2:z": {
+      "keep": 0,
+      "fix": 8
+    },
+    "locality:lower:rn:m": {
+      "keep": 1,
+      "fix": 8
+    },
+    "street:upper:0:O": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:upper:1:I": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:upper:5:S": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:upper:8:B": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:upper:2:Z": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:upper:RN:M": {
+      "keep": 1,
+      "fix": 8
+    },
+    "street:lower:0:o": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:lower:1:i": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:lower:1:l": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:lower:5:s": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:lower:8:b": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:lower:2:z": {
+      "keep": 0,
+      "fix": 8
+    },
+    "street:lower:rn:m": {
+      "keep": 1,
+      "fix": 8
+    }
+  },
+  "blockClasses": {
+    "N": {
+      "n": 398,
+      "counts": {
+        "words": {
+          "one": 78,
+          "two": 208,
+          "few": 112,
+          "many": 0
+        },
+        "letters": {
+          "none": 0,
+          "low": 0,
+          "high": 398
+        },
+        "digits": {
+          "none": 398,
+          "few": 0,
+          "many": 0
+        },
+        "comma": {
+          "no": 398,
+          "yes": 0,
+          "end": 0
+        },
+        "end": {
+          "number": 0,
+          "word": 312,
+          "punct": 86,
+          "other": 0
+        },
+        "case": {
+          "upper": 148,
+          "title": 148,
+          "mixed": 102,
+          "none": 0
+        },
+        "frac": {
+          "no": 398,
+          "house": 0,
+          "counter": 0
+        },
+        "company": {
+          "no": 312,
+          "yes": 86
+        },
+        "title": {
+          "no": 398,
+          "yes": 0
+        },
+        "box": {
+          "no": 362,
+          "yes": 36
+        },
+        "street": {
+          "no": 398,
+          "yes": 0
+        },
+        "scanner": {
+          "no": 398,
+          "yes": 0
+        },
+        "phone": {
+          "no": 398,
+          "yes": 0
+        },
+        "date": {
+          "no": 398,
+          "yes": 0
+        },
+        "edge": {
+          "no": 398,
+          "yes": 0
+        },
+        "start": {
+          "number": 0,
+          "letter": 398,
+          "other": 0
+        },
+        "prev": {
+          "none": 306,
+          "number": 50,
+          "text": 18,
+          "scanner": 24
+        },
+        "next": {
+          "none": 54,
+          "number": 160,
+          "text": 168,
+          "scanner": 16
+        },
+        "hint": {
+          "none": 398,
+          "contactBeforeAddress": 0,
+          "streetAfterComma": 0,
+          "houseAfterAddress": 0
+        },
+        "position": {
+          "single": 20,
+          "first": 286,
+          "middle": 58,
+          "last": 34
+        },
+        "pattern": {
+          "meta": 0,
+          "contact": 0,
+          "houseonly": 0,
+          "address": 0,
+          "addressFragment": 0,
+          "description": 0,
+          "shortword": 78,
+          "text": 320,
+          "other": 0
+        },
+        "prevPattern": {
+          "none": 306,
+          "meta": 56,
+          "contact": 0,
+          "houseonly": 0,
+          "address": 18,
+          "addressFragment": 0,
+          "description": 0,
+          "shortword": 4,
+          "text": 14,
+          "other": 0
+        },
+        "nextPattern": {
+          "none": 54,
+          "meta": 46,
+          "contact": 72,
+          "houseonly": 0,
+          "address": 132,
+          "addressFragment": 18,
+          "description": 56,
+          "shortword": 0,
+          "text": 18,
+          "other": 2
+        }
+      }
+    },
+    "D": {
+      "n": 56,
+      "counts": {
+        "words": {
+          "one": 0,
+          "two": 52,
+          "few": 4,
+          "many": 0
+        },
+        "letters": {
+          "none": 0,
+          "low": 0,
+          "high": 56
+        },
+        "digits": {
+          "none": 56,
+          "few": 0,
+          "many": 0
+        },
+        "comma": {
+          "no": 56,
+          "yes": 0,
+          "end": 0
+        },
+        "end": {
+          "number": 0,
+          "word": 56,
+          "punct": 0,
+          "other": 0
+        },
+        "case": {
+          "upper": 0,
+          "title": 0,
+          "mixed": 56,
+          "none": 0
+        },
+        "frac": {
+          "no": 56,
+          "house": 0,
+          "counter": 0
+        },
+        "company": {
+          "no": 56,
+          "yes": 0
+        },
+        "title": {
+          "no": 56,
+          "yes": 0
+        },
+        "box": {
+          "no": 56,
+          "yes": 0
+        },
+        "street": {
+          "no": 56,
+          "yes": 0
+        },
+        "scanner": {
+          "no": 56,
+          "yes": 0
+        },
+        "phone": {
+          "no": 56,
+          "yes": 0
+        },
+        "date": {
+          "no": 56,
+          "yes": 0
+        },
+        "edge": {
+          "no": 56,
+          "yes": 0
+        },
+        "start": {
+          "number": 0,
+          "letter": 56,
+          "other": 0
+        },
+        "prev": {
+          "none": 0,
+          "number": 0,
+          "text": 56,
+          "scanner": 0
+        },
+        "next": {
+          "none": 2,
+          "number": 28,
+          "text": 18,
+          "scanner": 8
+        },
+        "hint": {
+          "none": 56,
+          "contactBeforeAddress": 0,
+          "streetAfterComma": 0,
+          "houseAfterAddress": 0
+        },
+        "position": {
+          "single": 0,
+          "first": 0,
+          "middle": 54,
+          "last": 2
+        },
+        "pattern": {
+          "meta": 0,
+          "contact": 0,
+          "houseonly": 0,
+          "address": 0,
+          "addressFragment": 0,
+          "description": 56,
+          "shortword": 0,
+          "text": 0,
+          "other": 0
+        },
+        "prevPattern": {
+          "none": 0,
+          "meta": 0,
+          "contact": 0,
+          "houseonly": 0,
+          "address": 0,
+          "addressFragment": 0,
+          "description": 0,
+          "shortword": 12,
+          "text": 44,
+          "other": 0
+        },
+        "nextPattern": {
+          "none": 2,
+          "meta": 16,
+          "contact": 18,
+          "houseonly": 0,
+          "address": 20,
+          "addressFragment": 0,
+          "description": 0,
+          "shortword": 0,
+          "text": 0,
+          "other": 0
+        }
+      }
+    },
+    "A": {
+      "n": 396,
+      "counts": {
+        "words": {
+          "one": 18,
+          "two": 88,
+          "few": 290,
+          "many": 0
+        },
+        "letters": {
+          "none": 0,
+          "low": 0,
+          "high": 396
+        },
+        "digits": {
+          "none": 70,
+          "few": 188,
+          "many": 138
+        },
+        "comma": {
+          "no": 36,
+          "yes": 342,
+          "end": 18
+        },
+        "end": {
+          "number": 326,
+          "word": 52,
+          "punct": 18,
+          "other": 0
+        },
+        "case": {
+          "upper": 0,
+          "title": 396,
+          "mixed": 0,
+          "none": 0
+        },
+        "frac": {
+          "no": 222,
+          "house": 174,
+          "counter": 0
+        },
+        "company": {
+          "no": 396,
+          "yes": 0
+        },
+        "title": {
+          "no": 396,
+          "yes": 0
+        },
+        "box": {
+          "no": 396,
+          "yes": 0
+        },
+        "street": {
+          "no": 396,
+          "yes": 0
+        },
+        "scanner": {
+          "no": 396,
+          "yes": 0
+        },
+        "phone": {
+          "no": 396,
+          "yes": 0
+        },
+        "date": {
+          "no": 396,
+          "yes": 0
+        },
+        "edge": {
+          "no": 396,
+          "yes": 0
+        },
+        "start": {
+          "number": 0,
+          "letter": 396,
+          "other": 0
+        },
+        "prev": {
+          "none": 82,
+          "number": 32,
+          "text": 266,
+          "scanner": 16
+        },
+        "next": {
+          "none": 140,
+          "number": 168,
+          "text": 34,
+          "scanner": 54
+        },
+        "hint": {
+          "none": 396,
+          "contactBeforeAddress": 0,
+          "streetAfterComma": 0,
+          "houseAfterAddress": 0
+        },
+        "position": {
+          "single": 22,
+          "first": 60,
+          "middle": 196,
+          "last": 118
+        },
+        "pattern": {
+          "meta": 0,
+          "contact": 52,
+          "houseonly": 0,
+          "address": 326,
+          "addressFragment": 18,
+          "description": 0,
+          "shortword": 0,
+          "text": 0,
+          "other": 0
+        },
+        "prevPattern": {
+          "none": 82,
+          "meta": 36,
+          "contact": 54,
+          "houseonly": 0,
+          "address": 18,
+          "addressFragment": 0,
+          "description": 38,
+          "shortword": 30,
+          "text": 138,
+          "other": 0
+        },
+        "nextPattern": {
+          "none": 140,
+          "meta": 152,
+          "contact": 0,
+          "houseonly": 50,
+          "address": 36,
+          "addressFragment": 0,
+          "description": 0,
+          "shortword": 6,
+          "text": 12,
+          "other": 0
+        }
+      }
+    },
+    "C": {
+      "n": 68,
+      "counts": {
+        "words": {
+          "one": 50,
+          "two": 18,
+          "few": 0,
+          "many": 0
+        },
+        "letters": {
+          "none": 50,
+          "low": 0,
+          "high": 18
+        },
+        "digits": {
+          "none": 0,
+          "few": 36,
+          "many": 32
+        },
+        "comma": {
+          "no": 68,
+          "yes": 0,
+          "end": 0
+        },
+        "end": {
+          "number": 68,
+          "word": 0,
+          "punct": 0,
+          "other": 0
+        },
+        "case": {
+          "upper": 0,
+          "title": 18,
+          "mixed": 0,
+          "none": 50
+        },
+        "frac": {
+          "no": 32,
+          "house": 36,
+          "counter": 0
+        },
+        "company": {
+          "no": 68,
+          "yes": 0
+        },
+        "title": {
+          "no": 68,
+          "yes": 0
+        },
+        "box": {
+          "no": 68,
+          "yes": 0
+        },
+        "street": {
+          "no": 68,
+          "yes": 0
+        },
+        "scanner": {
+          "no": 68,
+          "yes": 0
+        },
+        "phone": {
+          "no": 68,
+          "yes": 0
+        },
+        "date": {
+          "no": 68,
+          "yes": 0
+        },
+        "edge": {
+          "no": 68,
+          "yes": 0
+        },
+        "start": {
+          "number": 50,
+          "letter": 18,
+          "other": 0
+        },
+        "prev": {
+          "none": 0,
+          "number": 0,
+          "text": 68,
+          "scanner": 0
+        },
+        "next": {
+          "none": 18,
+          "number": 24,
+          "text": 8,
+          "scanner": 18
+        },
+        "hint": {
+          "none": 0,
+          "contactBeforeAddress": 0,
+          "streetAfterComma": 18,
+          "houseAfterAddress": 50
+        },
+        "position": {
+          "single": 0,
+          "first": 0,
+          "middle": 50,
+          "last": 18
+        },
+        "pattern": {
+          "meta": 0,
+          "contact": 0,
+          "houseonly": 50,
+          "address": 18,
+          "addressFragment": 0,
+          "description": 0,
+          "shortword": 0,
+          "text": 0,
+          "other": 0
+        },
+        "prevPattern": {
+          "none": 0,
+          "meta": 0,
+          "contact": 50,
+          "houseonly": 0,
+          "address": 0,
+          "addressFragment": 18,
+          "description": 0,
+          "shortword": 0,
+          "text": 0,
+          "other": 0
+        },
+        "nextPattern": {
+          "none": 18,
+          "meta": 50,
+          "contact": 0,
+          "houseonly": 0,
+          "address": 0,
+          "addressFragment": 0,
+          "description": 0,
+          "shortword": 0,
+          "text": 0,
+          "other": 0
+        }
+      }
+    },
+    "I": {
+      "n": 502,
+      "counts": {
+        "words": {
+          "one": 46,
+          "two": 302,
+          "few": 154,
+          "many": 0
+        },
+        "letters": {
+          "none": 32,
+          "low": 70,
+          "high": 400
+        },
+        "digits": {
+          "none": 172,
+          "few": 254,
+          "many": 76
+        },
+        "comma": {
+          "no": 430,
+          "yes": 72,
+          "end": 0
+        },
+        "end": {
+          "number": 286,
+          "word": 204,
+          "punct": 12,
+          "other": 0
+        },
+        "case": {
+          "upper": 54,
+          "title": 364,
+          "mixed": 52,
+          "none": 32
+        },
+        "frac": {
+          "no": 488,
+          "house": 0,
+          "counter": 14
+        },
+        "company": {
+          "no": 502,
+          "yes": 0
+        },
+        "title": {
+          "no": 502,
+          "yes": 0
+        },
+        "box": {
+          "no": 502,
+          "yes": 0
+        },
+        "street": {
+          "no": 502,
+          "yes": 0
+        },
+        "scanner": {
+          "no": 326,
+          "yes": 176
+        },
+        "phone": {
+          "no": 480,
+          "yes": 22
+        },
+        "date": {
+          "no": 474,
+          "yes": 28
+        },
+        "edge": {
+          "no": 502,
+          "yes": 0
+        },
+        "start": {
+          "number": 32,
+          "letter": 450,
+          "other": 20
+        },
+        "prev": {
+          "none": 128,
+          "number": 222,
+          "text": 138,
+          "scanner": 14
+        },
+        "next": {
+          "none": 302,
+          "number": 118,
+          "text": 56,
+          "scanner": 26
+        },
+        "hint": {
+          "none": 448,
+          "contactBeforeAddress": 54,
+          "streetAfterComma": 0,
+          "houseAfterAddress": 0
+        },
+        "position": {
+          "single": 0,
+          "first": 128,
+          "middle": 72,
+          "last": 302
+        },
+        "pattern": {
+          "meta": 428,
+          "contact": 72,
+          "houseonly": 0,
+          "address": 0,
+          "addressFragment": 0,
+          "description": 0,
+          "shortword": 0,
+          "text": 0,
+          "other": 2
+        },
+        "prevPattern": {
+          "none": 128,
+          "meta": 36,
+          "contact": 18,
+          "houseonly": 34,
+          "address": 168,
+          "addressFragment": 0,
+          "description": 16,
+          "shortword": 18,
+          "text": 84,
+          "other": 0
+        },
+        "nextPattern": {
+          "none": 302,
+          "meta": 54,
+          "contact": 0,
+          "houseonly": 0,
+          "address": 90,
+          "addressFragment": 0,
+          "description": 0,
+          "shortword": 12,
+          "text": 44,
+          "other": 0
+        }
+      }
+    }
+  },
+  "corrections": {
+    "r:0": {
+      "fix": 29,
+      "keep": 0
+    },
+    "1:o": {
+      "fix": 29,
+      "keep": 0
+    },
+    "1:0": {
+      "fix": 29,
+      "keep": 0
+    },
+    "l:o": {
+      "fix": 29,
+      "keep": 0
+    },
+    "l:0": {
+      "fix": 29,
+      "keep": 0
+    },
+    "i:o": {
+      "fix": 29,
+      "keep": 0
+    },
+    "i:0": {
+      "fix": 29,
+      "keep": 0
+    }
+  },
+  "batches": 46
 }
