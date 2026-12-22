@@ -63,6 +63,6 @@ function config(){
   data.config=next;data.error='';save();refresh();void flush();
  }catch(e){alert(e.message);}
 }
-window.RPFleet={start,update,stop,finish,show,config,flush};
+window.RPFleet={start,update,stop,finish,show,config,flush,hasTrip:()=>!!data.trip};
 window.addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush();});setInterval(flush,15000);
 })();
