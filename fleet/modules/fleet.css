@@ -2,3 +2,14 @@
 
 /* Keep map panes inside their panel, even if the vendor stylesheet is unavailable. */
 #map{position:relative;overflow:hidden}.map-placeholder{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;gap:12px}
+
+.view-all{margin-top:12px;width:100%;padding:8px}.view-all.chosen{background:#e8f0fd;border-color:#447bea;color:#2459a4}
+.timeline{max-height:300px;overflow:auto;margin-top:8px}
+.event-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.event-info{min-width:0}.event-info strong,.event-info small{display:block}.event-info small{font-size:12px;color:var(--muted)}
+.event-gps{padding:7px 12px}.history-note{margin-top:10px;padding:9px 10px;background:#edf3fa;border-radius:8px;color:#425c7c}
+.map-notice{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#f4f7fb;color:#526780;font-size:12px}.map-notice[hidden]{display:none}
+.fleet-plot{position:relative;width:100%;height:100%;background-color:#e9f0f3;background-image:linear-gradient(#cfdce150 1px,transparent 1px),linear-gradient(90deg,#cfdce150 1px,transparent 1px);background-size:35px 35px}
+.plot-label,.plot-point{position:absolute;padding:8px 12px;background:#f8fafcdd;border-radius:7px;color:#526780;font-size:12px;max-width:95%;z-index:2}.plot-label{top:8px;left:8px}.plot-point{bottom:8px;left:8px}.plot-point:empty{display:none}
+.gps-dot{position:absolute;transform:translate(-50%,-50%);padding:4px 7px;min-width:28px;min-height:28px;color:white;border:2px solid white;box-shadow:0 2px 6px #0005;font-size:11px;border-radius:20px;white-space:nowrap}.gps-dot.newest{border:3px solid white;box-shadow:0 0 0 3px #355d8c66}
+dialog label.remember{display:flex;align-items:center;gap:8px;font-size:14px}dialog label.remember input{width:18px;height:18px;margin:0;flex-shrink:0}
