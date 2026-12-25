@@ -86,7 +86,7 @@ textarea.control{min-height:130px;resize:vertical}
 }
 #importModal .modal{display:flex;flex-direction:column;overflow:hidden}
 #importModal .modal-header,#importModal .tabs{flex-shrink:0}
-#importTextPane,#importPhotoPane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+#importTextPane,#importPhotoPane,#importFilePane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
 #importModal .submit{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 12px var(--card)}
 
 .toast{position:fixed;top:75px;left:50%;transform:translateX(-50%);z-index:200;background:#0f172a;color:#fff;padding:9px 15px;border-radius:20px;font-size:12px;font-weight:750;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%;text-align:center}
@@ -249,6 +249,8 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 .rp-registry-challenge.interactive{background:#fff;border:1px solid #d5dce3;padding:10px;border-radius:10px;box-shadow:0 6px 24px #0003;pointer-events:auto}
 .rp-registry-challenge.interactive>p,.rp-registry-challenge.interactive>.rp-registry-cancel{display:block;margin:4px 0 8px;font-size:14px}
 .rp-registry-cancel{background:#e8edf2;color:#14263c;border:1px solid #cad3dd;padding:8px 14px;border-radius:6px;cursor:pointer}
+
+#excelColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px}#excelColumns .field{min-width:0}#excelColumns select{width:100%;min-width:0}.file-preview-row{border-bottom:1px solid var(--border,#d6dde5);padding:8px 2px;overflow-wrap:anywhere}#fileImportStatus{white-space:pre-wrap}#fileImportPreview{margin-bottom:8px}#documentFile{max-width:100%;box-sizing:border-box}
 </style>
  <script src="OCR/address_registry.js?v=1.0.2" defer></script>
 <script src="OCR/sources/packeta_zbox_lookup.js?v=1.1.0" defer></script>
@@ -261,7 +263,12 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <script src="OCR2/sources/ocr_packeta.js?v=0.2.3" defer></script>
 <script src="OCR2/ocr_cleaner.js?v=0.1.3" defer></script>
 <script src="OCR2/ai.js?v=1.5.0-online" defer></script>
+<script src="OCR2/localities324.js" defer></script>
+<script src="OCR2/document-ai324.js" defer></script>
+<script src="OCR2/document-import324.js" defer></script>
 <script src="OCR2/ocr_pipeline.js?v=0.1.8" defer></script>
+<script src="OCR2/file-import324.js" defer></script>
+<script src="OCR2/file-import-ui324.js" defer></script>
 <script src="fleet/modules/connector.js?v=0.1.0-r2" defer></script>
 <script src="registries/countries.js?v=2.3.42"></script>
 <script src="registries/route-country-context.js?v=2.3.42"></script>
@@ -280,7 +287,7 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.42 · test</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.44 · test</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -372,7 +379,7 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <!-- Import modal -->
 <div class="modal-backdrop" id="importModal"><div class="modal">
  <div class="modal-header"><span class="modal-title">Import zastávok</span><button class="close" onclick="closeModal('importModal')">×</button></div>
- <div class="tabs"><button class="tab active" id="tabText" onclick="showImportTab('text')">Textový zoznam</button><button class="tab" id="tabPhoto" onclick="showImportTab('photo')">FOTO</button></div>
+ <div class="tabs"><button class="tab active" id="tabText" onclick="showImportTab('text')">Textový zoznam</button><button class="tab" id="tabPhoto" onclick="showImportTab('photo')">FOTO</button><button class="tab" id="tabFile" onclick="showImportTab('file')">Excel / PDF</button></div>
  <section id="importTextPane">
   <div class="field"><label class="label">Vlož text zo skenera alebo rozvozového listu</label><textarea class="control" id="importText" oninput="updateImportChecks()" placeholder="Názov @ Adresa&#10;Firma ABC @ Dolný Kubín, Hlavná 12"></textarea></div>
   <button type="button" id="textImportCheck" class="submit import-check" disabled onclick="prepareImport()">Skontrolovať import</button>
@@ -395,11 +402,29 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
   </div>
   <div class="field"><label class="label">Nahraté fotografie</label><div id="photoFilesLabel" class="photo-file-list">Zatiaľ nie sú nahraté žiadne fotografie.</div></div>
   
+  <label class="note"><input id="photoLegacy" type="checkbox"> Použiť pôvodné spracovanie fotografií</label>
   <button type="button" id="runOcrButton" class="submit" onclick="runOCR()">🔎 Načítať zastávky</button>
   <div id="ocrProgress" hidden role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="ocrFill"></div><span id="ocrPercent">0 %</span></div><div id="ocrStatus" class="note"></div>
   <div class="field"><textarea class="control" id="ocrText" readonly aria-label="Rozpoznaný text" placeholder="Tu sa zobrazí rozpoznaný text..."></textarea></div>
   <details id="rawOcrDetails" hidden><summary>Surový text OCR (diagnostika)</summary><div class="field"><textarea class="control" id="rawOcrText" readonly aria-label="Surový OCR text pred spracovaním"></textarea></div></details>
   <button type="button" id="photoImportCheck" class="submit import-check" disabled onclick="useOCR2Result()">Skontrolovať import</button>
+ </section>
+ <section id="importFilePane" class="hidden">
+  <div class="field"><label class="label" for="documentFile">Vyber Excel, CSV alebo PDF</label>
+   <input class="control" type="file" id="documentFile" accept=".xlsx,.xls,.csv,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onchange="if(window.RPFileImportUI324&amp;&amp;window.RPFileImport324){RPFileImportUI324.selected(this)}else{document.getElementById('fileImportStatus').textContent='Import 2.3.44: nové moduly sa nenačítali. Skontroluj, či boli na GitHub nahraté všetky moduly OCR2.'}">
+   <p class="note">Súbor sa spracuje v zariadení. XLSX, CSV alebo PDF do 25 MB. PDF najviac 50 strán.</p>
+   <label class="note"><input id="legacyPDF" type="checkbox" onchange="if(window.RPFileImportUI324){RPFileImportUI324.selected(document.getElementById('documentFile'))}"> Použiť pôvodný PDF import pri načítaní</label>
+  </div>
+  <div id="excelMapping" hidden>
+   <div class="field"><label class="label" for="excelSheet">Hárok</label><select class="control" id="excelSheet" onchange="RPFileImportUI324.switchSheet()"></select></div>
+   <label class="note"><input id="excelUseAI" type="checkbox" onchange="RPFileImportUI324.toggleExcelAI()"> Rozpoznať celý hárok pomocou AI</label>
+   <div id="excelMappingControls"><div class="field"><label class="label" for="excelHeader">Hlavička tabuľky</label><select class="control" id="excelHeader" onchange="RPFileImportUI324.updateMap()"></select></div>
+   <div id="excelColumns"></div></div>
+  </div>
+  <div id="fileImportStatus" class="note" role="status" aria-live="polite">Import 2.3.44 · vyber súbor</div>
+  <div id="fileImportPreview" data-no-translate></div>
+  <details id="fileImportDiag" hidden><summary>Surový text a odložené návrhy</summary><textarea id="fileImportRaw" class="control" readonly aria-label="Diagnostika importu"></textarea></details>
+  <button type="button" class="submit import-check" id="fileImportCheck" disabled onclick="RPFileImportUI324.review()">Skontrolovať import</button>
  </section>
 </div></div>
 
@@ -1328,8 +1353,8 @@ async function deleteStop(){
  if(!confirmed||editingId!==id)return;
  state.stops=state.stops.filter(s=>s.id!==id);persist();render();closeModal('stopModal');toast('Zastávka zmazaná');editingId=null;
 }
-function openImport(){if(ocrRunning)return;clearRawOcr();ocr2Rows=[];ocr2IgnoredIncomplete=0;document.getElementById('ocrProgress').hidden=true;document.getElementById('importText').value='';document.getElementById('ocrText').value='';['photoInput','galleryInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});selectedPhotoFiles=[];renderPhotoFilesLabel();document.getElementById('ocrStatus').textContent='';showImportTab('text');updateImportChecks();openModal('importModal')}
-function showImportTab(t){document.getElementById('importTextPane').classList.toggle('hidden',t!=='text');document.getElementById('importPhotoPane').classList.toggle('hidden',t!=='photo');document.getElementById('tabText').classList.toggle('active',t==='text');document.getElementById('tabPhoto').classList.toggle('active',t==='photo')}
+function openImport(){if(ocrRunning)return;window.RPFileImportUI324?.reset();clearRawOcr();ocr2Rows=[];ocr2IgnoredIncomplete=0;document.getElementById('ocrProgress').hidden=true;document.getElementById('importText').value='';document.getElementById('ocrText').value='';['photoInput','galleryInput'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});selectedPhotoFiles=[];renderPhotoFilesLabel();document.getElementById('ocrStatus').textContent='';showImportTab('text');updateImportChecks();openModal('importModal')}
+function showImportTab(t){if(ocrRunning)return;if(t!=='photo')stopLiveCamera();for(const [kind,id,tab] of [['text','importTextPane','tabText'],['photo','importPhotoPane','tabPhoto'],['file','importFilePane','tabFile']]){document.getElementById(id).classList.toggle('hidden',kind!==t);document.getElementById(tab).classList.toggle('active',kind===t)}}
 function updateImportChecks(){document.getElementById('textImportCheck').disabled=!document.getElementById('importText').value.trim();document.getElementById('photoImportCheck').disabled=ocrRunning||!document.getElementById('ocrText').value.trim();}
 function clearRawOcr(){document.getElementById('rawOcrText').value='';const d=document.getElementById('rawOcrDetails');d.hidden=true;d.open=false;}
 function invalidateOCRResult(){clearRawOcr();ocr2Rows=[];ocr2IgnoredIncomplete=0;document.getElementById('ocrText').value='';document.getElementById('ocrProgress').hidden=true;updateImportChecks();}
@@ -1559,7 +1584,10 @@ async function runOCR(){
   document.getElementById('rawOcrText').value=result.text||'';document.getElementById('rawOcrDetails').hidden=!result.text;
   const localities=new Set((addressRegistry?.localities||[]).map(x=>normalizeRegistryText(x.name)));
   await RPLocalities.ready();
-  const processed=await window.OCR2Pipeline.process(result,{isLocality:s=>RPLocalities.hasName(s)||localities.has(normalizeRegistryText(s)),lookupAddress:lookupNationalAddress,registryLookup:address=>lookupNationalAddress(address,true),onProgress:p=>setOCRPercent(90+Math.min(9,Math.round(p*9)))});
+  const preservePacketa=result.pages.some(p=>window.OCR2Detector.detect(p)==='packeta'||p.packetaProbeConfirmed||window.OCR2Packeta.scannerHint(p));
+  const documentModel=!document.getElementById('photoLegacy').checked&&!preservePacketa?await window.RPDocumentImport.load():null;
+  const processed=documentModel?.active?window.RPDocumentImport.photoProcess(result,documentModel):await window.OCR2Pipeline.process(result,{isLocality:s=>RPLocalities.hasName(s)||localities.has(normalizeRegistryText(s)),lookupAddress:lookupNationalAddress,registryLookup:address=>lookupNationalAddress(address,true),onProgress:p=>setOCRPercent(90+Math.min(9,Math.round(p*9)))});
+  if(processed.documentReview?.length)document.getElementById('rawOcrText').value+='\n\n### AI – ODLOŽENÉ NÁVRHY ###\n'+processed.documentReview.map(r=>(r.name||'')+' @ '+(r.address||'')+' – '+(r.reason||'')+' '+(r.raw||'')).join('\n');
   const completeRows=processed.rows.filter(isCompleteOCRStop);
   ocr2IgnoredIncomplete=(processed.ignoredIncomplete||0)+processed.rows.length-completeRows.length;
   ocr2Rows=completeRows.map(r=>({id:uid(),name:r.name,address:r.address,addressStatus:r.addressStatus,addressCheck:r.addressStatus!=='ok',packages:'',hasCod:null,type:'dorucenie',done:false,retry:false,source:r.source,_ocr2:true,...(r.source==='packeta'?{packetaStrict:true}:{}),...(r.addressCorrection?{_ocrOriginalAddress:r.originalAddress}:{} )}));
@@ -1567,7 +1595,7 @@ async function runOCR(){
   setOCRPercent(100);
   const attention=processed.issues.length?' Pozor: strany '+processed.issues.join(', ')+' bez výsledku. Skontroluj fotografie.':'';
   const incompleteInfo=ocr2IgnoredIncomplete?' Vynechané neúplné záznamy: '+ocr2IgnoredIncomplete+'. Porovnaj počet zastávok so zdrojom.':'';
-  const aiInfo=processed.ai?.status==='active'?' AI: '+processed.ai.batches+' dávok. Opravené adresy podľa registra: '+(processed.ai.addressCorrected||0)+'.':processed.ai?.status==='unavailable'?' AI nedostupná – použité základné OCR2.':'';
+  const aiInfo=processed.ai?.status==='document'?' AI dokumentov aktívna ('+processed.ai.documents+' dokumentov).':documentModel&&!documentModel.active?' AI dokumentov nedostupná: '+documentModel.reason+' Použité pôvodné OCR2.':processed.ai?.status==='active'?' AI: '+processed.ai.batches+' dávok. Opravené adresy podľa registra: '+(processed.ai.addressCorrected||0)+'.':processed.ai?.status==='unavailable'?' AI nedostupná – použité základné OCR2.':'';
   const packet=processed.packeta;
   const packetaInfo=packet?.reviewed||packet?.unresolved?.length?' Packeta — AI: '+(packet.ai==='active'?'aktívna':'nedostupná')+', jedinečné overené boxy: '+packet.unique+', zlúčené opakované zhody: '+packet.duplicates+', opravené/normalizované: '+packet.uniqueChanged+', podobné názvy: '+packet.uniqueNear+(packet.recoveredPages.length?', obnovený výsledok z fotky '+packet.recoveredPages.join(', '):'')+'.':'';
   if(packet?.unresolved?.length)document.getElementById('rawOcrText').value+='\n\n### PACKETA — NEOVERENÉ OCR POKUSY (nie počet zastávok) ###\n'+packet.unresolved.map(r=>'Foto '+r.page+': '+r.name+' @ '+r.address).join('\n');
@@ -1817,7 +1845,7 @@ function toggleNavMenu(){const m=document.getElementById('navMenu');m.hidden=!m.
 document.addEventListener('click',e=>{if(!e.target.closest('.nav-picker'))closeNavMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNavMenu()});
 function resizeStopFields(){for(const id of ['stopName','stopAddress']){const el=document.getElementById(id);el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}}
 function setOCRPercent(n){const p=document.getElementById('ocrProgress');p.hidden=false;p.setAttribute('aria-valuenow',n);document.getElementById('ocrFill').style.width=n+'%';document.getElementById('ocrPercent').textContent=n+' %'}
-function clearImportData(){clearRawOcr();ocr2Rows=[];ocr2IgnoredIncomplete=0;stopLiveCamera();selectedPhotoFiles=[];pendingImport=[];for(const id of ['importText','ocrText','galleryInput','photoInput'])document.getElementById(id).value='';document.getElementById('reviewList').replaceChildren();document.getElementById('ocrStatus').textContent='';document.getElementById('ocrProgress').hidden=true;renderPhotoFilesLabel();updateImportChecks()}
+function clearImportData(){window.RPFileImportUI324?.reset();clearRawOcr();ocr2Rows=[];ocr2IgnoredIncomplete=0;stopLiveCamera();selectedPhotoFiles=[];pendingImport=[];for(const id of ['importText','ocrText','galleryInput','photoInput'])document.getElementById(id).value='';document.getElementById('reviewList').replaceChildren();document.getElementById('ocrStatus').textContent='';document.getElementById('ocrProgress').hidden=true;renderPhotoFilesLabel();updateImportChecks()}
 function resetActiveRoute(){delete state.proJourney;fleetCall('finish',fleetSnapshot(),true);deadlineContext=null;deadlineEpochs={};deadlineAcknowledged.clear();delete state.actualStart;setPlannedStartFields('');delete state.finishedAt;state.stops=[];state.origin=state.rememberedDepot||'';state.originCoords=null;state.endAddress='';state.returnToDepot=false;state.routeSortedOnce=false;state.navigation=state.defaultNavigation||'';state.stepStatus={location:'idle',sort:'idle',start:'idle'};state.date=todayKey();routeStopPointsById={};routeEtaById={};routeTimingActive=false;routeTimingCurrentPoint=null;window.routeFinalEta=null;lastAlgoMatrix=null;lastAlgoStopIds=[];lastAlgoStartPoint=null;lastAlgoRoadDistances=false;lastAlgoIndexById=null;sessionGeocodeCache={};syncPlannerInputs();document.getElementById('plannerStatus').textContent='';document.getElementById('statRouteDistance').textContent='Zostáva: — km';document.getElementById('statRouteEnd').textContent='—';setRouteTimingProgress('',false);closeNavMenu();}
 async function deleteRoute(){if(sortingRoute||routeTimingBusy||ocrRunning){toast('Počkaj na dokončenie spracovania.');return}if(!await showResortConfirmation({title:'Vymazať trasu?',message:'Všetky údaje aktuálnej trasy budú odstránené. Nastavenia a registre zostanú zachované.',icon:'🗑️',confirmText:'Áno, vymazať',danger:true}))return;if(sortingRoute||routeTimingBusy||ocrRunning)return;resetActiveRoute();clearImportData();persist();render();toast('Trasa vymazaná')}
 
