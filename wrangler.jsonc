@@ -1,0 +1,15 @@
+{
+  "name": "routepilot-gateway",
+  "main": "gateway.mjs",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {"enabled": false},
+  "services": [{"binding":"REGISTRY","service":"routepilot-registries"}],
+  "ratelimits": [
+    {"name":"IP_LIMIT","namespace_id":"627501","simple":{"limit":120,"period":60}},
+    {"name":"SESSION_LIMIT","namespace_id":"627502","simple":{"limit":6,"period":60}},
+    {"name":"LOOKUP_LIMIT","namespace_id":"627503","simple":{"limit":60,"period":60}},
+    {"name":"POOL_LIMIT","namespace_id":"627504","simple":{"limit":400,"period":60}}
+  ]
+}
