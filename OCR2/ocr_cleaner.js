@@ -10,7 +10,7 @@
   if(!result.address.trim()||typeof ctx.lookupAddress!=='function')return result;
   try{
    const match=await ctx.lookupAddress(result.address);
-   if(!match||match.registryAmbiguous||match.partialMatch||match.approx!==false||match.source!=='Register adries SR'||!Number.isFinite(match.lat)||!Number.isFinite(match.lon)||match.lat<47||match.lat>50||match.lon<16||match.lon>23||!String(match.formattedAddress||'').trim())return result;
+   if(!match||match.registryAmbiguous||match.partialMatch||match.approx!==false||!(match.registryOnline===true&&['SK','CZ','AT','PL'].includes(match.registryCountry)&&Number.isFinite(match.lat)&&Number.isFinite(match.lon)||match.source==='Register adries SR'&&Number.isFinite(match.lat)&&Number.isFinite(match.lon)&&match.lat>=47&&match.lat<=50&&match.lon>=16&&match.lon<=23)||!String(match.formattedAddress||'').trim())return result;
    // Keep the user's valid alternative spelling/number rather than silently modifying it.
    if(C.key(match.formattedAddress)===C.key(result.address))result.address=match.formattedAddress;
    result.addressStatus='ok';
@@ -46,5 +46,5 @@
   }
   return out;
  }
- root.OCR2Cleaner={version:'0.1.2',clean,verifyAddress};
+ root.OCR2Cleaner={version:'0.1.3',clean,verifyAddress};
 })(globalThis);

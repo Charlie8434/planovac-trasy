@@ -1,47 +1,49 @@
-RoutePilot 2.3.36 – prevádzkový test 2 (23.12.2026)
-=================================================
-Pripravené na GitHub Pages; bez registrácie, licencií, Python servera.
-Pôvodný Fleet pilot už používal číslo 2.3.36. Kvôli rozlíšeniu je v hlavičke
-tejto aktualizácie „v2.3.36 · test 2“.
+RoutePilot 2.3.38 – GITHUB TEST, ONLINE REGISTRE
+================================================
+Základ: GitHub pilot 2.3.37, prenesená funkčnosť DEV 3.0.15.
+Bez prihlasovania/registrácie a bez Python servera. Iba súkromné
+testovanie aplikácie na PC/iPhone. Nie je to produkčné licencovanie.
 
-POSTUP:
-1. Dokonči aktuálnu trasu a odošli čakajúce udalosti Fleetu.
-   Odlož si zálohu cez Nastavenia > Záloha. Na GitHube si uchovaj
-   predchádzajúci index.html a fleet/modules/connector.js.
-2. Do EXISTUJÚCEHO koreňa repozitára planovac-trasy nahraj obsah ZIP:
+1. Dokonči aktívnu jazdu, počkaj na Fleet prenos a zálohuj trasu.
+2. Do rozbaleného balíka skopíruj súbor pl.json z funkčnej DEV verzie:
+      RP DEV/dev/localities/pl.json
+   do:
+      registries/localities/pl.json
+   Očakávaný počet názvov/aliasov PL: 35 410.
+   Pribalené sú už SK (3 905), CZ (11 050), AT (13 681).
+3. Do existujúceho GitHub repozitára planovac-trasy nahraj:
    - index.html (nahradiť)
-   - i18n/ (nový priečinok, všetkých 6 JS)
-   - fleet/modules/connector.js (nahradiť IBA tento súbor)
-   Súbor README nemusíš nahrávať.
-   Ostatné súbory vrátane OCR, OCR2, AI modelu, registrov, fleet/index.html,
-   dashboard.js, fleet.css a Cloudflare Workeru NEZMENIŤ.
-3. Po publikovaní obnov stránku na iPhone; skontroluj hlavičku „test 2“.
-   Používaj pôvodnú adresu GitHub Pages. Nemaž dáta Safari/PWA, aby zostali
-   zachované pôvodné trasy, zákazníci, lokálny register a kuriérsky kľúč.
-   Pre návrat stačí obnoviť pôvodný index a connector z GitHub histórie.
-4. Jazyk: Nastavenia > Jazyk. English, Čeština, Deutsch, Polski, Slovenčina.
-   Zmena obnoví stránku, existujúca trasa aj nastavenia sa zachovajú.
-   Predvolená slovenčina pre existujúcich testerov; angličtina je v zozname prvá.
-   Diagnostika, právne texty a časť Fleet stavových hlášok zostávajú v slovenčine.
-   Preklady nemenia adresy ani krajinu; táto verzia používa slovenský register.
+   - registries/ (nový priečinok vrátane všetkých 4 zoznamov obcí)
+   - i18n/ (nahradiť jazykové súbory)
+   - OCR2/ai.js, OCR2/ocr_cleaner.js, OCR2/ocr_pipeline.js (nahradiť)
+   NEMAŽ existujúce OCR, OCR2, fleet, operations ani iné ich súbory.
+   Najmä OCR2/model.json s novým natrénovaným modelom NEMENIŤ.
+   Balík neobsahuje model.json, komprimované registre ani tajné kľúče.
+   Priečinok tests/ a tento README netreba zverejniť.
+4. Po publikovaní obnov stránku GitHub Pages na iPhone (v2.3.38 · test).
+   Nastavenia > Register adries > Testovací kľúč registra.
+   Zadaj existujúci REGISTRY_KEY a stlač Uložiť kľúč a otestovať.
+   Kľúč sa NEVKLADÁ do GitHubu, HTML, JS ani URL.
+   Platí iba v aktuálnej karte/safari session. Nová karta ho môže vyžadovať.
+   Tento spoločný testovací kľúč nie je vhodný do verejnej produkcie;
+   tam vyžadujeme autentifikáciu používateľa a jeho povolenia.
+5. Otestuj 4 trasy. Keď je názov mesta nejednoznačný, použi PSČ
+   alebo individuálnu krajinu v úprave zastávky. Bez kľúča môže
+   SK/CZ využiť starú lokálnu databázu alebo cache, AT/PL nie.
 
-ZMENY:
-- Naplánovať čas odjazdu: iba HH:MM; nepovinné. Minulý čas sa pri novom
-  plánovaní chápe ako zajtrajší. Pri skutočnom štarte platí aktuálny čas.
-  Plán je možné zrušiť pred štartom. Starý budúci čas sa zachová pri migrácii.
-- Zapamätanie depa: Nastavenia > zadaj adresu > zaškrtni > Uložiť.
-- Po vybavení všetkých zastávok dokonči návrat do depa (ak je nastavený),
-  potom stlač zelené „Ukončiť trasu“ pod poslednou kartou a potvrď.
-  Trasa zostane uložená, odošle sa existujúci Fleet finish stav.
-  Zrušenie rozpracovanej trasy naďalej posiela route_cancelled.
-- Fleet zostáva kompatibilný s aktuálnym Workerom; GPS len pri potvrdení
-  zastávky. GPS história, EČV/km a export reportov ostávajú v 3.0.6 DEV,
-  pretože vyžadujú samostatnú aktualizáciu backendu a dashboardu.
-- OCR engine/parser/AI, registre, geokódovanie a cestná matica sa nemenia.
+Automatické sťahovanie veľkého SK registra bolo vypnuté. Existujúca
+IndexedDB sa nemaže; presné GPS sa ukladajú lokálne. Pri prechode
+na nový resolver sa GPS neaktívnej starej trasy zneplatnia.
+Zastávky zostávajú, trasu znovu zoraď. Aktívnu jazdu aktualizovať
+neodporúčame. Existujúce ukladacie kľúče a Fleet protokol ostávajú.
 
-OVERENIE:
-PASS Node: 5 jazykov, plánovaný čas, potvrdenie/zrušenie konca, chyba
-Fleet frontu, opakovaný koniec, offline front a existujúci Fleet protokol.
-PASS syntax JS, kontrola ID HTML, nezmenený OCR, cestná matica a geokódovanie.
-Vizuálny test Safari/iPhone, reálny Cloudflare a OCR na fotografiách vykoná
-tester. Nie je to verejné komerčné vydanie.
+Registre: SK Register adries SR; CZ ČÚZK, RÚIAN 30.11.2026 (CC BY 4.0);
+PL GUGiK, PRG 23.12.2026; AT © Österreichisches Adressregister, data of
+the record date 01.10.2026. Dodaná licenčná príloha AT uvádza 01.04.2026,
+pred verejným komerčným použitím rozpor dátumov over. Testovací režim.
+
+Automatizované testy: pôvodné pilotné testy (Fleet, prevádzka,
+jazyky, ukladanie, časovanie) prešli; 40 adries cez skutočný kód
+Workera s lokálnymi SK/CZ/AT indexmi a PL testovacou vzorkou 40/40.
+Kompletný PL zoznam sa generoval na tvojom PC, preto ho treba
+skopírovať. Živý test v Safari/GitHub Pages ešte neprebehol.

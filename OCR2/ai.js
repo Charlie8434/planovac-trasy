@@ -322,7 +322,7 @@ function evaluate(model,rows,options={}){
 // Check every learned candidate; contradictory evidence is resolved only
 // by an exact unique registry record, never by the model score.
 const registryKeyText=s=>norm(s).replace(/[^a-z0-9/]+/g,' ').replace(/\s*\/\s*/g,'/').trim();
-const exactPoint=m=>!!m&&!m.registryAmbiguous&&!m.registryUnavailable&&!m.registryNoGPS&&!m.partialMatch&&m.approx===false&&m.source==='Register adries SR'&&Number.isFinite(m.lat)&&Number.isFinite(m.lon)&&m.lat>=47&&m.lat<=50&&m.lon>=16&&m.lon<=23&&!!tidy(m.formattedAddress)&&typeof m.registryKey==='string'&&!!m.registryKey;
+const exactPoint=m=>!!m&&!m.registryAmbiguous&&!m.registryUnavailable&&!m.registryNoGPS&&!m.partialMatch&&m.approx===false&&(m.registryOnline===true&&['SK','CZ','AT','PL'].includes(m.registryCountry)&&Number.isFinite(m.lat)&&Number.isFinite(m.lon)||m.source==='Register adries SR'&&Number.isFinite(m.lat)&&Number.isFinite(m.lon)&&m.lat>=47&&m.lat<=50&&m.lon>=16&&m.lon<=23)&&!!tidy(m.formattedAddress)&&typeof m.registryKey==='string'&&!!m.registryKey;
 const canonicalAddress=(value,m)=>registryKeyText(value)===registryKeyText(m.formattedAddress)?m.formattedAddress:value;
 const MAX_REGISTRY_VARIANTS=12;
 function registryAddressCandidates(model,raw){

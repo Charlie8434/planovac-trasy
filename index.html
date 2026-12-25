@@ -251,22 +251,26 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <script src="OCR2/sources/ocr_generic.js?v=0.1.0" defer></script>
 <script src="OCR2/sources/ocr_toptrans.js?v=0.2.0" defer></script>
 <script src="OCR2/sources/ocr_packeta.js?v=0.2.3" defer></script>
-<script src="OCR2/ocr_cleaner.js?v=0.1.2" defer></script>
-<script src="OCR2/ai.js?v=1.5.0" defer></script>
-<script src="OCR2/ocr_pipeline.js?v=0.1.7" defer></script>
+<script src="OCR2/ocr_cleaner.js?v=0.1.3" defer></script>
+<script src="OCR2/ai.js?v=1.5.0-online" defer></script>
+<script src="OCR2/ocr_pipeline.js?v=0.1.8" defer></script>
 <script src="fleet/modules/connector.js?v=0.1.0-r2" defer></script>
-<script src="i18n/en.js?v=2.3.37"></script>
-<script src="i18n/cs.js?v=2.3.37"></script>
-<script src="i18n/de.js?v=2.3.37"></script>
-<script src="i18n/pl.js?v=2.3.37"></script>
-<script src="i18n/sk.js?v=2.3.37"></script>
-<script src="i18n/runtime.js?v=2.3.37"></script>
-<script src="operations/pro-operations.js?v=2.3.37"></script>
+<script src="registries/countries.js?v=2.3.38"></script>
+<script src="registries/cz-registry.js?v=2.3.38"></script>
+<script src="registries/online-registry.js?v=2.3.38"></script>
+<script src="registries/localities.js?v=2.3.38"></script>
+<script src="i18n/en.js?v=2.3.38"></script>
+<script src="i18n/cs.js?v=2.3.38"></script>
+<script src="i18n/de.js?v=2.3.38"></script>
+<script src="i18n/pl.js?v=2.3.38"></script>
+<script src="i18n/sk.js?v=2.3.38"></script>
+<script src="i18n/runtime.js?v=2.3.38"></script>
+<script src="operations/pro-operations.js?v=2.3.38"></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.37 · test</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.38 · test</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -344,7 +348,7 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
  <input type="hidden" id="stopId">
  <div class="field"><label class="label">Typ úlohy</label><div class="choice"><button id="kindDelivery" class="active" onclick="setKind('dorucenie')">📦 Doručenie</button><button id="kindPickup" onclick="setKind('zvoz')">🔄 Zvoz</button></div></div>
  <div class="field"><label class="label">Názov firmy / meno *</label><textarea rows="1" class="control edit-stop-text" id="stopName" placeholder="Názov alebo meno" oninput="resizeStopFields()"></textarea></div>
- <div id="packetaGpsDetail" class="field" hidden></div><div class="field" id="stopAddressField"><label class="label">Adresa *</label><textarea rows="1" class="control edit-stop-text" id="stopAddress" placeholder="Obec, ulica, číslo" oninput="resizeStopFields()"></textarea></div>
+ <div id="packetaGpsDetail" class="field" hidden></div><div class="field" id="stopAddressField"><label class="label">Adresa *</label><textarea rows="1" class="control edit-stop-text" id="stopAddress" placeholder="Obec, ulica, číslo" oninput="resizeStopFields()"></textarea></div><div class="field" id="stopCountryField"><label class="label" for="stopCountry">Krajina zastávky</label><select class="control" id="stopCountry"></select></div>
  <div class="field"><div class="deadline-input-row"><span class="label-inline">Doručiť do</span><select class="control" id="stopDeadlineHour" aria-label="Hodina doručenia"><option value="">HH</option></select><span class="deadline-spacer">:</span><select class="control" id="stopDeadlineMinute" aria-label="Minúta doručenia"><option value="">MM</option></select></div><div class="note">Nepovinné. Upozornenie sa porovná s odhadovaným časom príchodu.</div></div>
  <div class="grid2">
   <div class="field" style="display:none"><label class="label">Počet balíkov (nepovinné)</label><input class="control" id="stopPackages" placeholder="napr. 2 balíky"></div>
@@ -430,10 +434,26 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
   <button class="submit secondary" onclick="importBackup()">Obnoviť zálohu</button>
  </section>
  <section id="registryPane" class="hidden">
-  <p class="note">Celoslovenský register sa pri prvom spustení stiahne a uloží do IndexedDB. Po dokončení je dostupný aj offline. Počas inštalácie nechaj aplikáciu otvorenú.</p>
-  <div class="registry-status" id="registryStatus"><strong>Databáza adries</strong>Nie je načítaná.</div>
-   <button class="submit" id="registryImportBtn" onclick="initializeNationalRegistry(true)">📂 Obnoviť register zo servera</button>
-   <p class="note">Register sa neukladá do zálohy trasy. Zákaznícke údaje sa pri lokálnom vyhľadávaní neodosielajú.</p>
+  <div class="registry-status">
+   <strong>Podporované krajiny</strong>
+   <div><span>Slovensko</span> · <span>Česko</span> · <span>Rakúsko</span> · <span>Poľsko</span></div>
+   <p class="note">RP automaticky určí krajinu podľa mesta alebo obce. Pri zhodách vo viacerých podporovaných krajinách overí každý príslušný register. PSČ ani označenie krajiny nie sú povinné.</p>
+  </div>
+  <div class="registry-status">
+   <strong>Online register adries</strong>
+   <p id="localityDirectoryStatus" role="status"></p>
+   <p id="onlineRegistryStatus" role="status">Zadaj testovací kľúč registra.</p>
+   <label class="label" for="onlineRegistryKey">Testovací kľúč registra</label>
+   <input id="onlineRegistryKey" class="control" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+   <button class="submit" onclick="connectOnlineRegistry()">Uložiť kľúč a otestovať</button>
+   <button class="submit secondary" onclick="disconnectOnlineRegistry()">Odpojiť register</button>
+   <button class="submit secondary" onclick="clearOnlineRegistryCache()">Vymazať lokálnu pamäť adries</button>
+   <p class="note">Kľúč platí v tejto karte pre testovanie. Dopyt do registra odosiela iba časti adresy, nie mená zákazníkov ani údaje trasy. Presné GPS výsledky sa ukladajú v zariadení.</p>
+   <p class="note">Pri záložnom Google vyhľadávaní v SR sa môže odoslať aj názov zastávky.</p>
+   <p class="note">Bez internetu sú dostupné uložené GPS výsledky a predtým pripravené lokálne registre. Celé registre sa automaticky nesťahujú.</p>
+   <div id="registryStatus" hidden></div><div id="czRegistryStatus" hidden></div>
+   <p class="note">SK: Register adries SR · CZ: ČÚZK, RÚIAN 30. 11. 2026 · AT: © Österreichisches Adressregister / BEV · PL: GUGiK, PRG · WGS84.</p>
+  </div>
  </section>
  <section id="fleetPane" class="hidden">
   <p class="note">Interný test Fleet 0.1.0. Prenos je predvolene vypnutý. Odosiela sa priebeh jazdy a aktuálna GPS poloha iba po potvrdení zastávky. Bez názvov, adries a fotografií zákazníkov.</p>
@@ -521,7 +541,7 @@ function load(){
  try{localStorage.removeItem(LEGACY_STORE);localStorage.removeItem(ROUTE_GEOCODE_CACHE_KEY)}catch(e){}
  // Do not persist here: route runtime globals have not yet been restored from state.
 }
-function restoreRouteRuntime(){routeStopPointsById=state.routeStopPointsById&&typeof state.routeStopPointsById==='object'?state.routeStopPointsById:{};routeEtaById=state.routeEtaById&&typeof state.routeEtaById==='object'?state.routeEtaById:{};routeTimingActive=!!state.routeTimingActive;routeTimingCurrentPoint=state.routeTimingCurrentPoint||null;window.routeFinalEta=state.routeFinalEta||null;state.serviceMode=state.serviceMode==='individual'?'individual':'average';state.serviceMinutes=normalizeServiceMinutes(state.serviceMinutes)??0;renderServiceSettings();}
+function restoreRouteRuntime(){routeStopPointsById=state.routeStopPointsById&&typeof state.routeStopPointsById==='object'?state.routeStopPointsById:{};routeEtaById=state.routeEtaById&&typeof state.routeEtaById==='object'?state.routeEtaById:{};routeTimingActive=!!state.routeTimingActive;if(state.registryResolverVersion!==2&&!routeTimingActive){for(const stop of state.stops){if(!isZbox(stop)){delete routeStopPointsById[stop.id];delete stop.registryCountry;stop.addressCheck=true;}}state.routeSortedOnce=false;state.stepStatus.sort='idle';state.stepStatus.start='idle';routeEtaById={};state.routeEtaById={};state.routeFinalEta=null;state.registryResolverVersion=2;}routeTimingCurrentPoint=state.routeTimingCurrentPoint||null;window.routeFinalEta=state.routeFinalEta||null;state.serviceMode=state.serviceMode==='individual'?'individual':'average';state.serviceMinutes=normalizeServiceMinutes(state.serviceMinutes)??0;renderServiceSettings();}
 function closeModal(id){if(id==='importModal'&&ocrRunning){toast('Počkaj na dokončenie OCR.');return;}document.getElementById(id).classList.remove('open');if(id==='importModal')stopLiveCamera()}
 function openModal(id){document.getElementById(id).classList.add('open')}
 function toggleTheme(){state.theme=state.theme==='dark'?'light':'dark';applyTheme();persist()}
@@ -532,11 +552,11 @@ function packetaStopPoint(s){const p=s&&s.packetaGps;if(p&&Number.isFinite(Numbe
 // Navigation uses the exact same per-stop coordinates already used by route planning.
 // Packeta's registered Z-BOX pin has priority; otherwise use the route geocoder point.
 function navigationStopPoint(s){const packetaPoint=packetaStopPoint(s);if(packetaPoint)return packetaPoint;if(isZbox(s))return null;const point=s&&routeStopPointsById&&routeStopPointsById[s.id];if(point&&Number.isFinite(Number(point.lat))&&Number.isFinite(Number(point.lon)))return {lat:Number(point.lat),lon:Number(point.lon)};return null}
-function navigateStop(event,index,url){const s=state.stops[index];if(isZbox(s)&&!packetaStopPoint(s)){event.preventDefault();alert('GPS Z-BOXu nie je overené. Uprav zastávku alebo zoraď trasu znova.');return false;}return navigateFromGps(event,url);}
+function navigateStop(event,index,url){const s=state.stops[index];if(!isZbox(s)&&!navigationStopPoint(s)&&RPCountries.candidates(s.address,s.countryOverride||s.registryCountry||'').length!==1){event.preventDefault();alert('Skontroluj adresu a krajinu zastávky.');return false;}if(isZbox(s)&&!packetaStopPoint(s)){event.preventDefault();alert('GPS Z-BOXu nie je overené. Uprav zastávku alebo zoraď trasu znova.');return false;}return navigateFromGps(event,url);}
 function navigateFromGps(event,url){event.preventDefault();const app=state.navigation;if(!NAV_APPS.includes(app)){toast('Najprv vyber navigáciu.');return false;}const dest=new URL(url).searchParams.get('destination');const coords=/^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/.test(dest||'');if(app==='Sygic'&&!coords){alert('Sygic potrebuje GPS súradnice zastávky.');return false;}const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform);let target;if(app==='Google Maps'){target=mobile&&/iPhone|iPad|iPod|Mac/i.test(navigator.userAgent)?'comgooglemaps://?daddr='+encodeURIComponent(dest)+'&directionsmode=driving':'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode=driving&dir_action=navigate';}else if(app==='Waze'){target='https://waze.com/ul?'+(coords?'ll=':'q=')+encodeURIComponent(dest)+'&navigate=yes';}else if(app==='Apple Maps'){target='https://maps.apple.com/?daddr='+encodeURIComponent(dest)+'&dirflg=d';}else{const [lat,lon]=dest.split(',');target='com.sygic.aura://coordinate|'+lon+'|'+lat+'|drive';}persist();window.location.assign(target);return false;}
 
-function mapsUrl(index){const s=state.stops[index];const point=navigationStopPoint(s);if(point){const coords=point.lat+','+point.lon;return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coords)+'&travelmode=driving'}let address=cleanAddress(s.address);const parts=address.split(',').map(x=>x.trim()).filter(Boolean);if(parts.length>1&&parts[1].toLocaleLowerCase('sk').startsWith(parts[0].toLocaleLowerCase('sk')+' ')){address=parts.slice(1).join(', ')}const destination=[address,'Slovensko'].filter(Boolean).join(', ');const dest=encodeURIComponent(destination);return 'https://www.google.com/maps/dir/?api=1&destination='+dest+'&travelmode=driving'}
-function mapsNameUrl(index){const s=state.stops[index];const point=isZbox(s)?navigationStopPoint(s):null;if(point){const coords=point.lat+','+point.lon;return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coords)+'&travelmode=driving'}const name=String(s.name||'').trim();const address=cleanAddress(s.address);const destination=[name,address,'Slovensko'].filter(Boolean).join(', ');return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving'}
+function mapsUrl(index){const s=state.stops[index];const point=navigationStopPoint(s);if(point){const coords=point.lat+','+point.lon;return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coords)+'&travelmode=driving'}let address=cleanAddress(s.address);const parts=address.split(',').map(x=>x.trim()).filter(Boolean);if(parts.length>1&&parts[1].toLocaleLowerCase('sk').startsWith(parts[0].toLocaleLowerCase('sk')+' ')){address=parts.slice(1).join(', ')}const destination=RPCountries.qualify(address,s.countryOverride||s.registryCountry||'');const dest=encodeURIComponent(destination);return 'https://www.google.com/maps/dir/?api=1&destination='+dest+'&travelmode=driving'}
+function mapsNameUrl(index){const s=state.stops[index];const point=isZbox(s)?navigationStopPoint(s):null;if(point){const coords=point.lat+','+point.lon;return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coords)+'&travelmode=driving'}const name=String(s.name||'').trim();const address=cleanAddress(s.address);const destination=[name,RPCountries.qualify(address,s.countryOverride||s.registryCountry||'')].filter(Boolean).join(', ');return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving'}
 function handleNativeDrag(grip,card,index){grip.addEventListener('dragstart',e=>{dragIndex=index;card.classList.add('dragging');e.dataTransfer.effectAllowed='move'});grip.addEventListener('dragend',()=>{dragIndex=null;card.classList.remove('dragging')})}
 function setStepStatus(step,status){
  state.stepStatus=state.stepStatus||{location:'idle',sort:'idle',start:'idle'};
@@ -620,7 +640,7 @@ function loadOriginMapLibrary(){
  });return originMapLibPromise;
 }
 function setOriginMapMarker(lat,lon,pan=true){originMapSelected={lat:Number(lat),lon:Number(lon)};if(!originLeafletMap||!window.L)return;if(!originLeafletMarker){originLeafletMarker=L.marker([lat,lon],{draggable:true}).addTo(originLeafletMap);originLeafletMarker.on('dragend',e=>{const p=e.target.getLatLng();setOriginMapMarker(p.lat,p.lng,false);});}else originLeafletMarker.setLatLng([lat,lon]);if(pan)originLeafletMap.setView([lat,lon],Math.max(originLeafletMap.getZoom(),16));document.getElementById('originMapStatus').textContent='Vybraný bod: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+'. Značku môžeš potiahnuť na presné miesto.';}
-async function geocodeOriginText(query){const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=sk&q='+encodeURIComponent(query);const response=await fetch(url,{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Vyhľadávanie adresy nie je dostupné.');const data=await response.json();if(!data.length)throw new Error('Adresu sa nepodarilo nájsť. Môžeš ju vybrať priamo na mape.');return {lat:Number(data[0].lat),lon:Number(data[0].lon),display_name:data[0].display_name};}
+async function geocodeOriginText(query){const a=RPCountries.address(query);if(!a.enabled)throw Error('Krajina nie je povolená.');const local=await lookupNationalAddress(query,true);if(local&&Number.isFinite(local.lat))return {...local,display_name:local.formattedAddress};if(local?.registryAmbiguous||local?.registryNoGPS||local?.registryReview||RPCountries.candidates(query).length!==1)throw Error('Skontroluj adresu alebo vyber bod na mape.');const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes='+RPCountries.candidates(query)[0].toLowerCase()+'&q='+encodeURIComponent(a.text);const response=await fetch(url,{headers:{'Accept':'application/json'}});if(!response.ok)throw new Error('Vyhľadávanie adresy nie je dostupné.');const data=await response.json();if(!data.length)throw new Error('Adresu sa nepodarilo nájsť. Môžeš ju vybrať priamo na mape.');return {lat:Number(data[0].lat),lon:Number(data[0].lon),display_name:data[0].display_name};}
 async function reverseOriginPoint(lat,lon){try{const response=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon)+'&zoom=18&addressdetails=1');if(!response.ok)return '';const data=await response.json();return data.display_name||'';}catch(e){return '';}}
 async function openOriginMap(){
  document.getElementById('originMapSearch').value=document.getElementById('routeStart').value.trim();openModal('originMapModal');
@@ -634,7 +654,13 @@ async function searchOriginOnMap(){const query=document.getElementById('originMa
 async function confirmOriginMapPoint(){if(!originMapSelected){alert('Najprv vyber bod na mape alebo vyhľadaj adresu.');return;}const {lat,lon}=originMapSelected;state.originCoords={lat,lon};let address=await reverseOriginPoint(lat,lon);if(!address)address='Vybraný bod na mape ('+lat.toFixed(5)+', '+lon.toFixed(5)+')';state.origin=address;const input=document.getElementById('routeStart');input.value=address;persist();plannerInputChanged();closeOriginMap();renderFinalStop();toast('Počiatočný bod nastavený z mapy');}
 function closeOriginMap(){closeModal('originMapModal');}
 function finalDestination(){if(state.returnToDepot)return state.origin==='Aktuálna poloha'?'Aktuálna poloha':cleanAddress(state.origin);return cleanAddress(state.endAddress);}
-function renderFinalStop(){const root=document.getElementById('routeList');if(!root)return;const old=document.getElementById('fixedFinalStop');if(old)old.remove();document.getElementById('finishRouteAction')?.remove();const address=finalDestination();if(!address){renderFinishAction(root);return;}const card=document.createElement('article');card.id='fixedFinalStop';card.className='stop-card is-final';const number=state.stops.length+1;const destination=(state.returnToDepot&&state.originCoords)?state.originCoords.lat+','+state.originCoords.lon:[address,'Slovensko'].filter(Boolean).join(', ');const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving';card.innerHTML=`<div class="drag-col"><span class="stop-num">${number}.</span></div><div class="info-col"><div class="top-row"><span class="final-label">🏁 KONEČNÁ ZASTÁVKA</span><span class="stop-name">${esc(tr(state.returnToDepot?'Návrat do depa':'Konečná adresa'))}</span></div><div class="bottom-row"><span class="stop-address">${esc(address)}</span></div></div><div class="actions"><a class="btn-final-nav" href="${url}" onclick="return navigateFromGps(event,this.href)" target="_blank" rel="noopener" title="Navigovať na konečnú zastávku">🧭</a></div>`;root.appendChild(card);renderFinishAction(root);}
+async function navigateFinalStop(event){
+ event.preventDefault();const address=finalDestination();
+ const point=state.returnToDepot&&state.originCoords?state.originCoords:await resolveRouteAddressPoint(address).catch(()=>null);
+ if(!point){showPlannerWarning('Skontroluj adresu alebo vyber bod na mape.');return;}
+ navigateFromGps(event,'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(point.lat+','+point.lon)+'&travelmode=driving');
+}
+function renderFinalStop(){const root=document.getElementById('routeList');if(!root)return;const old=document.getElementById('fixedFinalStop');if(old)old.remove();document.getElementById('finishRouteAction')?.remove();const address=finalDestination();if(!address){renderFinishAction(root);return;}const card=document.createElement('article');card.id='fixedFinalStop';card.className='stop-card is-final';const number=state.stops.length+1;const destination=(state.returnToDepot&&state.originCoords)?state.originCoords.lat+','+state.originCoords.lon:RPCountries.qualify(address);const url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(destination)+'&travelmode=driving';card.innerHTML=`<div class="drag-col"><span class="stop-num">${number}.</span></div><div class="info-col"><div class="top-row"><span class="final-label">🏁 KONEČNÁ ZASTÁVKA</span><span class="stop-name">${esc(tr(state.returnToDepot?'Návrat do depa':'Konečná adresa'))}</span></div><div class="bottom-row"><span class="stop-address">${esc(address)}</span></div></div><div class="actions"><a class="btn-final-nav" href="${url}" onclick="navigateFinalStop(event);return false" target="_blank" rel="noopener" title="Navigovať na konečnú zastávku">🧭</a></div>`;root.appendChild(card);renderFinishAction(root);}
 
 function parseHouse(address){const m=String(address||'').match(/(?:^|\s)(\d{1,5})(?:\s*\/\s*(\d{1,5}[a-zA-Z]?))?\s*([a-zA-Z])?\s*$/);if(!m)return null;return {house:m[1],orientation:(m[2]||'').toLowerCase(),suffix:(m[3]||'').toLowerCase()}}
 function matchAddressPoint(address){
@@ -733,11 +759,21 @@ async function resolvePacketaStopPoint(stop){
  stop.addressCheck=true;delete routeStopPointsById[stop.id];return null;
  }catch(e){stop.addressCheck=true;stop.geoStatus='missing';stop.packetaGpsStatus={status:'error',reason:String(e.message||e)};delete routeStopPointsById[stop.id];return null;}
 }
-async function resolveRouteAddressPoint(address,name=''){
- let registryAmbiguous=false;try{const local=await lookupNationalAddress(address);if(local?.registryAmbiguous)registryAmbiguous=true;else if(local)return local;}catch(e){console.warn('Register SR lookup',e);}
- try{const googlePoint=await geocodeRouteAddressGoogle(address,name);if(googlePoint)return registryAmbiguous?{...googlePoint,approx:true,quality:'nejednoznačná adresa v registri'}:googlePoint;}catch(error){routeGeocoderFailures++;console.warn('Google geocoding unavailable for',address,error)}
- const localExact=nationalRegistryReady?null:matchAddressPoint(address);if(localExact)return {...localExact,approx:!!localExact.approx,source:'adresný register',quality:localExact.approx?'približný bod registra':'adresný bod registra'};
- const fallback=fallbackAddressPoint(address);if(fallback)return {...fallback,approx:true,source:'záložný register',quality:fallback.source==='street'?'stred ulice':'stred obce'};
+async function resolveRouteAddressPoint(address,name='',prefetched,override=''){
+ await RPLocalities.ready();
+ const country=RPCountries.address(address),allowed=RPCountries.candidates(address,override);
+ if(!allowed.length)return null;
+ let registry;
+ try{registry=prefetched||await lookupNationalAddress(address,true,override);}catch{registry={registryUnavailable:true};}
+ if(registry&&Number.isFinite(registry.lat)&&Number.isFinite(registry.lon))return registry;
+ if(registry?.registryAmbiguous||registry?.registryNoGPS||registry?.registryReview)return null;
+ // Legacy Google fallback is safe only when Slovakia is explicitly selected
+ // or is the sole enabled country. In mixed mode never guess the country.
+ if(allowed.length!==1||allowed[0]!=='SK')return null;
+ address=country.text;
+ try{const googlePoint=await geocodeRouteAddressGoogle(address+', Slovensko',name);if(googlePoint)return {...googlePoint,registryCountry:'SK'};}catch(error){routeGeocoderFailures++;console.warn('Google geocoding unavailable',error)}
+ const localExact=nationalRegistryReady?null:matchAddressPoint(address);if(localExact)return {...localExact,registryCountry:'SK',approx:!!localExact.approx,source:'adresný register',quality:localExact.approx?'približný bod registra':'adresný bod registra'};
+ const fallback=fallbackAddressPoint(address);if(fallback)return {...fallback,registryCountry:'SK',approx:true,source:'záložný register',quality:fallback.source==='street'?'stred ulice':'stred obce'};
  return null;
 }
 async function mapWithConcurrency(items,limit,worker){const results=new Array(items.length);let next=0;async function run(){while(true){const i=next++;if(i>=items.length)return;results[i]=await worker(items[i],i);}}await Promise.all(Array.from({length:Math.min(limit,items.length)},run));return results;}
@@ -820,15 +856,27 @@ async function planRouteFoundationImpl(){
  const originalStops=state.stops.slice();
  routeGeocoderFailures=0;routeGeocoderNoResults=0;
  let geocodeIndex=0;
+ if(button)button.textContent='⏳ Vyhľadávam adresy 0/'+originalStops.length+'…';
+ const registryResults=new Map();
+ const registryStops=originalStops.filter(s=>!isZbox(s));
+ // Queue the complete route in bounded windows; Worker handles at most eight queries per call.
+ for(let i=0;i<registryStops.length;i+=40)await Promise.all(registryStops.slice(i,i+40).map(async s=>{
+  try{registryResults.set(s.id,await lookupNationalAddress(s.address,true,s.countryOverride||''));}catch{registryResults.set(s.id,{registryUnavailable:true});}
+ }));
  const located=await mapWithConcurrency(originalStops,3,async(stop,originalIndex)=>{
   geocodeIndex++;if(button)button.textContent='⏳ Vyhľadávam adresy '+geocodeIndex+'/'+originalStops.length+'…';
-  const point=isZbox(stop) ? await resolvePacketaStopPoint(stop) : await resolveRouteAddressPoint(stop.address,stop.name);
+  const point=isZbox(stop) ? await resolvePacketaStopPoint(stop) : await resolveRouteAddressPoint(stop.address,stop.name,registryResults.get(stop.id),stop.countryOverride||'');
   return {stop,originalIndex,point};
  });
- lastRouteGeocodeDiagnostics=located.map(x=>({name:x.stop.name,address:x.stop.address,point:x.point?{lat:x.point.lat,lon:x.point.lon,source:x.point.source||'register',quality:x.point.quality||'',locationType:x.point.locationType||'',approx:!!x.point.approx,formattedAddress:x.point.formattedAddress||'',partialMatch:!!x.point.partialMatch}:null}));
- located.forEach(x=>{x.stop.addressCheck=!x.point||!!x.point.approx||!!x.point.partialMatch;});
+ lastRouteGeocodeDiagnostics=located.map(x=>({name:x.stop.name,address:x.stop.address,registryCountry:x.point?.registryCountry||'',countryResults:registryResults.get(x.stop.id)?.countryResults||[],point:x.point?{lat:x.point.lat,lon:x.point.lon,source:x.point.source||'register',quality:x.point.quality||'',locationType:x.point.locationType||'',approx:!!x.point.approx,formattedAddress:x.point.formattedAddress||'',partialMatch:!!x.point.partialMatch}:null}));
+ located.forEach(x=>{
+  x.stop.addressCheck=!x.point||!!x.point.approx||!!x.point.partialMatch;
+  if(x.point){routeStopPointsById[x.stop.id]=x.point;x.stop.geoStatus=x.stop.addressCheck?'review':'ok';}
+  else {delete routeStopPointsById[x.stop.id];x.stop.geoStatus='missing';}
+  if(x.point?.registryCountry)x.stop.registryCountry=x.point.registryCountry;else delete x.stop.registryCountry;
+ });
  const unlocated=located.filter(x=>!x.point||!Number.isFinite(x.point.lat)||!Number.isFinite(x.point.lon));
- if(unlocated.length){setStepStatus('sort','error');persist();render();if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}alert('Automaticky sa nepodarilo nájsť polohu '+unlocated.length+' zastávok:\n'+unlocated.slice(0,8).map(x=>'• '+x.stop.name+' — '+x.stop.address).join('\n')+'\n\nTieto neúplné adresy si môžeš potvrdiť cez skener a opraviť v zozname. Ostatné zastávky sa automaticky vyhľadali.');return;}
+ if(unlocated.length){state.routeSortedOnce=false;setStepStatus('sort','error');persist();render();if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}alert('Automaticky sa nepodarilo nájsť polohu '+unlocated.length+' zastávok:\n'+unlocated.slice(0,8).map(x=>'• '+x.stop.name+' — '+x.stop.address).join('\n')+'\n\nSkontroluj adresu a v prípade potreby vyber krajinu v úprave zastávky. Ostatné zastávky sa automaticky vyhľadali.');return;}
  if(button)button.textContent='⏳ Vypočítavam cestné vzdialenosti…';
  let matrix;
  try{
@@ -877,11 +925,11 @@ async function planRouteFoundationImpl(){
 function openGeocodeDiagnostics(){
  const content=document.getElementById('geocodeDiagnosticsContent');
  if(!lastRouteGeocodeDiagnostics.length){content.textContent='Najprv spusti zoradenie trasy, aby sa načítali adresy.';}
- else{content.innerHTML=lastRouteGeocodeDiagnostics.map((item,i)=>{const p=item.point||{};return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><b>'+(i+1)+'. '+esc(item.name)+'</b><br><span class="note">Vstup: '+esc(item.address)+'</span><br><span class="note">Google: '+esc(p.formattedAddress||'Bez vrátenej adresy')+'</span><br><span class="note">Zdroj: '+esc(p.source||'nenájdené')+' · '+esc(p.quality||'')+' · '+esc(p.locationType||'')+(p.approx?' · PRIBLIŽNÉ':'')+(p.partialMatch?' · čiastočná zhoda':'')+'</span></div>';}).join('');}
+ else{content.innerHTML=lastRouteGeocodeDiagnostics.map((item,i)=>{const p=item.point||{};return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><b>'+(i+1)+'. '+esc(item.name)+'</b><br><span class="note">Vstup: '+esc(item.address)+'</span><br><span class="note">Google: '+esc(p.formattedAddress||'Bez vrátenej adresy')+'</span><br><span class="note">Zdroj: '+esc(p.source||'nenájdené')+' · '+esc(item.registryCountry||'')+' · '+esc((item.countryResults||[]).map(r=>r.country+': '+r.status).join(', '))+' · '+esc(p.quality||'')+' · '+esc(p.locationType||'')+(p.approx?' · PRIBLIŽNÉ':'')+(p.partialMatch?' · čiastočná zhoda':'')+'</span></div>';}).join('');}
  openModal('geocodeDiagnosticsModal');
 }
 function copyGeocodeDiagnostics(){
- const text=lastRouteGeocodeDiagnostics.map((item,i)=>{const p=item.point||{};return (i+1)+'. '+item.name+'\nVstup: '+item.address+'\nGoogle: '+(p.formattedAddress||'Bez vrátenej adresy')+'\nZdroj: '+(p.source||'nenájdené')+' | '+(p.quality||'')+' | '+(p.locationType||'')+(p.approx?' | PRIBLIŽNÉ':'')+(p.partialMatch?' | čiastočná zhoda':'')+'\nSúradnice: '+(p.lat??'')+', '+(p.lon??'');}).join('\n\n');
+ const text=lastRouteGeocodeDiagnostics.map((item,i)=>{const p=item.point||{};return (i+1)+'. '+item.name+'\nVstup: '+item.address+'\nGoogle: '+(p.formattedAddress||'Bez vrátenej adresy')+'\nZdroj: '+(p.source||'nenájdené')+' | '+(item.registryCountry||'')+' | '+(item.countryResults||[]).map(r=>r.country+': '+r.status).join(', ')+' | '+(p.quality||'')+' | '+(p.locationType||'')+(p.approx?' | PRIBLIŽNÉ':'')+(p.partialMatch?' | čiastočná zhoda':'')+'\nSúradnice: '+(p.lat??'')+', '+(p.lon??'');}).join('\n\n');
  if(!text){alert('Najprv spusti zoradenie trasy.');return;}
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast('Diagnostika skopírovaná')).catch(()=>prompt('Skopíruj diagnostiku:',text));}else prompt('Skopíruj diagnostiku:',text);
 }
@@ -1196,9 +1244,17 @@ function initDeadlineSelects(){
 function setDeadlineValue(value){initDeadlineSelects();const hour=document.getElementById('stopDeadlineHour'),minute=document.getElementById('stopDeadlineMinute');if(!hour||!minute)return;const parts=String(value||'').split(':');hour.value=parts.length===2?parts[0]:'';minute.value=parts.length===2?parts[1]:'';}
 function selectedDeadline(){const hour=document.getElementById('stopDeadlineHour'),minute=document.getElementById('stopDeadlineMinute');if(!hour||!minute||!hour.value||!minute.value)return '';return hour.value+':'+minute.value;}
 function updateAddressCheckField(needsCheck){const field=document.getElementById('stopAddressField');if(field)field.classList.toggle('needs-check',!!needsCheck);}
-function openAdd(){document.getElementById('packetaGpsDetail').hidden=true;editingId=null;document.getElementById('stopModalTitle').textContent='Pridať zastávku / zvoz';document.getElementById('stopId').value='';['stopName','stopAddress','stopPackages'].forEach(id=>document.getElementById(id).value='');setDeadlineValue('');updateAddressCheckField(false);setKind('dorucenie');setCod(false);fillPosition();document.getElementById('deleteStopBtn').classList.add('hidden');const b=document.querySelector('#stopModal .submit:not(.danger)');if(b)b.textContent='Uložiť zastávku';openModal('stopModal');resizeStopFields()}
-function editStop(id){const s=state.stops.find(x=>x.id===id);if(!s)return;const detail=document.getElementById('packetaGpsDetail');detail.hidden=!isZbox(s);const gps=packetaStopPoint(s);detail.textContent=gps?'GPS: Packeta API • '+gps.lat+', '+gps.lon+' • ID: '+(s.packetaGps?.boxId||'—'):'GPS Z-BOXu na kontrolu: '+(s.packetaGpsStatus?.reason||'Poloha neoverená');editingId=id;document.getElementById('stopModalTitle').textContent='Upraviť zastávku';document.getElementById('stopId').value=id;document.getElementById('stopName').value=s.name;document.getElementById('stopAddress').value=s.address;document.getElementById('stopPackages').value=s.packages||'';setDeadlineValue(s.deadline||'');updateAddressCheckField(!!s.addressCheck);setKind(s.type||'dorucenie');setCod(!!s.hasCod);fillPosition();document.getElementById('deleteStopBtn').classList.remove('hidden');const b=document.querySelector('#stopModal .submit:not(.danger)');if(b)b.textContent='Potvrdiť zmeny a uložiť';openModal('stopModal');resizeStopFields()}
-async function saveStop(){const name=document.getElementById('stopName').value.trim(),address=cleanAddress(document.getElementById('stopAddress').value),packages=document.getElementById('stopPackages').value.trim(),deadline=selectedDeadline();if(!name||!address){alert('Vyplň názov aj adresu.');return}const button=document.querySelector('#stopModal .submit:not(.danger)');if(button){button.disabled=true;button.textContent='⏳ Vyhľadávam GPS súradnice…'}try{let s;if(editingId){s=state.stops.find(x=>x.id===editingId);if(!s)return;const addressChanged=address!==s.address||name!==s.name;if(addressChanged){s.addressCheck=true;delete routeStopPointsById[s.id];delete s.packetaGps;delete s.packetaGpsStatus;}Object.assign(s,{name,address,packages,hasCod:selectedCod,type:selectedKind,deadline});}else{s={id:uid(),name,address,packages,hasCod:selectedCod,type:selectedKind,done:false,retry:false,deadline};const pos=document.getElementById('stopPosition').value;if(pos==='start')state.stops.unshift(s);else if(pos.startsWith('after:')){const idx=state.stops.findIndex(x=>x.id===pos.slice(6));state.stops.splice(idx+1,0,s)}else state.stops.push(s)}const point=await (isZbox(s)?resolvePacketaStopPoint(s):resolveRouteAddressPoint(address,name)).catch(()=>null);s.addressCheck=!point||!Number.isFinite(point.lat)||!Number.isFinite(point.lon)||!!point.approx||!!point.partialMatch;if(point&&Number.isFinite(point.lat)&&Number.isFinite(point.lon)){routeStopPointsById[s.id]={lat:Number(point.lat),lon:Number(point.lon),approx:!!point.approx,source:point.source||'geokódovanie',quality:point.quality||''};s.geoStatus=s.addressCheck?'review':'ok';}else{s.geoStatus='missing';delete routeStopPointsById[s.id];}persist();render();closeModal('stopModal');if(!point)toast('Zastávka uložená, GPS sa nepodarilo určiť. Skontroluj adresu.');else toast(editingId?'Zmeny uložené aj s GPS':'Zastávka pridaná aj s GPS');if(point)scheduleRouteTimesAfterReorder();}catch(e){persist();render();closeModal('stopModal');toast('Zastávka uložená, GPS sa nepodarilo načítať.')}finally{if(button){button.disabled=false;button.textContent=editingId?'Potvrdiť zmeny a uložiť':'Uložiť zastávku'}}}
+function fillStopCountry(selected='',detected=''){
+ const field=document.getElementById('stopCountryField'),sel=document.getElementById('stopCountry');
+ field.hidden=RPCountries.enabledCodes().length===1&&!selected;
+ sel.replaceChildren();
+ const auto=document.createElement('option');auto.value='';auto.textContent=detected?(window.RPI18n.t('Automaticky')+': '+window.RPI18n.t(RPCountries.names[detected])):window.RPI18n.t('Automaticky');sel.append(auto);
+ for(const cc of RPCountries.enabledCodes()){const o=document.createElement('option');o.value=cc;o.textContent=RPCountries.names[cc];sel.append(o);}
+ sel.value=RPCountries.enabledCodes().includes(selected)?selected:'';
+}
+function openAdd(){document.getElementById('packetaGpsDetail').hidden=true;editingId=null;fillStopCountry();document.getElementById('stopModalTitle').textContent='Pridať zastávku / zvoz';document.getElementById('stopId').value='';['stopName','stopAddress','stopPackages'].forEach(id=>document.getElementById(id).value='');setDeadlineValue('');updateAddressCheckField(false);setKind('dorucenie');setCod(false);fillPosition();document.getElementById('deleteStopBtn').classList.add('hidden');const b=document.querySelector('#stopModal .submit:not(.danger)');if(b)b.textContent='Uložiť zastávku';openModal('stopModal');resizeStopFields()}
+function editStop(id){const s=state.stops.find(x=>x.id===id);if(!s)return;const detail=document.getElementById('packetaGpsDetail');detail.hidden=!isZbox(s);const gps=packetaStopPoint(s);detail.textContent=gps?'GPS: Packeta API • '+gps.lat+', '+gps.lon+' • ID: '+(s.packetaGps?.boxId||'—'):'GPS Z-BOXu na kontrolu: '+(s.packetaGpsStatus?.reason||'Poloha neoverená');editingId=id;fillStopCountry(s.countryOverride||'',s.registryCountry||'');document.getElementById('stopModalTitle').textContent='Upraviť zastávku';document.getElementById('stopId').value=id;document.getElementById('stopName').value=s.name;document.getElementById('stopAddress').value=s.address;document.getElementById('stopPackages').value=s.packages||'';setDeadlineValue(s.deadline||'');updateAddressCheckField(!!s.addressCheck);setKind(s.type||'dorucenie');setCod(!!s.hasCod);fillPosition();document.getElementById('deleteStopBtn').classList.remove('hidden');const b=document.querySelector('#stopModal .submit:not(.danger)');if(b)b.textContent='Potvrdiť zmeny a uložiť';openModal('stopModal');resizeStopFields()}
+async function saveStop(){const name=document.getElementById('stopName').value.trim(),address=cleanAddress(document.getElementById('stopAddress').value),packages=document.getElementById('stopPackages').value.trim(),deadline=selectedDeadline(),countryOverride=document.getElementById('stopCountry').value;if(!name||!address){alert('Vyplň názov aj adresu.');return}const button=document.querySelector('#stopModal .submit:not(.danger)');if(button){button.disabled=true;button.textContent='⏳ Vyhľadávam GPS súradnice…'}try{let s;if(editingId){s=state.stops.find(x=>x.id===editingId);if(!s)return;const addressChanged=address!==s.address||name!==s.name||countryOverride!==(s.countryOverride||'');if(addressChanged){s.addressCheck=true;delete routeStopPointsById[s.id];delete s.packetaGps;delete s.packetaGpsStatus;}Object.assign(s,{name,address,packages,hasCod:selectedCod,type:selectedKind,deadline,countryOverride});}else{s={id:uid(),name,address,packages,hasCod:selectedCod,type:selectedKind,done:false,retry:false,deadline,countryOverride};const pos=document.getElementById('stopPosition').value;if(pos==='start')state.stops.unshift(s);else if(pos.startsWith('after:')){const idx=state.stops.findIndex(x=>x.id===pos.slice(6));state.stops.splice(idx+1,0,s)}else state.stops.push(s)}const point=await (isZbox(s)?resolvePacketaStopPoint(s):resolveRouteAddressPoint(address,name,undefined,countryOverride)).catch(()=>null);s.addressCheck=!point||!Number.isFinite(point.lat)||!Number.isFinite(point.lon)||!!point.approx||!!point.partialMatch;if(point&&Number.isFinite(point.lat)&&Number.isFinite(point.lon)){routeStopPointsById[s.id]={lat:Number(point.lat),lon:Number(point.lon),approx:!!point.approx,source:point.source||'geokódovanie',quality:point.quality||'',registryCountry:point.registryCountry||''};if(point.registryCountry)s.registryCountry=point.registryCountry;else delete s.registryCountry;s.geoStatus=s.addressCheck?'review':'ok';}else{s.geoStatus='missing';delete s.registryCountry;delete routeStopPointsById[s.id];}persist();render();closeModal('stopModal');if(!point)toast('Zastávka uložená, GPS sa nepodarilo určiť. Skontroluj adresu.');else toast(editingId?'Zmeny uložené aj s GPS':'Zastávka pridaná aj s GPS');if(point)scheduleRouteTimesAfterReorder();}catch(e){persist();render();closeModal('stopModal');toast('Zastávka uložená, GPS sa nepodarilo načítať.')}finally{if(button){button.disabled=false;button.textContent=editingId?'Potvrdiť zmeny a uložiť':'Uložiť zastávku'}}}
 async function deleteStop(){
  const id=editingId,stop=state.stops.find(s=>s.id===id);
  if(!id||!stop||resortConfirmationResolver)return;
@@ -1437,7 +1493,8 @@ async function runOCR(){
   }
   document.getElementById('rawOcrText').value=result.text||'';document.getElementById('rawOcrDetails').hidden=!result.text;
   const localities=new Set((addressRegistry?.localities||[]).map(x=>normalizeRegistryText(x.name)));
-  const processed=await window.OCR2Pipeline.process(result,{isLocality:s=>localities.has(normalizeRegistryText(s)),lookupAddress:lookupNationalAddress,registryLookup:address=>lookupNationalAddress(address,true),onProgress:p=>setOCRPercent(90+Math.min(9,Math.round(p*9)))});
+  await RPLocalities.ready();
+  const processed=await window.OCR2Pipeline.process(result,{isLocality:s=>RPLocalities.hasName(s)||localities.has(normalizeRegistryText(s)),lookupAddress:lookupNationalAddress,registryLookup:address=>lookupNationalAddress(address,true),onProgress:p=>setOCRPercent(90+Math.min(9,Math.round(p*9)))});
   const completeRows=processed.rows.filter(isCompleteOCRStop);
   ocr2IgnoredIncomplete=(processed.ignoredIncomplete||0)+processed.rows.length-completeRows.length;
   ocr2Rows=completeRows.map(r=>({id:uid(),name:r.name,address:r.address,addressStatus:r.addressStatus,addressCheck:r.addressStatus!=='ok',packages:'',hasCod:null,type:'dorucenie',done:false,retry:false,source:r.source,_ocr2:true,...(r.source==='packeta'?{packetaStrict:true}:{}),...(r.addressCorrection?{_ocrOriginalAddress:r.originalAddress}:{} )}));
@@ -1494,26 +1551,78 @@ function registryDB(){return new Promise((resolve,reject)=>{const req=indexedDB.
 async function saveRegistryIndex(index){const db=await registryDB();return new Promise((resolve,reject)=>{const tx=db.transaction(REGISTRY_STORE,'readwrite');tx.objectStore(REGISTRY_STORE).put({id:'current',index,importedAt:new Date().toISOString()});tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}})}
 async function loadRegistryIndex(){try{if(!('indexedDB'in window))return;const db=await registryDB();const item=await new Promise((resolve,reject)=>{const tx=db.transaction(REGISTRY_STORE,'readonly'),req=tx.objectStore(REGISTRY_STORE).get('current');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});db.close();if(item&&item.index){addressRegistry=item.index;updateRegistryStatus();render();}}catch(e){console.warn('Register adries sa nepodarilo načítať',e)}}
 function updateRegistryStatus(){const el=document.getElementById('registryStatus');if(!el)return;if(!addressRegistry){el.innerHTML='<strong>Databáza adries</strong>Nie je načítaná.';return}el.innerHTML='<strong>Pôvodný register Žilinského kraja – záložný</strong>'+Number(addressRegistry.addressCount||0).toLocaleString('sk-SK')+' adries · '+addressRegistry.localities.length+' názvov obcí/častí · '+addressRegistry.streets.length+' ulíc/variantov · '+Number(addressRegistry.geoCount||0).toLocaleString('sk-SK')+' adresných bodov so súradnicami. Radenie vie použiť aj približný bod ulice alebo obce.'}
-let nationalRegistryReady=false,nationalRegistryTask=null;
-function nationalRegistryMessage(text,visible=true){
- const el=document.getElementById('registryStatus');if(el)el.textContent=text;
- const banner=document.getElementById('nationalRegistryProgress');if(banner){banner.textContent=text;banner.hidden=!visible;}
+let nationalRegistryReady=false,nationalRegistryTask=null,czRegistryReady=false,czRegistryTask=null,nationalRegistryAttempted=false,czRegistryAttempted=false;
+function paintLocalityDirectory(){
+ const el=document.getElementById('localityDirectoryStatus'),api=window.RPLocalities;
+ if(!el||!api)return;
+ const t=window.RPI18n?.t||((s)=>s);
+ const data=api.loaded.map(cc=>cc+': '+api.counts[cc].toLocaleString()).join(' · ');
+ el.textContent=t('Lokálny zoznam obcí')+': '+(data||'—')+(api.missing.includes('PL')?' · '+t('PL zoznam ešte nie je pripravený. Poľsko sa overí online.'):'');
 }
-async function initializeNationalRegistry(force=false){
+document.addEventListener('rp-localities-changed',paintLocalityDirectory);
+function paintOnlineRegistry(){
+ const api=window.RPOnlineRegistry,el=document.getElementById('onlineRegistryStatus');
+ if(!el||!api)return;
+ const t=api.status==='connected'?'Online register – pripojený':api.status==='auth'?'Kľúč registra je neplatný alebo prístup odmietnutý.':api.status==='unavailable'?'Online register je nedostupný.':api.hasKey()?'Kľúč je uložený v tejto karte.':'Zadaj testovací kľúč registra.';
+ el.textContent=t;
+ const banner=document.getElementById('nationalRegistryProgress');
+ if(banner){banner.hidden=api.hasKey()&&['idle','connected'].includes(api.status);banner.textContent=t;}
+}
+async function connectOnlineRegistry(){
+ const input=document.getElementById('onlineRegistryKey'),api=window.RPOnlineRegistry;
+ if(input.value.trim()){api.setKey(input.value);input.value='';}
+ paintOnlineRegistry();if(!api.hasKey())return;
+ const ok=await api.test();paintOnlineRegistry();if(ok)toast('Online register – pripojený');
+}
+function disconnectOnlineRegistry(){RPOnlineRegistry.setKey('');document.getElementById('onlineRegistryKey').value='';paintOnlineRegistry();}
+function clearOnlineRegistryCache(){RPOnlineRegistry.clearCache();toast('Lokálna pamäť adries vymazaná.');}
+document.addEventListener('rp-registry-status',paintOnlineRegistry);
+async function initializeCzRegistry(){
+ if(czRegistryTask)return czRegistryTask;
+ czRegistryAttempted=true;
+ czRegistryTask=(async()=>{try{czRegistryReady=!!(await RPCzRegistry.status()).ready;}catch{czRegistryReady=false;}})();
+ try{return await czRegistryTask;}finally{czRegistryTask=null;}
+}
+async function initializeNationalRegistry(){
  if(nationalRegistryTask)return nationalRegistryTask;
- const btn=document.getElementById('registryImportBtn');if(btn)btn.disabled=true;
- nationalRegistryTask=(async()=>{try{
- const api=window.RoutePilotAddressRegistry;if(!api)throw Error('Modul registra sa nenačítal.');
- let meta=await api.status();
- if(force||!meta.ready){nationalRegistryReady=false;nationalRegistryMessage('Register SR: sťahujem a pripravujem databázu…');
- meta=await api.install({force,onProgress:p=>nationalRegistryMessage('Register SR: '+p.percent+' % · '+p.count.toLocaleString('sk-SK')+' / '+p.total.toLocaleString('sk-SK'))});}
- nationalRegistryReady=!!meta.ready;
- nationalRegistryMessage('Register SR – pripravený · '+meta.count.toLocaleString('sk-SK')+' adries · '+meta.geoCount.toLocaleString('sk-SK')+' s GPS',false);
- }catch(e){nationalRegistryReady=false;nationalRegistryMessage('Register SR: '+e.message+' — dostupné online vyhľadávanie. Opakuj v nastaveniach.');console.warn(e);}
- finally{if(btn)btn.disabled=false;}})();
- try{return await nationalRegistryTask;}finally{nationalRegistryTask=null;}
+ nationalRegistryAttempted=true;
+ nationalRegistryTask=(async()=>{try{nationalRegistryReady=!!(await window.RoutePilotAddressRegistry.status()).ready;}catch{nationalRegistryReady=false;}})();
+ try{return await nationalRegistryTask;}finally{nationalRegistryTask=null;paintOnlineRegistry();}
 }
-async function lookupNationalAddress(address,strict=false){
+async function lookupNationalAddress(address,strict=false,override=''){
+ return RPCountries.resolve(address,lookupSingleNationalAddress,override);
+}
+async function lookupSingleNationalAddress(address,cc){
+ const remote=await RPOnlineRegistry.lookup(address,cc);
+ if(remote.status==='exact'){
+  const x=remote.matches[0],number=[x.houseNo,x.orientationNo].filter(Boolean).join('/');
+  const format=[x.municipality,[x.street||x.part,(x.type==='č.ev.'?'č.ev. ':'')+number].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  return {...remote.point,registryKey:cc+':'+(x.id!=null?String(x.regionCode||'')+':'+x.id:JSON.stringify(x)),registryCountry:cc,registryOnline:true,approx:false,source:cc==='SK'?'Register adries SR':cc==='CZ'?'Register adries CZ (RÚIAN)':'Register adries '+cc,quality:'presný adresný bod',formattedAddress:format};
+ }
+ if(remote.status==='ambiguous')return {registryAmbiguous:true};
+ if(remote.status==='review')return {registryReview:true,registryNoGPS:true};
+ if(remote.status==='notFound')return {registryNotFound:true};
+ if(remote.status==='incomplete')return {registryIncomplete:true};
+ if(!['SK','CZ'].includes(cc))return {registryUnavailable:true};
+ // Only use a previously installed complete local database when the server is unavailable.
+ return lookupLocalNationalAddress(address+', '+cc,true);
+}
+async function lookupLocalNationalAddress(address,strict=false){
+ const country=RPCountries.address(address);
+ if(!country.enabled)return strict?{registryUnavailable:true}:null;
+ if(country.country==='CZ'){
+  if(czRegistryTask)await czRegistryTask;else if(!czRegistryAttempted)await initializeCzRegistry();
+  if(!czRegistryReady)return strict?{registryUnavailable:true}:null;
+  const r=await RPCzRegistry.lookup(country.text);
+  if(r.status==='notReady')return strict?{registryUnavailable:true}:null;
+  if(r.status==='ambiguous')return {registryAmbiguous:true};
+  if(r.status!=='exact')return strict?{registryNotFound:true}:null;
+  const x=r.matches[0];if(!x.point)return strict?{registryNoGPS:true}:null;
+  const format=[x.municipality,[x.street||x.part,(x.type==='č.ev.'?'č.ev. ':'')+[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(' ')].join(', ');
+  return {...x.point,registryKey:'CZ:'+x.id,approx:false,source:'Register adries CZ (RÚIAN)',quality:'presný adresný bod',formattedAddress:format};
+ }
+ address=country.text;
+ if(nationalRegistryTask)await nationalRegistryTask;else if(!nationalRegistryAttempted)await initializeNationalRegistry();
  if(!nationalRegistryReady)return strict?{registryUnavailable:true}:null;
  const text=String(address||'').trim();const parts=text.split(',').map(x=>x.trim()).filter(Boolean);
  const api=window.RoutePilotAddressRegistry;
@@ -1527,9 +1636,10 @@ async function lookupNationalAddress(address,strict=false){
  if(matches.length>1)return {registryAmbiguous:true};
  if(!matches.length)return strict?{registryNotFound:true}:null;
  if(!matches[0].point)return strict?{registryNoGPS:true}:null;
- const x=matches[0];return {...x.point,...(strict?{registryKey:JSON.stringify(x)}:{}),approx:false,source:'Register adries SR',quality:'presný adresný bod',formattedAddress:strict?[x.municipality,[x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(' ')].filter(Boolean).join(', '):[x.municipality,x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(', ')};
+ const x=matches[0];return {...x.point,...(strict?{registryKey:JSON.stringify(x)}:{}),approx:false,source:'Register adries SR',quality:'presný adresný bod',formattedAddress:(strict?[x.municipality,[x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(' ')].filter(Boolean).join(', '):[x.municipality,x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(', '))};
 }
 function classifyAddress(address){
+ const a=RPCountries.address(address);if(!RPLocalities.select(a.text,['SK']).known.includes('SK'))return null;address=a.text;
  if(!addressRegistry)return null;
  const corrected=correctKnownLocalityOCR(address);
  const text=normalizeRegistryText(corrected);
@@ -1629,7 +1739,7 @@ function saveProOperationsSettings(){
 function clearProLastReport(){const pro=window.RPProOperations;if(!pro||!confirm('Odstrániť posledné uložené podklady pre report?'))return;try{pro.clearLastReport();renderProOperationsSettings();}catch{toast('Ukladanie zlyhalo – skontroluj miesto v zariadení');}}
 function openSettings(){renderProOperationsSettings();document.getElementById('originInput').value=state.origin||'';document.getElementById('rememberDepot').checked=!!state.rememberedDepot;showSettingsTab('customers');renderCustomers();openModal('settingsModal')}
 function saveSettings(){const value=document.getElementById('originInput').value.trim();if(value!==state.origin){state.origin=value;state.originCoords=null;state.routeSortedOnce=false;}state.rememberedDepot=document.getElementById('rememberDepot').checked&&!/^(?:📍 )?Aktuálna poloha$/.test(value)?value:'';syncPlannerInputs();persist();closeModal('settingsModal');renderPlanner();toast('Východiskový bod uložený')}
-function showSettingsTab(t){['customers','backup','registry','fleet','operations','legal'].forEach(k=>{document.getElementById(k+'Pane').classList.toggle('hidden',k!==t);document.getElementById('settings'+k[0].toUpperCase()+k.slice(1)+'Tab').classList.toggle('active',k===t)});if(t==='fleet')fleetCall('show');if(t==='operations')renderProOperationsSettings()}
+function showSettingsTab(t){['customers','backup','registry','fleet','operations','legal'].forEach(k=>{document.getElementById(k+'Pane').classList.toggle('hidden',k!==t);document.getElementById('settings'+k[0].toUpperCase()+k.slice(1)+'Tab').classList.toggle('active',k===t)});if(t==='registry'){paintLocalityDirectory();paintOnlineRegistry();}if(t==='fleet')fleetCall('show');if(t==='operations')renderProOperationsSettings()}
 function addCustomer(){const name=document.getElementById('customerName').value.trim(),address=cleanAddress(document.getElementById('customerAddress').value);if(!name||!address){alert('Vyplň meno/názov aj adresu.');return}state.customers.push({id:uid(),name,address});document.getElementById('customerName').value='';document.getElementById('customerAddress').value='';persist();renderCustomers();toast('Zákazník uložený')}
 function renderCustomers(){const root=document.getElementById('customersList');root.innerHTML='';if(!state.customers.length){root.innerHTML='<p class="note">Databáza zákazníkov je zatiaľ prázdna.</p>';return}state.customers.forEach(c=>{const el=document.createElement('div');el.className='list-row';el.innerHTML=`<strong>${esc(c.name)}</strong><small>${esc(c.address)}</small><div style="display:flex;gap:6px;margin-top:7px"><button class="tab" onclick="addCustomerToRoute('${c.id}')">＋ Pridať zvoz</button><button class="tab" onclick="deleteCustomer('${c.id}')">Zmazať</button></div>`;root.appendChild(el)})}
 function addCustomerToRoute(id){const c=state.customers.find(x=>x.id===id);if(!c)return;state.stops.push({id:uid(),name:c.name,address:c.address,packages:'',hasCod:false,type:'zvoz',done:false,retry:false});persist();render();closeModal('settingsModal');toast('Zvoz pridaný do trasy')}
@@ -1675,7 +1785,7 @@ function routeChoice(title,message,choices,navigation=false){return new Promise(
 async function checkDeadlines(){if(deadlineDialogBusy||!deadlineContext)return;const late=lateStops();const fresh=late.filter(x=>{const a=deadlineAcknowledged.get(x.s.id);return !a||a.deadline!==x.s.deadline||x.late>=a.late+10});if(!fresh.length)return;deadlineDialogBusy=true;try{const choice=await routeChoice('Ohrozený termín doručenia',late.map(x=>x.s.name+' • do '+x.s.deadline+' • ETA '+routeEtaById[x.s.id]+' • +'+x.late+' min').join('\n'),[['Preplánovať trasu','replan'],['Upraviť termín','edit'],['Ponechať trasu','no']]);if(choice==='replan'){try{await replanDeadlines()}catch(e){toast(e.message)}const remaining=lateStops();if(remaining.length)await routeChoice('Termíny na kontrolu',remaining.map(x=>x.s.name+' • +'+x.late+' min').join('\n'),[['OK','no']]);}else if(choice==='edit'){for(const x of late){const v=prompt(x.s.name+' – nový termín HH:MM (prázdne = bez termínu)',x.s.deadline);if(v!==null&&(v===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))x.s.deadline=v;}persist();render();}for(const x of lateStops())deadlineAcknowledged.set(x.s.id,{deadline:x.s.deadline,late:x.late});}finally{deadlineDialogBusy=false}}
 function navigateNext(mode){const i=state.stops.findIndex(s=>!s.done);if(i<0)return;const s=state.stops[i];if(mode==='gps'&&(!navigationStopPoint(s)||s.addressCheck)){showPlannerWarning('GPS nasledujúcej zastávky je na kontrolu.');return}navigateStop({preventDefault(){}},i,mode==='name'?mapsNameUrl(i):mapsUrl(i))}
 async function showNextNavigation(first=false){const s=state.stops.find(x=>!x.done);if(!s){const final=document.querySelector('#fixedFinalStop a');const c=await routeChoice('Všetky zastávky vybavené','Všetky zákaznícke zastávky sú vybavené.',final?[['Navigovať na konečnú zastávku','end'],['Nie','no']]:[['OK','no']]);if(c==='end')final.click();return}const c=await routeChoice(first?'Spustiť navigáciu k prvej zastávke?':'Spustiť navigáciu na ďalšiu adresu?',s.name+'\n'+s.address+'\nETA: '+(routeEtaById[s.id]||'—'),[['Podľa GPS','gps'],['Podľa adresy','name','nav-address'],['Nie','no','danger']],true);if(c!=='no'&&routeTimingActive){if(state.stops.find(x=>!x.done)?.id!==s.id){toast('Poradie zastávok sa zmenilo.');return}navigateNext(c)}}
-document.addEventListener('DOMContentLoaded',()=>{load();restoreRouteRuntime();setPlannedStartFields(state.plannedEnabled===true||(state.plannedEnabled===undefined&&new Date(state.plannedStart).getTime()>Date.now()+60000)?state.plannedStart:'');persist();initLanguage();if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(ok=>{state.storagePersistent=!!ok;persist();}).catch(()=>{});}applyTheme();syncPlannerInputs();render();loadRegistryIndex().finally(()=>initializeNationalRegistry());['routeStart','routeEnd'].forEach(id=>document.getElementById(id).addEventListener('input',plannerInputChanged));document.getElementById('routeReturn').addEventListener('change',plannerInputChanged);['stopServiceMode','stopServiceMinutes'].forEach(id=>document.getElementById(id).addEventListener('change',serviceSettingsChanged))});
+document.addEventListener('DOMContentLoaded',()=>{load();restoreRouteRuntime();setPlannedStartFields(state.plannedEnabled===true||(state.plannedEnabled===undefined&&new Date(state.plannedStart).getTime()>Date.now()+60000)?state.plannedStart:'');persist();initLanguage();if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(ok=>{state.storagePersistent=!!ok;persist();}).catch(()=>{});}applyTheme();syncPlannerInputs();render();RPLocalities.ready();paintLocalityDirectory();paintOnlineRegistry();initializeCzRegistry();loadRegistryIndex();initializeNationalRegistry();['routeStart','routeEnd'].forEach(id=>document.getElementById(id).addEventListener('input',plannerInputChanged));document.getElementById('routeReturn').addEventListener('change',plannerInputChanged);['stopServiceMode','stopServiceMinutes'].forEach(id=>document.getElementById(id).addEventListener('change',serviceSettingsChanged))});
 // Browser lifecycle safety: save the latest route runtime before Chrome suspends or reloads the page.
 window.addEventListener('pagehide',()=>{try{persist()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{persist()}catch(e){}}});

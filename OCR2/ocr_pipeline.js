@@ -100,6 +100,11 @@
   // notFound from unavailability, missing coordinates and ambiguous matches.
   const cache=new Map();
   const registryLookup=typeof ctx.registryLookup==='function'?address=>{if(!cache.has(address))cache.set(address,Promise.resolve().then(()=>ctx.registryLookup(address)));return cache.get(address);}:null;
+  // Populate the unique-address cache in windows. Packeta uses its own exact GPS register.
+  if(registryLookup){
+   const addresses=[...new Set(rows.filter(r=>hasCompleteFields(r)&&r.source!=='packeta'&&!/^\s*(?:packeta\s+)?z\s*[-–—]?\s*box\b/i.test(r.name||'')).map(r=>r.address))];
+   for(let i=0;i<addresses.length;i+=40)await Promise.allSettled(addresses.slice(i,i+40).map(registryLookup));
+  }
   let diagnostics={status:'skipped',reviewed:0,changed:0,addressCorrected:0};let finalRows=rows;
   let loaded={status:'unavailable'};
   if(rows.length){
