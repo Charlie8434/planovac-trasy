@@ -241,6 +241,14 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 #individualServiceDialog .stop-name{font-size:16px;white-space:normal;overflow-wrap:anywhere}
 .stop-service-btn{display:inline-flex;align-items:center;gap:4px;margin-top:4px;min-height:32px;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:12px;font-weight:800;cursor:pointer}
 .stop-service-btn:focus-visible{outline:2px solid var(--primary)}
+
+/* The managed challenge is visible only if interactive verification is requested. */
+.rp-registry-challenge{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 20px));z-index:2147483640;pointer-events:none;color:#14263c}
+.rp-registry-challenge>p,.rp-registry-challenge>.rp-registry-cancel{display:none}
+.rp-registry-challenge>div{pointer-events:auto}
+.rp-registry-challenge.interactive{background:#fff;border:1px solid #d5dce3;padding:10px;border-radius:10px;box-shadow:0 6px 24px #0003;pointer-events:auto}
+.rp-registry-challenge.interactive>p,.rp-registry-challenge.interactive>.rp-registry-cancel{display:block;margin:4px 0 8px;font-size:14px}
+.rp-registry-cancel{background:#e8edf2;color:#14263c;border:1px solid #cad3dd;padding:8px 14px;border-radius:6px;cursor:pointer}
 </style>
  <script src="OCR/address_registry.js?v=1.0.2" defer></script>
 <script src="OCR/sources/packeta_zbox_lookup.js?v=1.1.0" defer></script>
@@ -255,22 +263,23 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <script src="OCR2/ai.js?v=1.5.0-online" defer></script>
 <script src="OCR2/ocr_pipeline.js?v=0.1.8" defer></script>
 <script src="fleet/modules/connector.js?v=0.1.0-r2" defer></script>
-<script src="registries/countries.js?v=2.3.38"></script>
-<script src="registries/cz-registry.js?v=2.3.38"></script>
-<script src="registries/online-registry.js?v=2.3.38"></script>
-<script src="registries/localities.js?v=2.3.38"></script>
-<script src="i18n/en.js?v=2.3.38"></script>
-<script src="i18n/cs.js?v=2.3.38"></script>
-<script src="i18n/de.js?v=2.3.38"></script>
-<script src="i18n/pl.js?v=2.3.38"></script>
-<script src="i18n/sk.js?v=2.3.38"></script>
-<script src="i18n/runtime.js?v=2.3.38"></script>
-<script src="operations/pro-operations.js?v=2.3.38"></script>
+<script src="registries/countries.js?v=2.3.39"></script>
+<script src="registries/cz-registry.js?v=2.3.39"></script>
+<script src="registries/gateway-session.js?v=2.3.39"></script>
+<script src="registries/online-registry.js?v=2.3.39"></script>
+<script src="registries/localities.js?v=2.3.39"></script>
+<script src="i18n/en.js?v=2.3.39"></script>
+<script src="i18n/cs.js?v=2.3.39"></script>
+<script src="i18n/de.js?v=2.3.39"></script>
+<script src="i18n/pl.js?v=2.3.39"></script>
+<script src="i18n/sk.js?v=2.3.39"></script>
+<script src="i18n/runtime.js?v=2.3.39"></script>
+<script src="operations/pro-operations.js?v=2.3.39"></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.38 · test</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.39 · test</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -442,13 +451,10 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
   <div class="registry-status">
    <strong>Online register adries</strong>
    <p id="localityDirectoryStatus" role="status"></p>
-   <p id="onlineRegistryStatus" role="status">Zadaj testovací kľúč registra.</p>
-   <label class="label" for="onlineRegistryKey">Testovací kľúč registra</label>
-   <input id="onlineRegistryKey" class="control" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-   <button class="submit" onclick="connectOnlineRegistry()">Uložiť kľúč a otestovať</button>
-   <button class="submit secondary" onclick="disconnectOnlineRegistry()">Odpojiť register</button>
+   <p id="onlineRegistryStatus" role="status">Online register – čaká na automatické pripojenie.</p>
+   <button class="submit" onclick="connectOnlineRegistry()">Otestovať pripojenie</button>
    <button class="submit secondary" onclick="clearOnlineRegistryCache()">Vymazať lokálnu pamäť adries</button>
-   <p class="note">Kľúč platí v tejto karte pre testovanie. Dopyt do registra odosiela iba časti adresy, nie mená zákazníkov ani údaje trasy. Presné GPS výsledky sa ukladajú v zariadení.</p>
+   <p class="note">Prístup sa overuje automaticky. Dopyt do registra odosiela iba časti adresy, nie mená zákazníkov ani údaje trasy. Presné GPS výsledky sa ukladajú v zariadení.</p>
    <p class="note">Pri záložnom Google vyhľadávaní v SR sa môže odoslať aj názov zastávky.</p>
    <p class="note">Bez internetu sú dostupné uložené GPS výsledky a predtým pripravené lokálne registre. Celé registre sa automaticky nesťahujú.</p>
    <div id="registryStatus" hidden></div><div id="czRegistryStatus" hidden></div>
@@ -1563,20 +1569,18 @@ document.addEventListener('rp-localities-changed',paintLocalityDirectory);
 function paintOnlineRegistry(){
  const api=window.RPOnlineRegistry,el=document.getElementById('onlineRegistryStatus');
  if(!el||!api)return;
- const t=api.status==='connected'?'Online register – pripojený':api.status==='auth'?'Kľúč registra je neplatný alebo prístup odmietnutý.':api.status==='unavailable'?'Online register je nedostupný.':api.hasKey()?'Kľúč je uložený v tejto karte.':'Zadaj testovací kľúč registra.';
+ const messages={connecting:'Online register – pripája sa…',connected:'Online register – pripojený',auth:'Bezpečnostné overenie sa nepodarilo. Skús znova.',unavailable:'Online register je nedostupný.',limited:'Limit vyhľadávania. Skús znova o minútu.',origin:'Táto adresa aplikácie nie je povolená pre register.',idle:'Online register – čaká na automatické pripojenie.'};
+ const t=messages[api.status]||messages.idle;
  el.textContent=t;
  const banner=document.getElementById('nationalRegistryProgress');
- if(banner){banner.hidden=api.hasKey()&&['idle','connected'].includes(api.status);banner.textContent=t;}
+ if(banner){banner.hidden=['idle','connected'].includes(api.status);banner.textContent=t;}
 }
 async function connectOnlineRegistry(){
- const input=document.getElementById('onlineRegistryKey'),api=window.RPOnlineRegistry;
- if(input.value.trim()){api.setKey(input.value);input.value='';}
- paintOnlineRegistry();if(!api.hasKey())return;
- const ok=await api.test();paintOnlineRegistry();if(ok)toast('Online register – pripojený');
+ const ok=await window.RPOnlineRegistry.test();paintOnlineRegistry();if(ok)toast('Online register – pripojený');
 }
-function disconnectOnlineRegistry(){RPOnlineRegistry.setKey('');document.getElementById('onlineRegistryKey').value='';paintOnlineRegistry();}
 function clearOnlineRegistryCache(){RPOnlineRegistry.clearCache();toast('Lokálna pamäť adries vymazaná.');}
 document.addEventListener('rp-registry-status',paintOnlineRegistry);
+window.addEventListener('online',()=>{if(document.visibilityState!=='hidden')RPOnlineRegistry.connect();});
 async function initializeCzRegistry(){
  if(czRegistryTask)return czRegistryTask;
  czRegistryAttempted=true;
@@ -1785,7 +1789,7 @@ function routeChoice(title,message,choices,navigation=false){return new Promise(
 async function checkDeadlines(){if(deadlineDialogBusy||!deadlineContext)return;const late=lateStops();const fresh=late.filter(x=>{const a=deadlineAcknowledged.get(x.s.id);return !a||a.deadline!==x.s.deadline||x.late>=a.late+10});if(!fresh.length)return;deadlineDialogBusy=true;try{const choice=await routeChoice('Ohrozený termín doručenia',late.map(x=>x.s.name+' • do '+x.s.deadline+' • ETA '+routeEtaById[x.s.id]+' • +'+x.late+' min').join('\n'),[['Preplánovať trasu','replan'],['Upraviť termín','edit'],['Ponechať trasu','no']]);if(choice==='replan'){try{await replanDeadlines()}catch(e){toast(e.message)}const remaining=lateStops();if(remaining.length)await routeChoice('Termíny na kontrolu',remaining.map(x=>x.s.name+' • +'+x.late+' min').join('\n'),[['OK','no']]);}else if(choice==='edit'){for(const x of late){const v=prompt(x.s.name+' – nový termín HH:MM (prázdne = bez termínu)',x.s.deadline);if(v!==null&&(v===''||/^([01]\d|2[0-3]):[0-5]\d$/.test(v)))x.s.deadline=v;}persist();render();}for(const x of lateStops())deadlineAcknowledged.set(x.s.id,{deadline:x.s.deadline,late:x.late});}finally{deadlineDialogBusy=false}}
 function navigateNext(mode){const i=state.stops.findIndex(s=>!s.done);if(i<0)return;const s=state.stops[i];if(mode==='gps'&&(!navigationStopPoint(s)||s.addressCheck)){showPlannerWarning('GPS nasledujúcej zastávky je na kontrolu.');return}navigateStop({preventDefault(){}},i,mode==='name'?mapsNameUrl(i):mapsUrl(i))}
 async function showNextNavigation(first=false){const s=state.stops.find(x=>!x.done);if(!s){const final=document.querySelector('#fixedFinalStop a');const c=await routeChoice('Všetky zastávky vybavené','Všetky zákaznícke zastávky sú vybavené.',final?[['Navigovať na konečnú zastávku','end'],['Nie','no']]:[['OK','no']]);if(c==='end')final.click();return}const c=await routeChoice(first?'Spustiť navigáciu k prvej zastávke?':'Spustiť navigáciu na ďalšiu adresu?',s.name+'\n'+s.address+'\nETA: '+(routeEtaById[s.id]||'—'),[['Podľa GPS','gps'],['Podľa adresy','name','nav-address'],['Nie','no','danger']],true);if(c!=='no'&&routeTimingActive){if(state.stops.find(x=>!x.done)?.id!==s.id){toast('Poradie zastávok sa zmenilo.');return}navigateNext(c)}}
-document.addEventListener('DOMContentLoaded',()=>{load();restoreRouteRuntime();setPlannedStartFields(state.plannedEnabled===true||(state.plannedEnabled===undefined&&new Date(state.plannedStart).getTime()>Date.now()+60000)?state.plannedStart:'');persist();initLanguage();if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(ok=>{state.storagePersistent=!!ok;persist();}).catch(()=>{});}applyTheme();syncPlannerInputs();render();RPLocalities.ready();paintLocalityDirectory();paintOnlineRegistry();initializeCzRegistry();loadRegistryIndex();initializeNationalRegistry();['routeStart','routeEnd'].forEach(id=>document.getElementById(id).addEventListener('input',plannerInputChanged));document.getElementById('routeReturn').addEventListener('change',plannerInputChanged);['stopServiceMode','stopServiceMinutes'].forEach(id=>document.getElementById(id).addEventListener('change',serviceSettingsChanged))});
+document.addEventListener('DOMContentLoaded',()=>{load();restoreRouteRuntime();setPlannedStartFields(state.plannedEnabled===true||(state.plannedEnabled===undefined&&new Date(state.plannedStart).getTime()>Date.now()+60000)?state.plannedStart:'');persist();initLanguage();if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().then(ok=>{state.storagePersistent=!!ok;persist();}).catch(()=>{});}applyTheme();syncPlannerInputs();render();RPLocalities.ready();paintLocalityDirectory();paintOnlineRegistry();if(document.visibilityState!=='hidden'&&navigator.onLine!==false)RPOnlineRegistry.connect();initializeCzRegistry();loadRegistryIndex();initializeNationalRegistry();['routeStart','routeEnd'].forEach(id=>document.getElementById(id).addEventListener('input',plannerInputChanged));document.getElementById('routeReturn').addEventListener('change',plannerInputChanged);['stopServiceMode','stopServiceMinutes'].forEach(id=>document.getElementById(id).addEventListener('change',serviceSettingsChanged))});
 // Browser lifecycle safety: save the latest route runtime before Chrome suspends or reloads the page.
 window.addEventListener('pagehide',()=>{try{persist()}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{persist()}catch(e){}}});
