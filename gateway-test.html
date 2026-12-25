@@ -1,0 +1,906 @@
+<!doctype html><html lang="sk"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoutePilot – online test registrov</title>
+<style>
+*{box-sizing:border-box}body{font:16px system-ui;background:#f1f5f9;color:#14263c;margin:0}header{background:#14263c;color:#fff;padding:18px 24px;font-weight:700}main{max-width:1000px;margin:25px auto;padding:0 16px}.box{background:#fff;border:1px solid #dce5ee;border-radius:12px;padding:20px;margin-bottom:16px}h1{font-size:23px;margin:0 0 16px}label{display:block;font-weight:600;margin:12px 0 6px}input,select{width:100%;padding:11px;border:1px solid #b6c6d6;border-radius:7px;min-width:0;font:inherit}button{background:#245ac0;border:0;color:white;font:inherit;font-weight:650;padding:11px 15px;border-radius:8px;cursor:pointer;margin:8px 8px 0 0}button:disabled{opacity:.5}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.stat{background:#eff4fa;padding:12px;border-radius:8px}.stat b{display:block;font-size:22px;margin-top:6px}.wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid #e1e8ef}#message{white-space:pre-wrap;overflow-wrap:anywhere}p{line-height:1.55}.ok{color:#087b41}.bad{color:#b62028}@media(max-width:600px){.grid,.stats{grid-template-columns:repeat(2,1fr)}}
+</style><header>RoutePilot · Online registre · Gateway · Test SK / CZ / AT / PL</header><main>
+<section class="box"><h1>Test pripojenia a vyhľadávania</h1>
+<label for="endpoint">HTTPS adresa Workera</label><input id="endpoint" value="https://routepilot-gateway.karol-cibulka.workers.dev" readonly>
+<label for="sitekey">Verejný Turnstile Site Key (nie Secret Key)</label><input id="sitekey" autocomplete="off"><button id="connect">Overiť a pripojiť</button><div id="challenge"></div>
+<label for="dataset">Testovacia sada</label><select id="dataset"><option value="atpl">Rakúsko + Poľsko (30)</option><option value="at">Rakúsko (14)</option><option value="pl">Poľsko (16)</option><option value="skcz">Slovensko + Česko (30)</option></select><label for="batch">Veľkosť dávky</label><select id="batch"><option>1</option><option selected>4</option><option>8</option></select>
+<button id="single">Jedna adresa – 5×</button><button id="all">Test vybranej sady</button><button id="deny">Test bez tokenu</button>
+<p id="message" role="status">Najprv vlož verejný Site Key a pripoj sa.</p>
+<div class="stats"><div class="stat">Dopyty<b id="reqs">—</b></div><div class="stat">Medián / dopyt<b id="median">—</b></div><div class="stat">P95 / dopyt<b id="p95">—</b></div><div class="stat">Spolu<b id="elapsed">—</b></div></div></section>
+<section class="box"><h1>Výsledky</h1><p id="summary"></p><div class="wrap"><table><thead><tr><th>Krajina</th><th>Adresa</th><th>Zhoda</th><th>GPS v zhode</th><th>Dávka</th></tr></thead><tbody id="results"></tbody></table></div></section>
+<p style="font-size:13px;color:#526477">Zdroje: BEV – Österreichisches Adressregister (stav 01.10.2026), GUGiK – PRG, ČÚZK – RÚIAN, Register adries SR. Súkromný technický test.</p></main><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script><script>
+"use strict";
+const $=id=>document.getElementById(id);
+const caseCache={'benchmark_cases.json':[
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Eisenstadt",
+      "street": "Josef Stanislaus Albach-Gasse",
+      "houseNo": "4",
+      "zip": "7000"
+    },
+    "expected": {
+      "lon": 16.523859,
+      "lat": 47.8469866
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Klagenfurt am Wörthersee",
+      "street": "Alter Platz",
+      "houseNo": "1",
+      "zip": "9020"
+    },
+    "expected": {
+      "lon": 14.3078801,
+      "lat": 46.6254445
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Villach",
+      "street": "August-v.-Jaksch-Straße",
+      "houseNo": "29",
+      "zip": "9500"
+    },
+    "expected": {
+      "lon": 13.8396169,
+      "lat": 46.6223275
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Wiener Neustadt",
+      "street": "Heinrich Pichler-Gasse",
+      "houseNo": "2",
+      "zip": "2700"
+    },
+    "expected": {
+      "lon": 16.2482379,
+      "lat": 47.8216205
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Baden",
+      "street": "Am Lorenzteich",
+      "houseNo": "10",
+      "zip": "2500"
+    },
+    "expected": {
+      "lon": 16.2650052,
+      "lat": 47.9816338
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Linz",
+      "street": "Schachermayerstraße",
+      "houseNo": "1",
+      "zip": "4020"
+    },
+    "expected": {
+      "lon": 14.3230448,
+      "lat": 48.2984011
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Steyr",
+      "street": "Adalbert-Stifter-Straße",
+      "houseNo": "4",
+      "zip": "4400"
+    },
+    "expected": {
+      "lon": 14.4075614,
+      "lat": 48.0319146
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Wels",
+      "street": "Aichbergstraße",
+      "houseNo": "48",
+      "zip": "4600"
+    },
+    "expected": {
+      "lon": 14.0068787,
+      "lat": 48.1939959
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Salzburg",
+      "street": "Alberto-Susat-Straße",
+      "houseNo": "1",
+      "zip": "5026"
+    },
+    "expected": {
+      "lon": 13.0772491,
+      "lat": 47.7859872
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Graz",
+      "street": "Adlergasse",
+      "houseNo": "20",
+      "zip": "8055"
+    },
+    "expected": {
+      "lon": 15.4298319,
+      "lat": 47.0263246
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Innsbruck",
+      "street": "Aldranser Straße",
+      "houseNo": "6",
+      "zip": "6020"
+    },
+    "expected": {
+      "lon": 11.4227416,
+      "lat": 47.2509182
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Bregenz",
+      "street": "Achgasse",
+      "houseNo": "1",
+      "zip": "6900"
+    },
+    "expected": {
+      "lon": 9.7186481,
+      "lat": 47.4954496
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Wien",
+      "street": "Abraham-a-Sancta-Clara-Gasse",
+      "houseNo": "1",
+      "zip": "1010"
+    },
+    "expected": {
+      "lon": 16.3629781,
+      "lat": 48.2098988
+    }
+  },
+  {
+    "query": {
+      "country": "AT",
+      "locality": "Rust",
+      "street": "Am Hafen",
+      "houseNo": "1",
+      "zip": "7071"
+    },
+    "expected": {
+      "lon": 16.6784603,
+      "lat": 47.804097
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Bożejowice",
+      "street": "",
+      "houseNo": "35D",
+      "zip": "59-700"
+    },
+    "expected": {
+      "lon": 15.552487,
+      "lat": 51.241154
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Brodnica",
+      "street": "Jana Kasprowicza",
+      "houseNo": "19A",
+      "zip": "87-300"
+    },
+    "expected": {
+      "lon": 19.397779,
+      "lat": 53.236875
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Leszczanka",
+      "street": "",
+      "houseNo": "25",
+      "zip": "21-570"
+    },
+    "expected": {
+      "lon": 23.03589,
+      "lat": 51.932916
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Gubin",
+      "street": "Jana Sobieskiego",
+      "houseNo": "6",
+      "zip": "66-620"
+    },
+    "expected": {
+      "lon": 14.720774,
+      "lat": 51.972983
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Pątnów",
+      "street": "",
+      "houseNo": "79",
+      "zip": "98-335"
+    },
+    "expected": {
+      "lon": 18.620613,
+      "lat": 51.136466
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Kobylec",
+      "street": "",
+      "houseNo": "168",
+      "zip": "32-740"
+    },
+    "expected": {
+      "lon": 20.261652,
+      "lat": 49.875266
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Czarnocin",
+      "street": "",
+      "houseNo": "33",
+      "zip": "26-807"
+    },
+    "expected": {
+      "lon": 20.809583,
+      "lat": 51.527275
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Zielęcice",
+      "street": "Klonowa",
+      "houseNo": "36",
+      "zip": "49-318"
+    },
+    "expected": {
+      "lon": 17.411894,
+      "lat": 50.861806
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Jasionów",
+      "street": "",
+      "houseNo": "136",
+      "zip": "36-213"
+    },
+    "expected": {
+      "lon": 21.986997,
+      "lat": 49.666653
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Henrykowo",
+      "street": "",
+      "houseNo": "37/1",
+      "zip": "15-509"
+    },
+    "expected": {
+      "lon": 23.300728,
+      "lat": 53.103737
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Kiełpin",
+      "street": "",
+      "houseNo": "10",
+      "zip": "89-607"
+    },
+    "expected": {
+      "lon": 17.321299,
+      "lat": 53.881375
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Będzin",
+      "street": "Kolejowa",
+      "houseNo": "18",
+      "zip": "42-500"
+    },
+    "expected": {
+      "lon": 19.158137,
+      "lat": 50.329942
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Huta Podłysica",
+      "street": "",
+      "houseNo": "22A",
+      "zip": "26-004"
+    },
+    "expected": {
+      "lon": 21.004407,
+      "lat": 50.857811
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Bartoszyce",
+      "street": "Przemysłowa",
+      "houseNo": "10B",
+      "zip": "11-200"
+    },
+    "expected": {
+      "lon": 20.832213,
+      "lat": 54.245265
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Dębe",
+      "street": "Świerkowa",
+      "houseNo": "32",
+      "zip": "64-720"
+    },
+    "expected": {
+      "lon": 16.559232,
+      "lat": 52.878219
+    }
+  },
+  {
+    "query": {
+      "country": "PL",
+      "locality": "Police",
+      "street": "Kresowa",
+      "houseNo": "29",
+      "zip": "72-010"
+    },
+    "expected": {
+      "lon": 14.540841,
+      "lat": 53.543394
+    }
+  }
+],'benchmark_sk_cz.json':[
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Banská Bystrica",
+      "street": "Alexandra Matušku",
+      "houseNo": "4012",
+      "orientationNo": "18",
+      "zip": "97401"
+    },
+    "expected": {
+      "lon": 19.1454386960623,
+      "lat": 48.7405916532303
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Višňové",
+      "street": "",
+      "houseNo": "1",
+      "orientationNo": "",
+      "zip": "98262"
+    },
+    "expected": {
+      "lon": 20.1864123370913,
+      "lat": 48.5152419228441
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Nitra",
+      "street": "Akademická",
+      "houseNo": "599",
+      "orientationNo": "3",
+      "zip": "94901"
+    },
+    "expected": {
+      "lon": 18.1038568093,
+      "lat": 48.3040704703
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Prešov",
+      "street": "",
+      "houseNo": "8054",
+      "orientationNo": "",
+      "zip": "08001"
+    },
+    "expected": {
+      "lon": 21.1734731,
+      "lat": 48.9824106
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Považská Bystrica",
+      "street": "",
+      "houseNo": "1",
+      "orientationNo": "",
+      "zip": "01701"
+    },
+    "expected": {
+      "lon": 18.4412801,
+      "lat": 49.0922444
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Trenčín",
+      "street": "Belá",
+      "houseNo": "1951",
+      "orientationNo": "1",
+      "zip": "91321"
+    },
+    "expected": {
+      "lon": 18.0169255766183,
+      "lat": 48.863746779918
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Trnava",
+      "street": "Chrenová ulica",
+      "houseNo": "8034",
+      "orientationNo": "4",
+      "zip": "91705"
+    },
+    "expected": {
+      "lon": 17.6002998,
+      "lat": 48.3533567
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Čadca",
+      "street": "A. Bernoláka",
+      "houseNo": "51",
+      "orientationNo": "2",
+      "zip": "02201"
+    },
+    "expected": {
+      "lon": 18.790441,
+      "lat": 49.4305677
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Dolný Kubín",
+      "street": "Beňovolehotská",
+      "houseNo": "2",
+      "orientationNo": "2",
+      "zip": "02601"
+    },
+    "expected": {
+      "lon": 19.2620395,
+      "lat": 49.2286683
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Zázrivá",
+      "street": "",
+      "houseNo": "1",
+      "orientationNo": "",
+      "zip": "02705"
+    },
+    "expected": {
+      "lon": 19.142827,
+      "lat": 49.2462232
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Kysucké Nové Mesto",
+      "street": "",
+      "houseNo": "1",
+      "orientationNo": "",
+      "zip": "02336"
+    },
+    "expected": {
+      "lon": 18.7919374708088,
+      "lat": 49.2989636545765
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Martin",
+      "street": "B. Němcovej",
+      "houseNo": "4034",
+      "orientationNo": "1",
+      "zip": "03601"
+    },
+    "expected": {
+      "lon": 18.91967974,
+      "lat": 49.05388762
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Rajec",
+      "street": "",
+      "houseNo": "3000",
+      "orientationNo": "",
+      "zip": "01501"
+    },
+    "expected": {
+      "lon": 18.5963177,
+      "lat": 49.0825424
+    }
+  },
+  {
+    "query": {
+      "country": "SK",
+      "locality": "Žilina",
+      "street": "Bláhova",
+      "houseNo": "440",
+      "orientationNo": "3",
+      "zip": "01004"
+    },
+    "expected": {
+      "lon": 18.7223974,
+      "lat": 49.1993515
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Želechovice nad Dřevnicí",
+      "street": "",
+      "houseNo": "162",
+      "orientationNo": "",
+      "zip": "76311",
+      "type": "č.ev."
+    },
+    "expected": {
+      "lon": 17.7324459,
+      "lat": 49.2076935
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Olomouc",
+      "street": "",
+      "houseNo": "129",
+      "orientationNo": "",
+      "zip": "77900",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 17.2122158,
+      "lat": 49.5557235
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "České Budějovice",
+      "street": "nábřeží Jindřicha Libraria",
+      "houseNo": "160",
+      "orientationNo": "1",
+      "zip": "37001",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 14.4714398,
+      "lat": 48.9761971
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Praha",
+      "street": "Bílkova",
+      "houseNo": "6",
+      "orientationNo": "8",
+      "zip": "11000",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 14.4201157,
+      "lat": 50.0909334
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Plzeň",
+      "street": "",
+      "houseNo": "2333",
+      "orientationNo": "",
+      "zip": "30100",
+      "type": "č.ev."
+    },
+    "expected": {
+      "lon": 13.4164024,
+      "lat": 49.770593
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Ústí nad Labem",
+      "street": "Rabasova",
+      "houseNo": "3232",
+      "orientationNo": "8",
+      "zip": "40007",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 14.0555313,
+      "lat": 50.6723553
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Ostrava",
+      "street": "",
+      "houseNo": "3310",
+      "orientationNo": "",
+      "zip": "70200",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 18.2791891,
+      "lat": 49.8218806
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Karlovy Vary",
+      "street": "",
+      "houseNo": "2",
+      "orientationNo": "",
+      "zip": "36017",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 12.849131,
+      "lat": 50.2578724
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Pardubice",
+      "street": "",
+      "houseNo": "363",
+      "orientationNo": "",
+      "zip": "53003",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 15.7975811,
+      "lat": 50.0165647
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Liberec",
+      "street": "",
+      "houseNo": "1464",
+      "orientationNo": "",
+      "zip": "46311",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 15.1009746,
+      "lat": 50.7289708
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Hradec Králové",
+      "street": "V Končinách",
+      "houseNo": "344",
+      "orientationNo": "",
+      "zip": "50301",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 15.8174773,
+      "lat": 50.2314966
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Brno",
+      "street": "",
+      "houseNo": "52",
+      "orientationNo": "",
+      "zip": "60200",
+      "type": "č.ev."
+    },
+    "expected": {
+      "lon": 16.6139183,
+      "lat": 49.1928617
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Zlín",
+      "street": "",
+      "houseNo": "50",
+      "orientationNo": "",
+      "zip": "76351",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 17.6205311,
+      "lat": 49.177281
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Jihlava",
+      "street": "",
+      "houseNo": "1",
+      "orientationNo": "",
+      "zip": "58601",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 15.5673852,
+      "lat": 49.38307
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Frýdek-Místek",
+      "street": "",
+      "houseNo": "426",
+      "orientationNo": "",
+      "zip": "73801",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 18.4039704,
+      "lat": 49.6534766
+    }
+  },
+  {
+    "query": {
+      "country": "CZ",
+      "locality": "Třinec",
+      "street": "",
+      "houseNo": "1",
+      "orientationNo": "",
+      "zip": "73961",
+      "type": "č.p."
+    },
+    "expected": {
+      "lon": 18.6091145,
+      "lat": 49.6834133
+    }
+  }
+]};
+let token="",expires=0,widget=null;
+const ms=n=>Math.round(n)+" ms";
+function base(){const u=new URL($("endpoint").value.trim());if(u.protocol!=="https:"||u.hostname!=="routepilot-gateway.karol-cibulka.workers.dev"||u.username||u.password||u.port)throw Error("Použi iba testovaciu adresu Workera.");return u.origin;}
+async function call(queries,auth=true){
+ if(auth&&(!token||Date.now()>=expires))throw Error("Najprv klikni na Overiť a pripojiť.");
+ const h={"Content-Type":"application/json"};if(auth)h.Authorization="Bearer "+token;
+ const t=performance.now();const r=await fetch(base()+"/api/lookup",{method:"POST",headers:h,body:JSON.stringify({queries}),cache:"no-store"});
+ const json=await r.json();return {status:r.status,json,time:performance.now()-t};
+}
+function buttons(disabled){for(const id of ["single","all","deny"])$(id).disabled=disabled}
+function add(c,r,time){
+ const tr=document.createElement("tr"),q=c.query;
+ const ok=r.matches?.some(x=>x.point&&Math.abs(x.point.lon-c.expected.lon)<1e-8&&Math.abs(x.point.lat-c.expected.lat)<1e-8);
+ for(const val of [q.country,[q.locality,q.street,[q.houseNo,q.orientationNo].filter(Boolean).join("/")].filter(Boolean).join(", "),r.status,ok?"Áno":"Nie",ms(time)]){
+  const td=document.createElement("td");td.textContent=val;tr.appendChild(td);
+ }
+ tr.className=ok?"ok":"bad";$("results").appendChild(tr);return ok;
+}
+async function run(single){
+ buttons(true);$("results").textContent="";$("summary").textContent="";$("message").textContent="Prebieha test...";
+ let times=[],correct=0,exact=0,ambiguous=0,start=performance.now();
+ try{
+  const dataset=$("dataset").value, file=dataset==="skcz"?"benchmark_sk_cz.json":"benchmark_cases.json";
+  caseCache[file]??=await (await fetch(file)).json();
+  const cases=caseCache[file].filter(x=>!["at","pl"].includes(dataset)||x.query.country===dataset.toUpperCase());
+  const items=single?Array(5).fill(cases[0]):cases,n=single?1:Number($("batch").value);
+  for(let i=0;i<items.length;i+=n){
+   const b=items.slice(i,i+n),r=await call(b.map(x=>x.query));
+   if(r.status===401){token="";expires=0;} if(r.status!==200)throw Error("HTTP "+r.status+" · "+JSON.stringify(r.json));
+   times.push(r.time);
+   b.forEach((c,j)=>{const a=r.json.results[j];if(add(c,a,r.time))correct++;if(a.status==="exact")exact++;if(a.status==="ambiguous")ambiguous++;});
+   $("message").textContent="Spracované "+Math.min(i+n,items.length)+" / "+items.length;
+  }
+  $("summary").textContent="Očakávané GPS v zhode: "+correct+"/"+items.length+" · jednoznačné: "+exact+" · nejednoznačné: "+ambiguous;
+  $("message").textContent="Hotovo. Odozva zahŕňa sieť, server aj prevzatie odpovede.";
+ }catch(e){$("message").textContent="CHYBA: "+e.message;}
+ finally{
+  const s=times.slice().sort((a,b)=>a-b);$("reqs").textContent=times.length;
+  $("median").textContent=s.length?ms(s[Math.ceil(s.length/2)-1]):"—";
+  $("p95").textContent=s.length?ms(s[Math.ceil(s.length*.95)-1]):"—";
+  $("elapsed").textContent=ms(performance.now()-start);buttons(false);
+ }
+}
+$("connect").onclick=()=>{
+ if(!window.turnstile){$("message").textContent="Turnstile sa ešte nenačítal.";return;}
+ const sitekey=$("sitekey").value.trim();
+ if(!sitekey){$("message").textContent="Vlož verejný Site Key.";return;}
+ token="";expires=0;
+ if(widget!==null){turnstile.remove(widget);widget=null;}
+ $("message").textContent="Overujem prístup...";
+ try{widget=turnstile.render("#challenge",{sitekey,action:"rp_registry",callback:async challenge=>{
+  try{const r=await fetch(base()+"/api/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({challenge}),cache:"no-store",credentials:"omit"});
+   const p=await r.json();if(!r.ok||!p.token)throw Error("HTTP "+r.status+" · "+JSON.stringify(p));
+   token=p.token;expires=Date.now()+p.expiresIn*1000;$("message").textContent="Pripojené na 30 minút. Spusti test sady.";
+  }catch(e){$("message").textContent="CHYBA: "+e.message;}
+ },"error-callback":()=>{$("message").textContent="Turnstile chyba. Skontroluj Site Key a povolenú doménu.";}});
+ }catch(e){$("message").textContent=e.message;}
+};
+$("single").onclick=()=>run(true);$("all").onclick=()=>run(false);
+$("deny").onclick=async()=>{buttons(true);try{const r=await call([{country:"SK",locality:"Žilina",houseNo:"1"}],false);$("message").textContent=r.status===401?"HTTP 401 – správne, bez tokenu odmietnuté.":"Neočakávaná odpoveď HTTP "+r.status;}catch(e){$("message").textContent=e.message;}finally{buttons(false);}};
+</script></html>
