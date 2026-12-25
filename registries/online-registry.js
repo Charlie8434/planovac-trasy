@@ -1,16 +1,21 @@
 /* RoutePilot DEV online address lookup. Only structured address data leaves the device. */
 (function(root){
 'use strict';
-const URL='https://routepilot-registries.karol-cibulka.workers.dev/api/lookup';
 const countries=['SK','CZ','AT','PL'];
 const scope=()=> 'pilot';
-const keyName=()=> 'rp.production.registry.test-key.'+scope();
 const cacheName=()=> 'rp.production.registry.exact.v1.'+scope();
-const readKey=()=>{try{return sessionStorage.getItem(keyName())||''}catch{return ''}};
-const saveKey=k=>{try{if(k)sessionStorage.setItem(keyName(),k);else sessionStorage.removeItem(keyName())}catch{throw Error('Storage unavailable')}};
-let status='idle',lastHTTP=0,blockedUntil=0,blockedKey='';
+// Remove the previously used shared test credential from this tab.
+try{sessionStorage.removeItem('rp.production.registry.test-key.pilot');}catch{}
+let status='idle',lastHTTP=0;
 const recent=new Map();
 function signal(value,http=0){status=value;lastHTTP=http;root.document?.dispatchEvent(new Event('rp-registry-status'));}
+function unavailable(){return {status:'unavailable',matches:[]};}
+async function connect(){
+ if(root.RPGatewaySession.ready()){signal('connected',200);return true;}
+ signal('connecting');
+ try{await root.RPGatewaySession.connect();signal('connected',200);return true;}
+ catch(e){signal(e.status||'unavailable',e.http||0);return false;}
+}
 const norm=s=>String(s??'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
 const bounds={SK:[15,25,47,50],CZ:[11.9,19,48.4,51.2],AT:[9,18.5,46,49.2],PL:[13.8,24.4,48.8,55.1]};
 const validPoint=(p,c)=>{const b=bounds[c];return !!(b&&p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lon>b[0]&&p.lon<b[1]&&p.lat>b[2]&&p.lat<b[3]);};
@@ -57,38 +62,31 @@ function parse(address,country){
 }
 let queue=[],timer=null,running=false;
 const outstanding=new Map();
-async function request(queries,key){
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+async function request(queries){
  try{
-  const r=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({queries}),cache:'no-store',credentials:'omit',signal:controller.signal});
-  if(!r.ok){blockedKey=key;blockedUntil=Date.now()+15000;signal(r.status===401||r.status===403?'auth':'unavailable',r.status);return queries.map(()=>({status:'unavailable',matches:[]}));}
-  const data=await r.json();
+  if(!root.RPGatewaySession.ready()&&!await connect())return queries.map(unavailable);
+  const data=await root.RPGatewaySession.lookup(queries);
   if(!Array.isArray(data.results)||data.results.length!==queries.length||data.results.some(x=>!x||!['exact','ambiguous','notFound','review','incomplete'].includes(x.status)||!Array.isArray(x.matches)))throw Error('Invalid response');
-  blockedUntil=0;signal('connected',200);return data.results;
- }catch{blockedKey=key;blockedUntil=Date.now()+15000;signal('unavailable');return queries.map(()=>({status:'unavailable',matches:[]}));}
- finally{clearTimeout(timeout);}
+  signal('connected',200);return data.results;
+ }catch(e){signal(e.status||'unavailable',e.http||0);return queries.map(unavailable);}
 }
 function schedule(){if(!running&&!timer)timer=setTimeout(flush,8);}
 async function flush(){
  timer=null;if(running)return;running=true;
  try{
   while(queue.length){
-   const key=queue[0].key,group=[];
-   for(let i=0;i<queue.length&&group.length<8;){if(queue[i].key===key)group.push(...queue.splice(i,1));else i++;}
-   const results=await request(group.map(x=>x.query),key);
+   const group=queue.splice(0,8),results=await request(group.map(x=>x.query));
    group.forEach((x,i)=>{outstanding.delete(x.id);x.resolve(results[i]);});
-   if(status==='auth'||status==='unavailable'){
-    const rest=queue.filter(x=>x.key===key);queue=queue.filter(x=>x.key!==key);
-    rest.forEach(x=>{outstanding.delete(x.id);x.resolve({status:'unavailable',matches:[]})});
+   if(results.some(r=>r.status==='unavailable')){
+    const rest=queue;queue=[];rest.forEach(x=>{outstanding.delete(x.id);x.resolve(unavailable());});
    }
   }
  }finally{running=false;if(queue.length)schedule();}
 }
-function enqueue(query,key){
- if(blockedKey===key&&Date.now()<blockedUntil)return Promise.resolve({status:'unavailable',matches:[]});
- const id=scope()+'|'+key+'|'+JSON.stringify(query);
+function enqueue(query){
+ const id=scope()+'|'+JSON.stringify(query);
  if(outstanding.has(id))return outstanding.get(id);
- const p=new Promise(resolve=>{queue.push({query,key,resolve,id});schedule()});outstanding.set(id,p);return p;
+ const p=new Promise(resolve=>{queue.push({query,resolve,id});schedule()});outstanding.set(id,p);return p;
 }
 function readCache(){try{return JSON.parse(localStorage.getItem(cacheName())||'{}')||{}}catch{return {}}}
 function writeCache(k,x){
@@ -99,17 +97,16 @@ function writeCache(k,x){
 function matchKey(x){return x.id!=null?String(x.regionCode||'')+'|'+x.id:JSON.stringify([x.municipality,x.part,x.street,x.zip,x.district,x.houseNo,x.orientationNo,x.point]);}
 const active=new Map();
 async function lookup(address,country){
- const k=country+'|'+norm(address),sc=scope(),key=readKey();
+ const k=country+'|'+norm(address),sc=scope();
  const cached=readCache()[k];
  if(cached&&Date.now()-cached.at<30*86400000&&cached.result?.status==='exact'&&validPoint(cached.result.point,country))return cached.result;
- if(!key){signal('missing');return {status:'unavailable',matches:[]};}
  const queries=parse(address,country);
  if(!queries.length)return {status:'incomplete',matches:[]};
- const id=sc+'|'+key+'|'+k;
+ const id=sc+'|'+k;
  const prev=recent.get(id);if(prev&&Date.now()-prev.at<60000)return prev.result;
  if(active.has(id))return active.get(id);
  const p=(async()=>{
-  const results=await Promise.all(queries.map(q=>enqueue(q,key)));
+  const results=await Promise.all(queries.map(q=>enqueue(q)));
   if(results.some(r=>r.status==='unavailable'))return {status:'unavailable',matches:[]};
   const matches=[...new Map(results.flatMap(r=>r.matches).map(x=>[matchKey(x),x])).values()];
   if(matches.length>1||results.some(r=>r.status==='ambiguous'))return {status:'ambiguous',matches};
@@ -118,16 +115,16 @@ async function lookup(address,country){
   const x=matches[0];
   if(!validPoint(x.point,country)||!results.some(r=>r.status==='exact'&&validPoint(r.point,country)))return {status:'review',matches};
   const found={status:'exact',matches,point:x.point};
-  if(scope()===sc&&readKey()===key)writeCache(k,found);
+  if(scope()===sc)writeCache(k,found);
   return found;
  })();
  active.set(id,p);try{const result=await p;if(result.status!=='unavailable'){recent.set(id,{at:Date.now(),result});if(recent.size>500)recent.delete(recent.keys().next().value);}return result;}finally{active.delete(id);}
 }
 async function test(){
- const key=readKey();if(!key){signal('missing');return false;}blockedUntil=0;
- const r=await enqueue({country:'SK',locality:'Banská Bystrica',street:'Alexandra Matušku',houseNo:'4012',orientationNo:'18',zip:'97401'},key);
+ root.RPGatewaySession.retry();
+ const r=await enqueue({country:'SK',locality:'Banská Bystrica',street:'Alexandra Matušku',houseNo:'4012',orientationNo:'18',zip:'97401'});
  return r.status==='exact'&&validPoint(r.point,'SK');
 }
 function clearCache(){recent.clear();try{localStorage.removeItem(cacheName())}catch{}}
-root.RPOnlineRegistry={parse,lookup,test,hasKey:()=>!!readKey(),setKey:k=>{saveKey(String(k||'').trim());recent.clear();blockedUntil=0;signal(k?'idle':'missing')},clearCache,get status(){return status},get http(){return lastHTTP}};
+root.RPOnlineRegistry={parse,lookup,test,connect,clearCache,get status(){return status},get http(){return lastHTTP}};
 })(globalThis);
