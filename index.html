@@ -263,24 +263,24 @@ button:not(:disabled):active,.btn-action:active{transform:translateY(1px);box-sh
 <script src="OCR2/ai.js?v=1.5.0-online" defer></script>
 <script src="OCR2/ocr_pipeline.js?v=0.1.8" defer></script>
 <script src="fleet/modules/connector.js?v=0.1.0-r2" defer></script>
-<script src="registries/countries.js?v=2.3.41"></script>
-<script src="registries/route-country-context.js?v=2.3.41"></script>
-<script src="registries/cz-registry.js?v=2.3.41"></script>
-<script src="registries/gateway-session.js?v=2.3.41"></script>
-<script src="registries/online-registry.js?v=2.3.41"></script>
-<script src="registries/localities.js?v=2.3.41"></script>
-<script src="i18n/en.js?v=2.3.41"></script>
-<script src="i18n/cs.js?v=2.3.41"></script>
-<script src="i18n/de.js?v=2.3.41"></script>
-<script src="i18n/pl.js?v=2.3.41"></script>
-<script src="i18n/sk.js?v=2.3.41"></script>
-<script src="i18n/runtime.js?v=2.3.41"></script>
-<script src="operations/pro-operations.js?v=2.3.41"></script>
+<script src="registries/countries.js?v=2.3.42"></script>
+<script src="registries/route-country-context.js?v=2.3.42"></script>
+<script src="registries/cz-registry.js?v=2.3.42"></script>
+<script src="registries/gateway-session.js?v=2.3.42"></script>
+<script src="registries/online-registry.js?v=2.3.42"></script>
+<script src="registries/localities.js?v=2.3.42"></script>
+<script src="i18n/en.js?v=2.3.42"></script>
+<script src="i18n/cs.js?v=2.3.42"></script>
+<script src="i18n/de.js?v=2.3.42"></script>
+<script src="i18n/pl.js?v=2.3.42"></script>
+<script src="i18n/sk.js?v=2.3.42"></script>
+<script src="i18n/runtime.js?v=2.3.42"></script>
+<script src="operations/pro-operations.js?v=2.3.42"></script>
 </head>
 <body>
 <header class="header">
  <div class="header-top">
-  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.41 · test</small></div>
+  <div class="app-title">🚚 RoutePilot <small style="font-size:10px;font-weight:600;color:#94a3b8">v2.3.42 · test</small></div>
   <div class="header-controls">
    <button class="btn-sm" onclick="openImport()">📋 Import</button>
     <button class="btn-sm" onclick="openAdd()">➕ Pridať</button>
@@ -736,18 +736,18 @@ let sessionGeocodeCache={};
 // Names of private recipients are not needed for Geocoding. Places only for recognizable businesses.
 function companyQueryName(name){const n=String(name||'').trim();return /(?:\bs\s*\.\s*r\s*\.\s*o\b|\ba\s*\.\s*s\b|\bgmbh\b|\bsp\s*\.\s*z\s*o|\btechnologies\b|\bmedicentrum\b|\b(?:ltd|sarl|sas|srl|bv|oy|ab|kft|k\.s\.)\b|\bspol\b)/i.test(n)||/^[A-Z0-9&-]{3,30}$/.test(n)?n:'';}
 function routeAddressKey(address,name='',country=''){return JSON.stringify([country,normalizeRegistryText(address),normalizeRegistryText(name)]);}
-async function geocodeRouteAddressGoogle(address,name='',country=''){
- const company=companyQueryName(name),key=routeAddressKey(address,company,country),now=Date.now(),cached=sessionGeocodeCache[key];
- if(cached&&cached.expiresAt>now){routeGoogleOutcomes.set(key,'OK');return {...cached,source:'Google cache',cached:true};}
+async function geocodeRouteAddressGoogle(address,name='',country='',allowStreetCorrection=false){
+ const company=companyQueryName(name),outcomeKey=routeAddressKey(address,company,country),key=outcomeKey+(allowStreetCorrection?'|street-correction':''),now=Date.now(),cached=sessionGeocodeCache[key];
+ if(cached&&cached.expiresAt>now){routeGoogleOutcomes.set(outcomeKey,'OK');return {...cached,source:'Google cache',cached:true};}
  if(cached)delete sessionGeocodeCache[key];
  const data=await RPGatewaySession.geocode(String(address).trim(),country,company);
- routeGoogleOutcomes.set(key,data.status);
+ routeGoogleOutcomes.set(outcomeKey,data.status);
  if(data.status!=='OK'||!Array.isArray(data.results)||data.results.length!==1){routeGeocoderNoResults++;return null;}
  const r=data.results[0],cc=r.countryCode;
  if(!RPCountries.enabledCodes().includes(cc)||country&&cc!==country||!Number.isFinite(r.latitude)||!Number.isFinite(r.longitude)||Math.abs(r.latitude)>90||Math.abs(r.longitude)>180)return null;
- const addressMatchKind=RPRouteCountryContext.addressMatchKind(address,r),addressMatched=!!addressMatchKind;
+ const directKind=RPRouteCountryContext.addressMatchKind(address,r),correctedKind=!directKind&&allowStreetCorrection?RPRouteCountryContext.correctedStreetMatch(address,r,country):'',addressMatchKind=directKind||correctedKind,addressMatched=!!addressMatchKind;
  const addressVerified=RPRouteCountryContext.addressVerified(address,r);
- const point={addressMatchKind,addressMatched,addressVerified,lat:r.latitude,lon:r.longitude,approx:!addressVerified,source:r.businessMatch?'Google Places':'Google',quality:addressVerified?'presná':addressMatchKind==='street'?'zhoda ulice – GPS stredu ulice':addressMatched?'zhoda adresy – približná GPS':r.businessMatch?'over prevádzku':'nezhoda adresy – over GPS',locationType:r.locationType||'',partialMatch:!!r.partialMatch,formattedAddress:String(r.formattedAddress||''),placeId:r.placeId||'',registryCountry:cc,countryNeedsReview:!addressMatched&&(!country||!!r.countryNeedsReview),expiresAt:now+ROUTE_GEOCODE_TTL};
+ const point={addressMatchKind,addressMatched,addressVerified,streetCorrection:!!correctedKind,lat:r.latitude,lon:r.longitude,approx:!addressVerified,source:r.businessMatch?'Google Places':'Google',quality:correctedKind?'zhoda po oprave preklepu ulice'+(correctedKind==='street'?' – GPS stredu ulice':''):addressVerified?'presná':addressMatchKind==='street'?'zhoda ulice – GPS stredu ulice':addressMatched?'zhoda adresy – približná GPS':r.businessMatch?'over prevádzku':'nezhoda adresy – over GPS',locationType:r.locationType||'',partialMatch:!!r.partialMatch,formattedAddress:String(r.formattedAddress||''),placeId:r.placeId||'',registryCountry:cc,countryNeedsReview:!addressMatched&&(!country||!!r.countryNeedsReview),expiresAt:now+ROUTE_GEOCODE_TTL};
  sessionGeocodeCache[key]=point;return point;
 }
 async function resolvePacketaStopPoint(stop){
@@ -768,18 +768,53 @@ async function resolvePacketaStopPoint(stop){
  stop.addressCheck=true;delete routeStopPointsById[stop.id];return null;
  }catch(e){stop.addressCheck=true;stop.geoStatus='missing';stop.packetaGpsStatus={status:'error',reason:String(e.message||e)};delete routeStopPointsById[stop.id];return null;}
 }
-async function resolveRouteAddressPoint(address,name='',prefetched,override=''){
+async function resolveRouteAddressPoint(address,name='',prefetched,override='',contextOnly=false){
  await RPLocalities.ready();
  const input=RPCountries.address(address),allowed=RPCountries.candidates(address,override);
  if(!allowed.length)return null;
  let registry;
  try{registry=prefetched||await lookupNationalAddress(address,true,override);}catch{registry={registryUnavailable:true};}
  if(registry&&Number.isFinite(registry.lat)&&Number.isFinite(registry.lon))return registry;
- // A known ambiguity is never replaced by a single Google guess.
- if(registry?.registryAmbiguous||registry?.registryNoGPS||registry?.registryReview)return null;
- const hint=RPCountries.googleHint(address,override);if(hint.blocked)return null;
- try{const googlePoint=await geocodeRouteAddressGoogle(input.text,name,hint.country||'');if(googlePoint)return googlePoint;}catch(error){routeGeocoderFailures++;console.warn('Google geocoding unavailable',error)}
- if(hint.country!=='SK')return null;
+ // Registry point is always first. A unique record without GPS proves
+ // country, not location. Genuine ambiguity or other review remains blocked.
+ if(registry?.registryAmbiguous)return null;
+ const registryCountry=registry?.registryCountryEvidence||'';
+ if((registry?.registryNoGPS||registry?.registryReview)&&!registryCountry)return null;
+ let hint=RPCountries.googleHint(address,override);
+ let country=registryCountry||hint.country||'';
+ let countryEvidence=registryCountry?'register – adresa bez GPS':country?'obec alebo zadaná krajina':'';
+ // Only probe the existing streetless house-number keys when the locality
+ // does not independently select one country. Never use GPS from this probe.
+ if(!country&&(registry?.registryNotFound||registry?.registryIncomplete)&&typeof RPOnlineRegistry!=='undefined'&&RPOnlineRegistry.countryEvidence){
+  const local=RPLocalities.select?.(input.text,RPCountries.registeredCodes());
+  if(hint.blocked||local?.known?.length){
+   const evidence=await Promise.all(allowed.filter(cc=>RPCountries.registeredCodes().includes(cc)).map(async cc=>{
+    try{return {cc,...await RPOnlineRegistry.countryEvidence(input.text,cc)};}catch{return {cc,status:'unavailable'};}
+   }));
+   const matches=evidence.filter(x=>x.status==='match');
+   if(matches.length===1&&!evidence.some(x=>x.status==='unavailable')){
+    country=matches[0].cc;countryEvidence='register – obec a číslo domu';
+   }
+  }
+ }
+ // If the locality is shared and the registry has no point or country
+ // evidence, compare country-filtered Google matches, never just the first.
+ if(!country&&hint.blocked){
+  if(!registry?.registryNotFound&&!registry?.registryIncomplete)return null;
+  let candidates;
+  try{candidates=await mapWithConcurrency(allowed,2,async cc=>({cc,point:await geocodeRouteAddressGoogle(input.text,name,cc,true)}));}
+  catch(error){routeGeocoderFailures++;return null;}
+  if(candidates.some(x=>!x.point&&routeGoogleOutcomes.get(routeAddressKey(input.text,companyQueryName(name),x.cc))!=='ZERO_RESULTS'))return null;
+  const matches=candidates.filter(x=>x.point&&!RPRouteCountryContext.needsReview(x.point));
+  return matches.length===1?{...matches[0].point,countryEvidence:'jediná zhodná adresa Google v kandidátskych krajinách'}:null;
+ }
+ try{
+  // A minor street typo is tolerated only with a separately established
+  // country, unchanged locality and valid same-house/street-level evidence.
+  const googlePoint=await geocodeRouteAddressGoogle(input.text,name,country,!!countryEvidence&&(!contextOnly||!!registryCountry));
+  if(googlePoint)return {...googlePoint,countryEvidence};
+ }catch(error){routeGeocoderFailures++;console.warn('Google geocoding unavailable',error)}
+ if(country!=='SK'||registryCountry)return null;
  const localExact=nationalRegistryReady?null:matchAddressPoint(input.text);if(localExact)return {...localExact,registryCountry:'SK',approx:!!localExact.approx,source:'adresný register',quality:localExact.approx?'približný bod registra':'adresný bod registra'};
  const fallback=fallbackAddressPoint(input.text);if(fallback)return {...fallback,registryCountry:'SK',approx:true,source:'záložný register',quality:fallback.source==='street'?'stred ulice':'stred obce'};
  return null;
@@ -891,14 +926,14 @@ async function planRouteFoundationImpl(){
   if(retry.length&&button)button.textContent='⏳ Overujem zostávajúce adresy ('+context.country+')…';
   await mapWithConcurrency(retry,2,async x=>{
    try{
-    const candidate=await resolveRouteAddressPoint(x.stop.address,x.stop.name,undefined,context.country);
+    const candidate=await resolveRouteAddressPoint(x.stop.address,x.stop.name,undefined,context.country,true);
     if(candidate?.registryCountry===context.country&&!RPRouteCountryContext.needsReview(candidate)){
      x.point={...candidate,quality:'presná – dohľadaná podľa kontextu trasy ('+context.percent+' %)'};
     }
    }catch(error){console.warn('Country-context lookup unavailable',error);}
   });
  }
- lastRouteGeocodeDiagnostics=located.map(x=>({name:x.stop.name,address:x.stop.address,registryCountry:x.point?.registryCountry||'',countryResults:registryResults.get(x.stop.id)?.countryResults||[],point:x.point?{lat:x.point.lat,lon:x.point.lon,source:x.point.source||'register',quality:x.point.quality||'',locationType:x.point.locationType||'',addressMatched:x.point.addressMatched,approx:!!x.point.approx,formattedAddress:x.point.formattedAddress||'',partialMatch:!!x.point.partialMatch}:null}));
+ lastRouteGeocodeDiagnostics=located.map(x=>({name:x.stop.name,address:x.stop.address,registryCountry:x.point?.registryCountry||'',countryResults:registryResults.get(x.stop.id)?.countryResults||[],point:x.point?{lat:x.point.lat,lon:x.point.lon,source:x.point.source||'register',quality:[x.point.quality,x.point.countryEvidence].filter(Boolean).join(' · '),locationType:x.point.locationType||'',addressMatched:x.point.addressMatched,approx:!!x.point.approx,formattedAddress:x.point.formattedAddress||'',partialMatch:!!x.point.partialMatch}:null}));
  located.forEach(x=>applyStopGeocode(x.stop,x.point));
  const unlocated=located.filter(x=>!x.point||!Number.isFinite(x.point.lat)||!Number.isFinite(x.point.lon));
  if(unlocated.length){state.routeSortedOnce=false;setStepStatus('sort','error');persist();render();if(button){button.disabled=false;button.textContent='🧭 Zoradiť trasu';}alert('Automaticky sa nepodarilo nájsť polohu '+unlocated.length+' zastávok:\n'+unlocated.slice(0,8).map(x=>'• '+x.stop.name+' — '+x.stop.address).join('\n')+'\n\nSkontroluj adresu a v prípade potreby vyber krajinu v úprave zastávky. Ostatné zastávky sa automaticky vyhľadali.');return;}
@@ -1628,7 +1663,7 @@ async function lookupSingleNationalAddress(address,cc){
   return {...remote.point,registryKey:cc+':'+(x.id!=null?String(x.regionCode||'')+':'+x.id:JSON.stringify(x)),registryCountry:cc,registryOnline:true,approx:false,source:cc==='SK'?'Register adries SR':cc==='CZ'?'Register adries CZ (RÚIAN)':'Register adries '+cc,quality:'presný adresný bod',formattedAddress:format};
  }
  if(remote.status==='ambiguous')return {registryAmbiguous:true};
- if(remote.status==='review')return {registryReview:true,registryNoGPS:true};
+ if(remote.status==='review')return {registryReview:true,registryNoGPS:true,registryUniqueNoGPS:remote.matches.length===1&&!remote.matches[0].point};
  if(remote.status==='notFound')return {registryNotFound:true};
  if(remote.status==='incomplete')return {registryIncomplete:true};
  if(!['SK','CZ'].includes(cc))return {registryUnavailable:true};
@@ -1645,7 +1680,7 @@ async function lookupLocalNationalAddress(address,strict=false){
   if(r.status==='notReady')return strict?{registryUnavailable:true}:null;
   if(r.status==='ambiguous')return {registryAmbiguous:true};
   if(r.status!=='exact')return strict?{registryNotFound:true}:null;
-  const x=r.matches[0];if(!x.point)return strict?{registryNoGPS:true}:null;
+  const x=r.matches[0];if(!x.point)return strict?{registryNoGPS:true,registryUniqueNoGPS:true}:null;
   const format=[x.municipality,[x.street||x.part,(x.type==='č.ev.'?'č.ev. ':'')+[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(' ')].join(', ');
   return {...x.point,registryKey:'CZ:'+x.id,approx:false,source:'Register adries CZ (RÚIAN)',quality:'presný adresný bod',formattedAddress:format};
  }
@@ -1663,7 +1698,7 @@ async function lookupLocalNationalAddress(address,strict=false){
  const matches=[...new Map(results.flatMap(r=>r.matches||[]).map(x=>[JSON.stringify(x),x])).values()];
  if(matches.length>1)return {registryAmbiguous:true};
  if(!matches.length)return strict?{registryNotFound:true}:null;
- if(!matches[0].point)return strict?{registryNoGPS:true}:null;
+ if(!matches[0].point)return strict?{registryNoGPS:true,registryUniqueNoGPS:true}:null;
  const x=matches[0];return {...x.point,...(strict?{registryKey:JSON.stringify(x)}:{}),approx:false,source:'Register adries SR',quality:'presný adresný bod',formattedAddress:(strict?[x.municipality,[x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(' ')].filter(Boolean).join(', '):[x.municipality,x.street||x.part,[x.houseNo,x.orientationNo].filter(Boolean).join('/')].filter(Boolean).join(', '))};
 }
 function classifyAddress(address){

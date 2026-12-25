@@ -46,7 +46,7 @@ async function resolve(input,lookup,override=''){
  const unavailable=results.filter(({result:r})=>!['registryNotFound','registryIncomplete','registryAmbiguous','registryReview','registryNoGPS'].some(k=>r[k])&&!(Number.isFinite(r.lat)&&Number.isFinite(r.lon)&&r.approx===false));
  const meta={candidateCountries:list,countryResults:results.map(({cc,result:r})=>({country:cc,status:Number.isFinite(r.lat)&&Number.isFinite(r.lon)?'exact':r.registryAmbiguous?'ambiguous':r.registryReview||r.registryNoGPS?'review':r.registryNotFound?'notFound':r.registryIncomplete?'incomplete':'unavailable'}))};
  if(hits.length+uncertain.length>1||uncertain.some(x=>x.result.registryAmbiguous))return {...meta,registryAmbiguous:true};
- if(uncertain.length)return {...meta,registryReview:true,registryNoGPS:true};
+ if(uncertain.length)return {...meta,registryReview:true,registryNoGPS:true,...(!unavailable.length&&uncertain[0].result.registryUniqueNoGPS?{registryCountryEvidence:uncertain[0].cc}:{})};
  if(unavailable.length)return {...meta,registryUnavailable:true};
  if(hits.length===1)return {...hits[0].result,...meta,registryCountry:hits[0].cc};
  if(results.every(({result:r})=>r.registryNotFound))return {...meta,registryNotFound:true};

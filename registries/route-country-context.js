@@ -54,6 +54,46 @@ function streetMatched(address,result){
 function addressMatchKind(address,result){
  return houseMatched(address,result)?'house':streetMatched(address,result)?'street':'';
 }
+// One minor typographical error in a long street word, only with separately
+// established country and unchanged locality. Never edit the original stop.
+function oneEdit(a,b){
+ if(a===b||Math.abs(a.length-b.length)>1)return false;
+ if(a.length===b.length){
+  const diffs=[...a].map((x,i)=>x===b[i]?-1:i).filter(i=>i>=0);
+  return diffs.length===1||diffs.length===2&&diffs[1]===diffs[0]+1&&a[diffs[0]]===b[diffs[1]]&&a[diffs[1]]===b[diffs[0]];
+ }
+ const shorter=a.length<b.length?a:b,longer=a.length<b.length?b:a;
+ for(let i=0;i<longer.length;i++)if(longer.slice(0,i)+longer.slice(i+1)===shorter)return true;
+ return false;
+}
+function correctedStreetMatch(address,result,country){
+ if(!country||!root.RPOnlineRegistry?.parse)return '';
+ const body=root.RPCountries?.address(result.formattedAddress||'').text||result.formattedAddress||'';
+ const parts=body.split(',').map(p=>p.trim()).filter(Boolean);
+ if(parts.length<2)return '';
+ const outputStreet=tokens(parts[0]),outputLocality=tokens(parts.slice(1).join(' ')),found=new Set();
+ const queries=root.RPOnlineRegistry.parse(address,country);
+ const inputParts=String(address||'').split(',').map(p=>p.trim()).filter(Boolean);
+ if(!queries.length&&inputParts.length===2&&!/\d/.test(address))queries.push({locality:inputParts[0],street:inputParts[1]},{locality:inputParts[1],street:inputParts[0]});
+ for(const q of queries){
+  const locality=tokens(q.locality),street=tokens(q.street);
+  if(!locality.length||!containsTokens(locality,outputLocality))continue;
+  for(const a of street){
+   if(a.length<6||!/^\p{L}+$/u.test(a)||locality.includes(a)||outputStreet.includes(a))continue;
+   for(const b of outputStreet){
+    if(b.length<5||!/^\p{L}+$/u.test(b)||street.includes(b)||!oneEdit(a,b))continue;
+    const original=fold(address);
+    const re=new RegExp('(^|[^\\p{L}\\p{N}])'+a+'(?=$|[^\\p{L}\\p{N}])','gu');
+    let replacements=0;
+    const fixed=original.replace(re,(_,prefix)=>{replacements++;return prefix+b;});
+    if(replacements!==1)continue;
+    const kind=addressMatchKind(fixed,result);
+    if(kind)found.add(kind+'|'+fixed);
+   }
+  }
+ }
+ return found.size===1?[...found][0].split('|')[0]:'';
+}
 function addressMatched(address,result){return !!addressMatchKind(address,result);}
 // Address identity and coordinate accuracy are separate.
 function addressVerified(address,result){
@@ -89,5 +129,5 @@ function retryAllowed({point,stop,registry,hint,explicit,outcome},context){
  return !!context.country&&!point&&!stop.countryOverride&&!explicit&&!hint.blocked&&!hint.country&&
   !registry?.registryAmbiguous&&!registry?.registryReview&&!registry?.registryNoGPS&&!registry?.registryUnavailable&&outcome==='ZERO_RESULTS';
 }
-root.RPRouteCountryContext={addressMatchKind,addressMatched,addressVerified,needsReview,precise,infer,accept,retryAllowed};
+root.RPRouteCountryContext={correctedStreetMatch,addressMatchKind,addressMatched,addressVerified,needsReview,precise,infer,accept,retryAllowed};
 })(globalThis);

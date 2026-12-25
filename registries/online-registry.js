@@ -120,11 +120,23 @@ async function lookup(address,country){
  })();
  active.set(id,p);try{const result=await p;if(result.status!=='unavailable'){recent.set(id,{at:Date.now(),result});if(recent.size>500)recent.delete(recent.keys().next().value);}return result;}finally{active.delete(id);}
 }
+// A second pass checks only existing streetless address records. It never
+// uses their coordinates, and it does not pretend to search every street.
+async function countryEvidence(address,country){
+ const queries=[...new Map(parse(address,country).filter(q=>q.street&&q.houseNo).map(q=>{
+  const bare={...q,street:''};return [JSON.stringify(bare),bare];
+ })).values()];
+ if(!queries.length||queries.length>4)return {status:'incomplete'};
+ const results=await Promise.all(queries.map(q=>enqueue(q)));
+ if(results.some(r=>r.status==='unavailable'))return {status:'unavailable'};
+ if(results.some(r=>['exact','ambiguous','review'].includes(r.status)&&r.matches.length))return {status:'match'};
+ return {status:results.every(r=>r.status==='incomplete')?'incomplete':'notFound'};
+}
 async function test(){
  root.RPGatewaySession.retry();
  const r=await enqueue({country:'SK',locality:'Banská Bystrica',street:'Alexandra Matušku',houseNo:'4012',orientationNo:'18',zip:'97401'});
  return r.status==='exact'&&validPoint(r.point,'SK');
 }
 function clearCache(){recent.clear();try{localStorage.removeItem(cacheName())}catch{}}
-root.RPOnlineRegistry={parse,lookup,test,connect,clearCache,get status(){return status},get http(){return lastHTTP}};
+root.RPOnlineRegistry={parse,lookup,countryEvidence,test,connect,clearCache,get status(){return status},get http(){return lastHTTP}};
 })(globalThis);
