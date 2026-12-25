@@ -3,185 +3,185 @@
   "version": "1.4.0",
   "classes": {
     "N": {
-      "n": 25081,
+      "n": 42081,
       "counts": {
         "words": {
           "one": 3,
-          "two": 6751,
-          "few": 13946,
-          "many": 4381
+          "two": 16226,
+          "few": 20922,
+          "many": 4930
         },
         "letters": {
           "none": 0,
           "low": 0,
-          "high": 25081
+          "high": 42081
         },
         "digits": {
-          "none": 16871,
+          "none": 33871,
           "few": 6190,
           "many": 2020
         },
         "comma": {
-          "no": 14932,
+          "no": 31932,
           "yes": 10105,
           "end": 44
         },
         "end": {
           "number": 5596,
-          "word": 11187,
-          "punct": 8298,
+          "word": 24513,
+          "punct": 11972,
           "other": 0
         },
         "case": {
-          "upper": 350,
-          "title": 15048,
-          "mixed": 9683,
+          "upper": 1912,
+          "title": 27658,
+          "mixed": 12511,
           "none": 0
         },
         "frac": {
-          "no": 22594,
+          "no": 39594,
           "house": 2487,
           "counter": 0
         },
         "company": {
-          "no": 21135,
-          "yes": 3946
+          "no": 36404,
+          "yes": 5677
         },
         "title": {
-          "no": 22658,
-          "yes": 2423
+          "no": 38322,
+          "yes": 3759
         },
         "box": {
-          "no": 16186,
+          "no": 33186,
           "yes": 8895
         },
         "street": {
-          "no": 24193,
+          "no": 41193,
           "yes": 888
         },
         "scanner": {
-          "no": 25072,
+          "no": 42072,
           "yes": 9
         },
         "phone": {
-          "no": 25081,
+          "no": 42081,
           "yes": 0
         },
         "date": {
-          "no": 25081,
+          "no": 42081,
           "yes": 0
         },
         "edge": {
-          "no": 25081,
+          "no": 42081,
           "yes": 0
         },
         "start": {
           "number": 0,
-          "letter": 25081,
+          "letter": 42081,
           "other": 0
         },
         "prev": {
-          "none": 34,
-          "number": 23874,
-          "text": 1163,
-          "scanner": 10
+          "none": 52,
+          "number": 32368,
+          "text": 9648,
+          "scanner": 13
         },
         "next": {
           "none": 0,
-          "number": 23907,
-          "text": 1164,
-          "scanner": 10
+          "number": 32411,
+          "text": 9657,
+          "scanner": 13
         }
       }
     },
     "A": {
-      "n": 25081,
+      "n": 42081,
       "counts": {
         "words": {
           "one": 36,
-          "two": 2779,
-          "few": 20146,
-          "many": 2120
+          "two": 2952,
+          "few": 33493,
+          "many": 5600
         },
         "letters": {
           "none": 0,
-          "low": 94,
-          "high": 24987
+          "low": 121,
+          "high": 41960
         },
         "digits": {
           "none": 836,
-          "few": 12857,
-          "many": 11388
+          "few": 15324,
+          "many": 25921
         },
         "comma": {
-          "no": 3465,
-          "yes": 21616,
+          "no": 5354,
+          "yes": 36727,
           "end": 0
         },
         "end": {
-          "number": 23917,
-          "word": 918,
-          "punct": 246,
+          "number": 32424,
+          "word": 9385,
+          "punct": 272,
           "other": 0
         },
         "case": {
-          "upper": 0,
-          "title": 19219,
-          "mixed": 5862,
+          "upper": 1297,
+          "title": 21033,
+          "mixed": 19751,
           "none": 0
         },
         "frac": {
-          "no": 9356,
-          "house": 15725,
+          "no": 24834,
+          "house": 17247,
           "counter": 0
         },
         "company": {
-          "no": 25079,
+          "no": 42079,
           "yes": 2
         },
         "title": {
-          "no": 24994,
-          "yes": 87
+          "no": 41906,
+          "yes": 175
         },
         "box": {
-          "no": 25063,
+          "no": 42063,
           "yes": 18
         },
         "street": {
-          "no": 22032,
-          "yes": 3049
+          "no": 38257,
+          "yes": 3824
         },
         "scanner": {
-          "no": 25071,
-          "yes": 10
+          "no": 42068,
+          "yes": 13
         },
         "phone": {
-          "no": 25081,
+          "no": 42081,
           "yes": 0
         },
         "date": {
-          "no": 25081,
+          "no": 42081,
           "yes": 0
         },
         "edge": {
-          "no": 25081,
+          "no": 42081,
           "yes": 0
         },
         "start": {
-          "number": 0,
-          "letter": 25081,
+          "number": 3464,
+          "letter": 38617,
           "other": 0
         },
         "prev": {
           "none": 0,
           "number": 5587,
-          "text": 19485,
+          "text": 36485,
           "scanner": 9
         },
         "next": {
-          "none": 34,
+          "none": 52,
           "number": 5585,
-          "text": 19453,
+          "text": 36435,
           "scanner": 9
         }
       }
@@ -374,11 +374,11 @@
   "noise": {
     "N:left:bar": {
       "keep": 0,
-      "drop": 66
+      "drop": 78
     },
     "N:left:wave": {
       "keep": 0,
-      "drop": 66
+      "drop": 78
     },
     "N:left:equals": {
       "keep": 0,
@@ -394,7 +394,7 @@
     },
     "N:left:underscore": {
       "keep": 0,
-      "drop": 66
+      "drop": 78
     },
     "N:left:other": {
       "keep": 0,
@@ -402,11 +402,11 @@
     },
     "N:right:bar": {
       "keep": 0,
-      "drop": 66
+      "drop": 78
     },
     "N:right:wave": {
       "keep": 0,
-      "drop": 66
+      "drop": 78
     },
     "N:right:equals": {
       "keep": 0,
@@ -422,7 +422,7 @@
     },
     "N:right:underscore": {
       "keep": 0,
-      "drop": 66
+      "drop": 78
     },
     "N:right:other": {
       "keep": 0,
@@ -430,7 +430,7 @@
     },
     "A:left:bar": {
       "keep": 0,
-      "drop": 41
+      "drop": 53
     },
     "A:left:wave": {
       "keep": 0,
@@ -458,7 +458,7 @@
     },
     "A:right:bar": {
       "keep": 0,
-      "drop": 41
+      "drop": 53
     },
     "A:right:wave": {
       "keep": 0,
@@ -1295,7 +1295,7 @@
       "drop": 0
     },
     "A:right:1:addressHouse": {
-      "keep": 0,
+      "keep": 1,
       "drop": 10
     },
     "A:right:2:addressHouse": {
@@ -1417,7 +1417,7 @@
       "fix": 38
     },
     "name:upper:RN:M": {
-      "keep": 1,
+      "keep": 40,
       "fix": 38
     },
     "name:lower:0:o": {
@@ -1445,7 +1445,7 @@
       "fix": 38
     },
     "name:lower:rn:m": {
-      "keep": 1,
+      "keep": 384,
       "fix": 38
     },
     "locality:upper:0:O": {
@@ -1469,7 +1469,7 @@
       "fix": 24
     },
     "locality:upper:RN:M": {
-      "keep": 1,
+      "keep": 20,
       "fix": 24
     },
     "locality:lower:0:o": {
@@ -1497,7 +1497,7 @@
       "fix": 24
     },
     "locality:lower:rn:m": {
-      "keep": 5,
+      "keep": 209,
       "fix": 24
     },
     "street:upper:0:O": {
@@ -1521,7 +1521,7 @@
       "fix": 24
     },
     "street:upper:RN:M": {
-      "keep": 1,
+      "keep": 16,
       "fix": 24
     },
     "street:lower:0:o": {
@@ -1549,7 +1549,7 @@
       "fix": 24
     },
     "street:lower:rn:m": {
-      "keep": 4,
+      "keep": 208,
       "fix": 24
     }
   },
@@ -2252,33 +2252,33 @@
   },
   "corrections": {
     "r:0": {
-      "fix": 245,
+      "fix": 257,
       "keep": 0
     },
     "1:o": {
-      "fix": 101,
+      "fix": 113,
       "keep": 0
     },
     "1:0": {
-      "fix": 101,
+      "fix": 113,
       "keep": 0
     },
     "l:o": {
-      "fix": 101,
+      "fix": 113,
       "keep": 0
     },
     "l:0": {
-      "fix": 101,
+      "fix": 113,
       "keep": 0
     },
     "i:o": {
-      "fix": 101,
+      "fix": 113,
       "keep": 0
     },
     "i:0": {
-      "fix": 101,
+      "fix": 113,
       "keep": 0
     }
   },
-  "batches": 68
+  "batches": 87
 }
